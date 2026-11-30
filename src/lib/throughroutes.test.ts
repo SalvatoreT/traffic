@@ -119,6 +119,18 @@ describe('through routes', () => {
     expect(checkThroughRoutes(net, idx, [{ type: 'modal_filter', node: x, legs: [...legs('Mid Street'), ...legs('Cross Street')] }]).total).toBe(0);
   });
 
+  it('closes a leg in both directions when the filter names one direction of it, as the simulator does', () => {
+    const { net, x } = cross();
+    const idx = buildIndex(net);
+    const entering = (street: string) => net.links.filter((l) => l.to === x && l.name === street).map((l) => l.id);
+    const both = (street: string) => net.links.filter((l) => (l.from === x || l.to === x) && l.name === street).map((l) => l.id);
+    for (const street of ['Mid Street', 'Cross Street']) {
+      const one = checkThroughRoutes(net, idx, [{ type: 'modal_filter', node: x, legs: entering(street) }]);
+      const all = checkThroughRoutes(net, idx, [{ type: 'modal_filter', node: x, legs: both(street) }]);
+      expect(one.total).toBe(all.total);
+    }
+  });
+
   it('counts corner-cutting between adjacent bounding streets', () => {
     const b = new B();
     const w1 = b.n(0, 0), w0 = b.n(0, -100), n1 = b.n(300, 300), n0 = b.n(200, 300), n2 = b.n(400, 300), corner = b.n(0, 300);

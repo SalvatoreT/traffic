@@ -224,7 +224,7 @@ fn resident_elapsed_time_follows_the_same_requests_through_cutoff() {
 }
 
 #[test]
-fn a_reversed_destination_uses_the_same_address_and_a_closed_block_is_unroutable() {
+fn a_reversed_destination_uses_the_same_address_and_a_filtered_block_is_served_from_its_end_junctions() {
     use std::collections::BTreeMap;
     let mut b = B::default();
     let s = b.node(0., 0., Control::Uncontrolled, true);
@@ -257,8 +257,43 @@ fn a_reversed_destination_uses_the_same_address_and_a_closed_block_is_unroutable
             assert!((q + p - 200.).abs() < 1e-3);
         }
     }
-    let (inaccessible, unroutable) = measure(format!(r#"[{{"type":"modal_filter","link":{last}}}]"#));
-    assert!(inaccessible.is_empty() && unroutable > 20);
+    let (served, unroutable) = measure(format!(r#"[{{"type":"modal_filter","link":{last}}}]"#));
+    assert_eq!(unroutable, 0);
+    assert!(served.len() > 20 && served.values().all(|&(l, _)| l != last && l != reverse));
+}
+
+#[test]
+fn a_hump_on_a_link_with_a_longer_reverse_mirrors_proportionally() {
+    let mut b = B::default();
+    let s = b.node(0., 0., Control::Uncontrolled, true);
+    let a = b.node(100., 0., Control::Uncontrolled, false);
+    let (f, r) = b.two_way(s, a, RoadClass::Residential, 1, 12.);
+    b.links[r as usize].length = 150.;
+    let net = b.net();
+    let topo = crate::topo::Topo::new(&net);
+    let ivs: Vec<Intervention> = serde_json::from_str(&format!(r#"[{{"type":"speed_hump","link":{f},"position":25.0}}]"#)).unwrap();
+    let eff = crate::eff::Eff::derive(&topo, &net, &ivs);
+    assert_eq!(eff.humps[f as usize], vec![25.0]);
+    assert!((eff.humps[r as usize][0] - 112.5).abs() < 1e-3, "{:?}", eff.humps[r as usize]);
+}
+
+#[test]
+fn a_mid_block_filter_marks_both_directions_of_its_link_only() {
+    let mut b = B::default();
+    let s = b.node(0., 0., Control::Uncontrolled, true);
+    let a = b.node(100., 0., Control::Uncontrolled, false);
+    let c = b.node(200., 0., Control::Uncontrolled, false);
+    let (f, r) = b.two_way(s, a, RoadClass::Residential, 1, 12.);
+    let (g, h) = b.two_way(a, c, RoadClass::Residential, 1, 12.);
+    let net = b.net();
+    let topo = crate::topo::Topo::new(&net);
+    let flt: Vec<Intervention> = serde_json::from_str(&format!(r#"[{{"type":"modal_filter","link":{f}}}]"#)).unwrap();
+    let eff = crate::eff::Eff::derive(&topo, &net, &flt);
+    assert!(eff.link_filtered[f as usize] && eff.link_filtered[r as usize]);
+    assert!(!eff.link_filtered[g as usize] && !eff.link_filtered[h as usize]);
+    let ow: Vec<Intervention> = serde_json::from_str(&format!(r#"[{{"type":"one_way","link":{g}}}]"#)).unwrap();
+    let eff = crate::eff::Eff::derive(&topo, &net, &ow);
+    assert!(eff.closed[h as usize] && !eff.link_filtered[h as usize]);
 }
 
 #[test]

@@ -71,7 +71,7 @@ function postFrame() {
   if (!scenario) return;
   const vehicles = scenario.vehicles();
   const signals = scenario.signals();
-  post({ t: 'frame', time: scenario.time(), vehicles, signals, wall: performance.timeOrigin + performance.now(), rate: running && Number.isFinite(speed) ? speed : 0 }, [vehicles.buffer as ArrayBuffer, signals.buffer as ArrayBuffer]);
+  post({ t: 'frame', time: scenario.time(), vehicles, signals, wall: performance.timeOrigin + performance.now(), rate: running && Number.isFinite(speed) ? speed : 0, epoch }, [vehicles.buffer as ArrayBuffer, signals.buffer as ArrayBuffer]);
 }
 function postStats() {
   if (!scenario) return;

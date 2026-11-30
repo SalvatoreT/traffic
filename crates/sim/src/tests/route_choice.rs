@@ -183,6 +183,16 @@ fn detour_loop_and_reversal_metrics_on_a_toy_network() {
     assert!(m[0].node_max_visits >= 2, "origin node visited twice");
 }
 
+#[test]
+fn trip_metrics_start_at_the_first_driven_link_not_the_flow_origin() {
+    let (sim, dm) = setup();
+    let rec = |origin: u32| TripRecord { uid: 1, origin, dest: dm.d, trail: vec![dm.o_m1, dm.m1_d], switches: 0, guided: false };
+    let at_start = sim.test_metrics(&[rec(dm.o)])[0].clone();
+    let stale = sim.test_metrics(&[rec(dm.d)])[0].clone();
+    assert!(at_start.shortest_m > 0.0);
+    assert_eq!((stale.shortest_m, stale.detour_ff, stale.node_max_visits), (at_start.shortest_m, at_start.detour_ff, at_start.node_max_visits));
+}
+
 /// A way out of a blocked link that skips the assumed movement drops it, so later re-plans do not steer the car back to it.
 #[test]
 fn replanning_around_a_blocked_link_drops_a_skipped_via() {

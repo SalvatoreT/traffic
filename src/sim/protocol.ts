@@ -31,6 +31,8 @@ export type FromWorker =
       wall: number;
       /** Sim seconds per wall second at that moment; 0 while paused. */
       rate: number;
+      /** Restart count of the worker when the frame was made; the client drops frames from before its latest restart. */
+      epoch: number;
     }
   /** `achievedSpeed`: sim seconds advanced per wall second over the last window while running (null when paused or just changed). */
   | { t: 'stats'; time: number; comparing: boolean; scenario: SimStats; baseline: SimStats; achievedSpeed: number | null; epoch: number }

@@ -2,7 +2,7 @@
 
 use super::cands::{adopt, conflicts, profile_allows, Cand};
 use super::naming::describe;
-use super::paired::{diffs, option_gain, CtPairs, Paired, Status, LEVEL, MIN_PAIRS, REPORT_METHOD};
+use super::paired::{diffs, option_gain, r2, CtPairs, Paired, Status, LEVEL, MIN_PAIRS, REPORT_METHOD};
 use super::refs::resolve;
 use super::seeds::{self, Dropped};
 use super::similar;
@@ -553,7 +553,7 @@ pub fn beats(a: &Final, b: &Final) -> bool {
 /// `beats` on the figures it reads, so a published file can be judged the same way as a finalist.
 pub fn beats_figures(a: &Figures, b: &Figures) -> bool {
     let floor_only = a.reduction_pct - b.reduction_pct > GOAL_NOISE_FLOOR_PCT;
-    match option_gain(a.pairs, b.pairs) {
+    match option_gain(&a.pairs, &b.pairs) {
         Some(g) if g.n >= MIN_PAIRS => {
             let base = a.pairs.base_mean();
             let pts = if base > 0.0 { 100.0 * g.mean / base } else { 0.0 };
@@ -739,18 +739,27 @@ pub fn largest_rise(f: &Final) -> (f64, Option<f64>) {
 
 /// What the displacement rule reads from one option: through cars removed (percent), the largest all-car rise on one block (cars an hour)
 /// with the half width of its paired interval when it has one, and the per-seed through-car runs behind the paired comparison.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Figures<'a> {
     pub reduction_pct: f64,
     pub rise: f64,
     pub rise_half: Option<f64>,
-    pub pairs: &'a CtPairs,
+    pub pairs: std::borrow::Cow<'a, CtPairs>,
 }
 
 impl<'a> Figures<'a> {
+    /// The figures as published: every value rounded as the proposals file stores it, so the rule gives the same answer on the file read
+    /// back (`confirmed::owned`) as it did in the run.
     pub fn of(f: &'a Final) -> Figures<'a> {
-        let (rise, rise_half) = largest_rise(f);
-        Figures { reduction_pct: f.reduction_pct, rise, rise_half, pairs: &f.pairs }
+        let (rise, half) = f
+            .by_period
+            .iter()
+            .map(|r| (r1(r.block_scen - r.block_base), r.block_effect.interval().map(|(lo, hi)| (r2(hi) - r2(lo)) / 2.0)))
+            .fold(None, |best: Option<(f64, Option<f64>)>, x| if best.map_or(true, |b| x.0 >= b.0) { Some(x) } else { best })
+            .unwrap_or((r1(f.harm), None));
+        let round = |v: &[Vec<f64>]| v.iter().map(|p| p.iter().map(|x| r1(*x)).collect()).collect();
+        let pairs = CtPairs { seeds: f.pairs.seeds.clone(), base: round(&f.pairs.base), scen: round(&f.pairs.scen) };
+        Figures { reduction_pct: -r1(-f.reduction_pct), rise, rise_half: half, pairs: std::borrow::Cow::Owned(pairs) }
     }
 }
 

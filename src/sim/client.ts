@@ -24,7 +24,7 @@ export class SimClient {
     this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
     this.worker.onmessage = (ev: MessageEvent<FromWorker>) => {
       const m = ev.data;
-      if (m.t === 'frame') { this.frame = { time: m.time, vehicles: m.vehicles, signals: m.signals, wall: m.wall, rate: m.rate }; this.onFrame?.(); }
+      if (m.t === 'frame') { if (!this.held && m.epoch !== this.epoch) return; this.frame = { time: m.time, vehicles: m.vehicles, signals: m.signals, wall: m.wall, rate: m.rate }; this.onFrame?.(); }
       else if (m.t === 'stats') { if (m.epoch === this.epoch && !this.held) this.onStats?.(m); }
       else if (m.t === 'progress') { if (m.epoch === this.epoch && !this.held) this.onProgress?.(m.time); }
       else if (m.t === 'version') this.onVersion?.(m.fingerprint);

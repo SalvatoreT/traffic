@@ -59,6 +59,12 @@ export function straightenJunctionEnds(net: Network): { network: Network; change
   return changed === 0 ? { network: net, changed } : { network: { ...net, links }, changed };
 }
 
+/** Simulation meters (`length`) per meter of the drawn geometry; 1 when either is degenerate. */
+export function linkMetersPerDrawn(l: Pick<NetLink, 'geometry' | 'length'>): number {
+  const len = polylineLength(l.geometry);
+  return l.length > 0 && len > 0 ? l.length / len : 1;
+}
+
 /** Point at `s` meters of the link's own length, mapped onto its drawn geometry (which may be shorter than `length` after straightening). */
 export function pointAtLinkMeters(l: Pick<NetLink, 'geometry' | 'length'>, s: number): { x: number; y: number; heading: number } {
   const len = polylineLength(l.geometry);

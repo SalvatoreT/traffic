@@ -2,6 +2,7 @@ import { slowStreetLabel, slowedBlocks, streetRun } from './slowstreet';
 import type { ControlType, Intervention, Network, NetLink } from '../types';
 import { MPS_TO_MPH } from './format';
 import { legBearing, nearestOnPolyline, pickLink, pointAlong } from './geom';
+import { linkMetersPerDrawn } from './junctionends';
 import { linkStreet, type NetIndex } from './naming';
 import { diverterOptions, pairingKey, type DiverterOption } from './diverter';
 import { filterChoices, type FilterChoices } from './blocked';
@@ -88,7 +89,7 @@ export const oneWayLabel = (net: Network, idx: NetIndex, linkId: number) =>
 export function humpPosition(net: Network, idx: NetIndex, block: number, point: [number, number] | null): number {
   const l = net.links[idx.blocks[block].links[0]];
   if (!point) return l.length / 2;
-  return Math.max(0, Math.min(l.length, nearestOnPolyline(l.geometry, point[0], point[1]).along));
+  return Math.max(0, Math.min(l.length, nearestOnPolyline(l.geometry, point[0], point[1]).along * linkMetersPerDrawn(l)));
 }
 
 /** Local meters for the selection: the click, the block midpoint or the intersection. */

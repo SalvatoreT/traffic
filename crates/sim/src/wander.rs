@@ -89,9 +89,10 @@ pub fn analyze(topo: &Topo, eff: &Eff, net: &Network, recs: &[TripRecord]) -> Ve
             router_ff.ensure_m(r.dest, topo, eff.static_modal(), &eff.ff);
             cur_dest = r.dest;
         }
+        let start = topo.link_from[r.trail[0] as usize];
         let table = router.table(r.dest);
         let mut shortest = INF;
-        for &b in &topo.outs[r.origin as usize] {
+        for &b in &topo.outs[start as usize] {
             if !eff.closed[b as usize] {
                 shortest = shortest.min(table[b as usize]);
             }
@@ -101,7 +102,7 @@ pub fn analyze(topo: &Topo, eff: &Eff, net: &Network, recs: &[TripRecord]) -> Ve
             shortest = driven;
         }
         let mut ff_len = driven;
-        if let Some(b) = first_link_m(router_ff.table(r.dest), topo, eff.static_modal(), r.origin) {
+        if let Some(b) = first_link_m(router_ff.table(r.dest), topo, eff.static_modal(), start) {
             route_buf.clear();
             route_buf.push(b);
             if walk_m(router_ff.table(r.dest), topo, eff.static_modal(), b, r.dest, &mut route_buf) {
@@ -122,7 +123,7 @@ pub fn analyze(topo: &Topo, eff: &Eff, net: &Network, recs: &[TripRecord]) -> Ve
             link_repeat = true;
         }
         let mut nodes: Vec<u32> = Vec::with_capacity(r.trail.len() + 1);
-        nodes.push(r.origin);
+        nodes.push(start);
         nodes.extend(r.trail.iter().map(|&l| topo.link_to[l as usize]));
         let mut max_v = 0u8;
         for &n in &nodes {

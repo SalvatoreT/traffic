@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { parseSeeds } from './lib/redistribution-cli';
+import { itemLabel } from './lib/redistribution-label';
 import { parseArgs } from './lib/simulate-report';
+
+describe('redistribution item labels', () => {
+  it('maps a decoded intervention through ban sets to its change label', () => {
+    const changes = [{ type: 'ban_set', label: 'Turn bans at A', bans: 3 }, { type: 'modal_filter', label: 'Filter on B' }] as never;
+    expect(itemLabel(changes, 2, 'turn_ban')).toBe('Turn bans at A');
+    expect(itemLabel(changes, 3, 'modal_filter')).toBe('Filter on B');
+    expect(itemLabel(changes, 4, 'speed_limit')).toBe('speed_limit');
+  });
+});
 
 describe('simulate --redistribution arguments', () => {
   it('reads seed lists and ranges', () => {

@@ -81,6 +81,8 @@ impl SigPlan {
 
 pub struct Eff {
     pub closed: Vec<bool>,
+    /// Links closed by a mid-block `modal_filter` on that link (either direction); one-way closures do not count.
+    pub link_filtered: Vec<bool>,
     pub limit: Vec<f32>,
     pub humps: Vec<Vec<f32>>,
     pub ctrl: Vec<Control>,
@@ -132,6 +134,7 @@ impl Eff {
         let nl = topo.n_links;
         let nn = topo.n_nodes;
         let mut closed = vec![false; nl];
+        let mut link_filtered = vec![false; nl];
         let mut limit: Vec<f32> = net.links.iter().map(|l| l.speed_limit.max(1.0) as f32).collect();
         let mut humps: Vec<Vec<f32>> = net
             .links
@@ -153,8 +156,10 @@ impl Eff {
                 "modal_filter" => {
                     if let Some(l) = valid_l(iv.link) {
                         closed[l as usize] = true;
+                        link_filtered[l as usize] = true;
                         if let Some(r) = net.links[l as usize].reverse {
                             closed[r as usize] = true;
+                            link_filtered[r as usize] = true;
                         }
                     } else if let Some(n) = valid_n(iv.node) {
                         match &iv.legs {
@@ -208,9 +213,12 @@ impl Eff {
                         let len = topo.length[l as usize];
                         let p = (p as f32).clamp(0.0, len);
                         humps[l as usize].push(p);
-                        // A physical hump slows both directions (design decision; reverse measured from its own start).
+                        // A physical hump slows both directions (design decision; reverse measured from its own start,
+                        // proportional when the two directions differ in length).
                         if let Some(r) = net.links[l as usize].reverse {
-                            humps[r as usize].push(topo.length[r as usize] - p.min(topo.length[r as usize]));
+                            let len_r = topo.length[r as usize];
+                            let frac = if len > 0.0 { p / len } else { 0.0 };
+                            humps[r as usize].push(len_r * (1.0 - frac));
                         }
                     }
                 }
@@ -422,6 +430,7 @@ impl Eff {
         let bike_closed: Vec<bool> = bike_link_ok.iter().map(|&ok| !ok).collect();
         Eff {
             closed,
+            link_filtered,
             limit,
             humps,
             ctrl,

@@ -10,6 +10,7 @@ import type { Intervention, Network } from '../types';
 import type { NetIndex } from './naming';
 import { directedLabel } from './naming';
 import { blockMeasured, linkMeasured } from './scope';
+import { REPORT_METHOD } from './proposals';
 
 /** Version of the stored result. A reader refuses any other. */
 export const REDISTRIBUTION_SCHEMA = 1;
@@ -461,7 +462,7 @@ export function summarize(s: SummaryInput): RedistributionResult {
   const skipped = (['baseline', 'closure', 'package'] as Role[]).some((r) => s.seeds.some((x) => x.coverage[r].skippedEvents > 0));
   if (skipped) notes.push('Route detail was capped in at least one run: requests without detail are counted, not described, and block decompositions that need them are marked unavailable.');
   return {
-    schema: REDISTRIBUTION_SCHEMA, method: DIAGNOSTIC_METHOD, reportMethod: 'paired-t-1', kind: 'redistribution',
+    schema: REDISTRIBUTION_SCHEMA, method: DIAGNOSTIC_METHOD, reportMethod: REPORT_METHOD, kind: 'redistribution',
     disclaimer: 'A simulation of an uncalibrated model, not a forecast or a field measurement. Possible paths are legal routes, not traffic. Cohort routes are what the selected simulated trips drove. Net changes are all cars on a block.',
     identity: s.identity, calibration: s.calibration, graph: s.graph,
     cohort: {

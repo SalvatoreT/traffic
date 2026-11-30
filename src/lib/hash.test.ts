@@ -235,6 +235,15 @@ describe('matching tolerances and directions', () => {
     expect(r.interventions[0]).toMatchObject({ type: 'speed_hump', link: l.id });
     expect((r.interventions[0] as { position: number }).position).toBeCloseTo(37.5, 0);
   });
+
+  it('keeps a hump position in simulation meters when the drawn geometry is shorter than the link', () => {
+    const n = clone(base);
+    const l0 = linkBetween(n, grid(2, 2), grid(3, 2));
+    for (const k of [l0, n.links[l0.reverse!]]) k.length = geomLen(k.geometry) * 1.1;
+    const position = Math.round(l0.length * 0.97 * 10) / 10;
+    const r = decodeScenario(n, encodeScenario(n, [{ type: 'speed_hump', link: l0.id, position }]));
+    expect((r.interventions[0] as { position: number }).position).toBeCloseTo(position, 0);
+  });
 });
 
 describe('diagonal diverter links', () => {

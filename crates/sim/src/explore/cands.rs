@@ -424,6 +424,8 @@ pub fn same_intervention(study: &Study, a: &Intervention, b: &Intervention) -> b
     let legs = |iv: &Intervention| -> Option<Vec<u32>> {
         let all: Vec<u32> = node_legs(&study.topo, &study.net, iv.node?).iter().flat_map(|l| l.ins.iter().chain(l.outs.iter()).copied()).collect();
         let mut v = iv.legs.clone().unwrap_or(all.clone());
+        let rev: Vec<u32> = v.iter().filter_map(|&l| study.net.links.get(l as usize).and_then(|k| k.reverse)).collect();
+        v.extend(rev);
         v.sort_unstable();
         v.dedup();
         let mut all = all;

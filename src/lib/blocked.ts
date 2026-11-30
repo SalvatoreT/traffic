@@ -2,6 +2,7 @@ import type { Network } from '../types';
 import { WIDTH_MAX, WIDTH_MIN } from './ramps';
 import { pointAlong } from './geom';
 import { legDirections, nodeLegs } from './diverter';
+import { linkMetersPerDrawn } from './junctionends';
 import { UNNAMED, type NetIndex } from './naming';
 
 /** A leg whose street mouth lies farther than this from the node point joins the node through a merged (offset) junction (m). */
@@ -213,5 +214,5 @@ export function legBars(f: FilterLegs, legs?: number[], atM: number = BAR_AT_M):
 
 /** The bar of a block filter: across the link at `position` along it, else at its midpoint. */
 export function blockBar(link: { geometry: [number, number][]; length: number }, position?: number): Bar {
-  return barAcross(link.geometry, position ?? link.length / 2);
+  return barAcross(link.geometry, (position ?? link.length / 2) / linkMetersPerDrawn(link));
 }

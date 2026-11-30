@@ -110,8 +110,9 @@ function effective(net: Network, idx: NetIndex, ivs: Intervention[], base: Base)
           if (iv.legs === undefined) filteredNode.add(iv.node);
           else for (const id of iv.legs) {
             const l = net.links[id];
-            if (l?.to === iv.node) legIn.add(id);
-            if (l?.from === iv.node) legOut.add(id);
+            if (!l) continue;
+            if (l.to === iv.node) { legIn.add(id); if (l.reverse !== null) legOut.add(l.reverse); }
+            if (l.from === iv.node) { legOut.add(id); if (l.reverse !== null) legIn.add(l.reverse); }
           }
         }
         break;
