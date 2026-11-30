@@ -776,6 +776,73 @@ fn a_yield_to_a_pedestrian_who_cannot_step_off_lapses() {
     assert!(left_at.is_some(), "and went on after the bounded wait");
 }
 
+/// A pedestrian walking from the south gate to the north one waits at the crosswalk of the west or the east leg. Returns that crosswalk,
+/// the approach whose vehicles cross it and the gate straight across from that approach.
+fn waiting_crosswalk(sim: &mut Simulation, c: &Cross) -> (usize, u32, u32) {
+    sim.test_spawn_ped(c.s, c.n, 1.3);
+    for _ in 0..(600.0 / DT) as usize {
+        sim.step(DT);
+        if let Some(x) = sim.test_xws().iter().find(|x| x.3 > 0) {
+            let approach = sim.test_xw_in_links(x.1)[0];
+            let dest = if approach == c.w_in { c.e } else { c.w };
+            assert!(approach == c.w_in || approach == c.e_in, "the walk crosses the west or the east leg");
+            return (x.1, approach, dest);
+        }
+    }
+    panic!("the pedestrian never reached a crosswalk");
+}
+
+#[test]
+fn a_car_held_at_the_near_crosswalk_is_exposure_there_only() {
+    let (net, c) = ped_cross(Control::Uncontrolled, true);
+    let mut cf = cfg_empty(1, 1.0);
+    cf.ped_yield_marked = Some(1.0);
+    let mut sim = Simulation::from_parts(net, demand(&[]), cf).unwrap();
+    sim.test_enable_peds();
+    let (xw, approach, dest) = waiting_crosswalk(&mut sim, &c);
+    let stop = sim.test_topo_stop(approach);
+    let car = sim.test_place(approach, 0, stop - 40.0, 10.0, dest, false);
+    sim.test_set_drv(car, 1.0);
+    let (mut min_v, mut crossed) = (f32::MAX, false);
+    run(&mut sim, 60.0, |s| {
+        let v = s.test_veh(car);
+        if v.3 && v.0 == approach && !s.test_in_transit(car) {
+            min_v = min_v.min(v.2);
+        }
+        crossed |= s.test_xws()[xw].2 > 0;
+    });
+    assert!(crossed && min_v < 2.0, "the driver slowed for the pedestrian at the near-side crosswalk: {min_v}");
+    let v = sim.test_veh(car);
+    assert!(!v.3 || v.0 != approach, "and then drove on across the node");
+    let m = sim.metrics().vulnerable;
+    assert_eq!(m.pedestrian.encounters, 1, "exposure at the crosswalk that held the car, none at the idle far-side crosswalk");
+    assert_eq!(m.ped_conflicts, 0);
+}
+
+#[test]
+fn the_far_side_crosswalk_is_scored_when_the_car_leaves_the_node() {
+    let (net, c) = ped_cross(Control::Uncontrolled, true);
+    let mut sim = Simulation::from_parts(net, demand(&[]), cfg_empty(1, 1.0)).unwrap();
+    sim.test_enable_peds();
+    let stop = sim.test_topo_stop(c.w_in);
+    let car = sim.test_place(c.w_in, 0, stop, 8.0, c.e, false);
+    sim.test_set_drv(car, 1.0);
+    // A pedestrian cleared the far-side crosswalk 1.0 s before the car enters the node.
+    let far = sim.test_link_xws(c.e_out).1;
+    sim.test_xw_cleared(far, 1_000_000);
+    sim.test_advance_clock(1.0);
+    let t0 = sim.time();
+    assert!(sim.test_begin_crossing(car));
+    while sim.test_in_transit(car) {
+        sim.step(DT);
+    }
+    let t_cross = sim.time() - t0;
+    assert!(t_cross > 1.0 && t_cross < 3.0, "a crossing of about 2 s: {t_cross}");
+    let m = sim.metrics().vulnerable;
+    assert_eq!(m.pedestrian.encounters, 1, "the pass of the far-side crosswalk is an encounter");
+    assert_eq!(m.ped_conflicts, 0, "its post-encroachment time is 1.0 s plus the crossing, not 1.0 s");
+}
+
 // ------------------------------------------------------------------------------------------------ all modes
 
 fn all_modes_sim(seed: u64) -> Simulation {

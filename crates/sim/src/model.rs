@@ -548,8 +548,10 @@ pub struct Modes {
 }
 
 /// Version of the safety output's meaning. 2: pedestrian and cyclist severity reported apart with encounter counts; cyclist severity from
-/// closing speed in supported geometry only. Stored results without it carry the old car-speed score and are legacy.
-pub const SAFETY_VERSION: u32 = 2;
+/// closing speed in supported geometry only. 3: post-encroachment time at the conflict point and closing speed there, far-side crosswalks
+/// scored when the vehicle leaves the node, a held vehicle's exposure only at the crosswalk that held it. Stored results of an earlier
+/// version are legacy.
+pub const SAFETY_VERSION: u32 = 3;
 
 /// Conditional severity of one mode's encounters: the mean over supported encounters of the source's injury probability, not a crash probability.
 #[derive(Clone, Debug, Default, Serialize)]

@@ -884,13 +884,22 @@ impl Simulation {
     }
 
     pub(super) fn ped_block_head(&self, vid: u32, l: usize, ctrl: Control) -> bool {
+        self.ped_hold_xw(vid, l, ctrl) != NONE_XW
+    }
+
+    /// The crosswalk that holds the head vehicle `vid` of link `l` (`ped_block`), or `NONE_XW`.
+    pub(super) fn ped_hold_xw(&self, vid: u32, l: usize, ctrl: Control) -> u32 {
         let veh = &self.vehs[vid as usize];
-        veh.next().map_or(false, |b| self.ped_block(veh, l as u32, b, ctrl))
+        veh.next().map_or(NONE_XW, |b| self.ped_block_xw(veh, l as u32, b, ctrl))
     }
 
     /// Must the head vehicle of link `l`, bound for link `b`, hold for a crosswalk? A pedestrian in the crosswalk always stops
     /// it; a waiting pedestrian stops it when the driver yields (not at signals, where pedestrians wait for their phase).
     pub(super) fn ped_block(&self, veh: &Veh, l: u32, b: u32, ctrl: Control) -> bool {
+        self.ped_block_xw(veh, l, b, ctrl) != NONE_XW
+    }
+
+    fn ped_block_xw(&self, veh: &Veh, l: u32, b: u32, ctrl: Control) -> u32 {
         let d = (self.topo.stop_pos[l as usize] - veh.pos).max(0.0);
         for xw in [self.world.link_xw_in[l as usize], self.world.link_xw_out[b as usize]] {
             if xw == NONE_XW {
@@ -898,16 +907,17 @@ impl Simulation {
             }
             let x = &self.world.xws[xw as usize];
             if x.crossing > 0 {
-                return true;
+                return xw;
             }
             // A driver who has stood at the line for `YIELD_COURTESY_S` while nobody stepped off stops yielding (bounded wait, ASSUMPTION).
             if ctrl != Control::Signal && veh.wait_t < YIELD_COURTESY_S && x.yields(xw, veh.uid, veh.v, d) {
-                return true;
+                return xw;
             }
         }
-        false
+        NONE_XW
     }
 
+    /// The front of vehicle `uid` passes crosswalk `xw` at `speed`; `held` when that crosswalk is where it stopped or slowed for a pedestrian.
     pub(super) fn xw_vehicle_pass(&mut self, xw: u32, uid: u32, speed: f32, held: bool) {
         let t = self.t;
         let x = &mut self.world.xws[xw as usize];
@@ -943,7 +953,10 @@ impl Simulation {
         for i in 0..self.world.mid[l].len() {
             let (xp, xw) = self.world.mid[l][i];
             if x0 < xp && x >= xp {
-                let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, false);
+                let held = self.vehs[vid as usize].ped_held == xw;
+                if held {
+                    self.vehs[vid as usize].ped_held = NONE_XW;
+                }
                 self.xw_vehicle_pass(xw, uid, v, held);
             }
         }
@@ -952,6 +965,18 @@ impl Simulation {
 
 #[cfg(test)]
 impl Simulation {
+    /// The node crosswalks vehicles on link `l` approach and leave over: (in, out), `NONE_XW` for none.
+    pub(crate) fn test_link_xws(&self, l: u32) -> (u32, u32) {
+        (self.world.link_xw_in[l as usize], self.world.link_xw_out[l as usize])
+    }
+
+    /// Pedestrian `uid` has just cleared crosswalk `xw`.
+    pub(crate) fn test_xw_cleared(&mut self, xw: u32, uid: u32) {
+        let x = &mut self.world.xws[xw as usize];
+        x.last_clear_t = self.t;
+        x.last_ped = uid;
+    }
+
     pub(super) fn spawn_ped_mid(&mut self, uid: u32, xw: u32, v: f32) {
         let (l, p) = self.world.mid.iter().enumerate().find_map(|(l, m)| m.iter().find(|e| e.1 == xw).map(|e| (l as u32, e.0))).unwrap();
         let r = self.net.links[l as usize].reverse.unwrap();

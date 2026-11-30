@@ -252,8 +252,9 @@ struct Veh {
     v0_abs: f32,
     /// Uid of the cyclist this driver is currently passing, and whether the pass has been scored.
     passing: u32,
-    /// The driver stopped or slowed for a pedestrian at the crosswalk it is about to pass (not scored as a conflict).
-    ped_held: bool,
+    /// The crosswalk where the driver stopped or slowed for a pedestrian, until it passes it (`ped::NONE_XW` for none): that pass is not
+    /// scored as a conflict.
+    ped_held: u32,
     pass_close: bool,
     pass_scored: bool,
     /// Placed by initial loading: its trip started before time zero, so its trip time and delay are partial.
@@ -323,7 +324,7 @@ impl Veh {
             kind: KIND_CAR,
             v0_abs: 0.0,
             passing: NONE_UID,
-            ped_held: false,
+            ped_held: ped::NONE_XW,
             pass_close: false,
             pass_scored: false,
             preplaced: false,
@@ -2562,8 +2563,8 @@ impl Simulation {
                 }
             }
         }
-        if self.ped_on && !go && !self.vehs[vid as usize].ped_held && self.ped_block_head(vid, l, ctrl) {
-            self.vehs[vid as usize].ped_held = true;
+        if self.ped_on && !go && self.vehs[vid as usize].ped_held == ped::NONE_XW {
+            self.vehs[vid as usize].ped_held = self.ped_hold_xw(vid, l, ctrl);
         }
         if waiting && !go {
             self.d_node_wait[node] += DT as f32;
@@ -2907,8 +2908,8 @@ impl Simulation {
                         continue;
                     }
                     leader = (veh.pos - veh.drv.len, veh.v, veh.uid);
-                    if ex.ped_held {
-                        veh.ped_held = true;
+                    if let (Some(xw), ped::NONE_XW) = (ex.ped_held, veh.ped_held) {
+                        veh.ped_held = xw;
                     }
                     if let Some((uid, close)) = ex.begin_pass {
                         veh.passing = uid;
@@ -3388,7 +3389,7 @@ impl Simulation {
             }
         }
         if self.ped_on || self.bike_on {
-            self.on_node_cross(vid, node, mv, t_total, ctrl == Control::TrafficCircle && !self.eff.ring_node[node], v);
+            self.on_node_cross(vid, node, mv, t_total, ctrl == Control::TrafficCircle && !self.eff.ring_node[node], v, v_exit);
         }
         self.transit[node].push(Transit { veh: vid, mv, from_q: qi as u32, to_link: b, lane: lane as u8, t_left: t_total, t_total, v_exit });
         true
@@ -3511,6 +3512,9 @@ impl Simulation {
                     veh.go = true;
                 }
                 self.lanes[qi].push_back(vid);
+                if self.ped_on {
+                    self.on_node_exit(vid, tr.to_link, tr.v_exit);
+                }
                 if self.vehs[vid as usize].kind == KIND_CAR {
                     self.record_link_start(vid, tr.to_link);
                 }

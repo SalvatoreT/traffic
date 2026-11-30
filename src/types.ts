@@ -119,7 +119,7 @@ export interface ModeMetrics {
   pedestrian: { inNetwork: number; completedTrips: number; meanTripTime: number; meanCrossingDelay: number };
 }
 /** Version of the safety output's meaning that this app reads. Results without it carry the old car-speed score (legacy). */
-export const SAFETY_VERSION = 2;
+export const SAFETY_VERSION = 3;
 /** Conditional injury severity of one mode's encounters: the mean source probability over supported encounters, not a crash probability. */
 export interface SeveritySummary {
   endpoint: 'AIS4+' | 'MAIS3+F'; source: string;

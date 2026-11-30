@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildFixture } from '../fixtures/area';
-import type { Intervention } from '../types';
+import { SAFETY_VERSION, type Intervention } from '../types';
 import { base64ToF32, canonicalItems, f32ToBase64, parseResult, resultKey, RESULT_VERSION, toStatsMsg, verdict, type Loaded, type StoredResult } from './stored-results';
 import { hashText } from './proposals';
 
@@ -89,7 +89,8 @@ describe('parseResult', () => {
     const withVuln = (vulnerable: unknown) => { const m = { ...metrics, vulnerable } as unknown as StoredResult['scenario']['metrics']; return result({ scenario: { ...stats([1, 2, 3, 4]), metrics: m }, baseline: { ...stats([4, 3, 2, 1]), metrics: m } }); };
     const legacy = withVuln({ pedConflicts: 1, bikeConflicts: 2, closePasses: 3, pedInjuryRiskIndex: 0.05, bikeInjuryRiskIndex: 0.07, meanVehicleSpeedAtPedEncounter: 2 });
     expect(parseResult(JSON.stringify(legacy))).toBeNull();
-    expect(parseResult(JSON.stringify(withVuln({ safetyVersion: 2 })))?.key).toBe('k1');
+    expect(parseResult(JSON.stringify(withVuln({ safetyVersion: SAFETY_VERSION })))?.key).toBe('k1');
+    expect(parseResult(JSON.stringify(withVuln({ safetyVersion: SAFETY_VERSION - 1 })))).toBeNull();
   });
   it('rejects a damaged file instead of throwing later: bad base64, wrong lengths, a partial metrics object', () => {
     const net4 = { links: [{}, {}] };
