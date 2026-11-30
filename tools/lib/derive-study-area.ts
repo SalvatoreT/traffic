@@ -30,7 +30,6 @@ export function deriveStudyArea(osm: Overpass, boundary: BoundaryStreet[], bbox:
   const synth = new Map<number, Pt>();
   let nextId = -1;
   const xy = (id: number): Pt => synth.get(id) ?? proj.fwd(nodes.get(id)!.lon, nodes.get(id)!.lat);
-  const center: Pt = [0, 0];
 
   type Graph = Map<number, Map<number, number>>;
   const graphFor = (b: BoundaryStreet): Graph => {
@@ -54,6 +53,10 @@ export function deriveStudyArea(osm: Overpass, boundary: BoundaryStreet[], bbox:
     return ws.length > 0 && ws.every((w) => /^motorway/.test(w.tags.highway));
   };
   const graphs = boundary.map(graphFor);
+  // Several crossings are told apart by distance to the boundary's own centroid (the vertices of its ways), not the bbox center, which can lie outside the polygon.
+  const verts = new Set<number>();
+  for (const g of graphs) for (const id of g.keys()) verts.add(id);
+  const center: Pt = [...verts].reduce<Pt>((c, id) => [c[0] + xy(id)[0] / verts.size, c[1] + xy(id)[1] / verts.size], [0, 0]);
 
   const segments = (g: Graph) => {
     const out: [number, number][] = [];
