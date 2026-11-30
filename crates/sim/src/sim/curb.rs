@@ -122,16 +122,19 @@ impl Simulation {
 
     /// A destination on the occupied link is reached directly only if its curb is ahead.
     pub(super) fn remaining_path(&mut self, vid: u32, goal: Goal, endpoint: f32, seed: u32, first_ok: Option<&dyn Fn(u32) -> bool>, limit: f32, out: &mut Vec<u32>) -> bool {
+        self.remaining_path_cost(vid, goal, endpoint, seed, first_ok, limit, out).is_some()
+    }
+
+    /// `remaining_path`, with the perceived cost of the path when the search priced it (`plan_cost_below`).
+    pub(super) fn remaining_path_cost(&mut self, vid: u32, goal: Goal, endpoint: f32, seed: u32, first_ok: Option<&dyn Fn(u32) -> bool>, limit: f32, out: &mut Vec<u32>) -> Option<Option<f32>> {
         let v = &self.vehs[vid as usize];
         let l = v.link;
         if matches!(goal, Goal::Link(target) if target == l) && endpoint < v.pos {
-            if let Some(path) = self.return_to_curb(l, seed, first_ok) {
-                out.extend_from_slice(&path[1..]);
-                return true;
-            }
-            return false;
+            let path = self.return_to_curb(l, seed, first_ok)?;
+            out.extend_from_slice(&path[1..]);
+            return Some(None);
         }
-        self.plan_below(Start::Link(l), goal, seed, first_ok, limit, out)
+        self.plan_cost_below(Start::Link(l), goal, seed, first_ok, limit, out)
     }
 
     /// Positions use the canonical block's coordinate even when the scenario uses

@@ -3565,6 +3565,11 @@ impl Simulation {
     }
 
     fn plan_below(&mut self, start: Start, goal: Goal, seed: u32, first_ok: Option<&dyn Fn(u32) -> bool>, limit: f32, out: &mut Vec<u32>) -> bool {
+        self.plan_cost_below(start, goal, seed, first_ok, limit, out).is_some()
+    }
+
+    /// `plan_below`, also giving the perceived cost of the links appended when the driver's own search priced them (what `path_cost` returns for them).
+    fn plan_cost_below(&mut self, start: Start, goal: Goal, seed: u32, first_ok: Option<&dyn Fn(u32) -> bool>, limit: f32, out: &mut Vec<u32>) -> Option<Option<f32>> {
         let beta = self.dispersion();
         if (seed == NO_NOISE || beta <= 0.0) && first_ok.is_none() {
             let table: &[f32] = match goal {
@@ -3579,23 +3584,26 @@ impl Simulation {
             };
             let from = match start {
                 Start::Node(n) => {
-                    let Some(f) = route::first_link(table, &self.topo, &self.eff, n) else { return false };
+                    let f = route::first_link(table, &self.topo, &self.eff, n)?;
                     out.push(f);
                     f
                 }
                 Start::Link(l) => l,
             };
-            return match goal {
+            let ok = match goal {
                 Goal::Dest(d) => route::walk(table, &self.topo, &self.eff, from, d, out),
                 Goal::Link(t) => from == t || route::walk_to_link(table, &self.topo, &self.eff, from, t, out),
             };
+            return ok.then_some(None);
         }
         let from = match start {
             Start::Node(n) => route::From::Node(n),
             Start::Link(l) => route::From::Link(l),
         };
         let any = |_: u32| true;
-        self.perceived.search_cached(&self.topo, self.eff.car_modal(), &self.link_cost, beta, seed, from, goal, first_ok.unwrap_or(&any), limit, out).is_some()
+        let mark = out.len();
+        let cost = self.perceived.search_cached(&self.topo, self.eff.car_modal(), &self.link_cost, beta, seed, from, goal, first_ok.unwrap_or(&any), limit, out)?;
+        Some((matches!(from, route::From::Link(_)) && out.len() > mark).then_some(cost))
     }
 
     /// Cheapest cost-to-go over the first steps from `start` (the first link out of a node, or the movements out of a link) in cost table `tab`.
@@ -4014,8 +4022,8 @@ impl Simulation {
         if limit <= 0.0 { return; }
         let mut alt = std::mem::take(&mut self.scratch);
         alt.clear();
-        let ok = self.remaining_path(vid, dest, self.vehs[vid as usize].end_pos, seed, None, limit, &mut alt);
-        let switch = ok && self.accept_switch(vid, &alt, cur_cost, required_gain);
+        let found = self.remaining_path_cost(vid, dest, self.vehs[vid as usize].end_pos, seed, None, limit, &mut alt);
+        let switch = found.is_some_and(|alt_cost| self.accept_switch(vid, &alt, cur_cost, required_gain, alt_cost));
         if switch {
             let veh = &mut self.vehs[vid as usize];
             let mut old = std::mem::replace(&mut veh.route, alt);
@@ -4029,13 +4037,13 @@ impl Simulation {
         }
     }
 
-    fn accept_switch(&mut self, vid: u32, alt: &[u32], cur_cost: f32, required_gain: f32) -> bool {
+    fn accept_switch(&mut self, vid: u32, alt: &[u32], cur_cost: f32, required_gain: f32, alt_cost: Option<f32>) -> bool {
         let v = &self.vehs[vid as usize];
         let cur = &v.route[(v.ridx as usize).min(v.route.len())..];
         if cur == alt {
             return false;
         }
-        let alt_cost = self.path_cost(v.link, alt, v.noise_seed);
+        let alt_cost = alt_cost.unwrap_or_else(|| self.path_cost(v.link, alt, v.noise_seed));
         if !alt_cost.is_finite() || (cur_cost.is_finite() && cur_cost - alt_cost <= required_gain) {
             return false;
         }
