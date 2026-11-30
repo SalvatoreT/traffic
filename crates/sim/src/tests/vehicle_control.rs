@@ -44,6 +44,31 @@ fn queued_driver_rolls_up_to_a_stop_sign_without_a_second_stop() {
 }
 
 #[test]
+fn all_way_stop_does_not_wait_for_a_head_with_no_room_to_leave() {
+    let (net, x) = cross4(Control::AllWayStop, RoadClass::Secondary, false);
+    let mut sim = empty_sim(net);
+    let (emerge, stop_out) = (sim.test_topo().emerge_pos[x.e_out as usize], sim.test_topo_stop(x.e_out));
+    let mut p = stop_out;
+    while p - 4.5 > emerge + 1.0 {
+        sim.test_place(x.e_out, 0, p, 0.0, x.e, true);
+        p -= 6.5;
+    }
+    let stop_w = sim.test_topo_stop(x.w_in);
+    sim.test_place(x.w_in, 0, stop_w - 1.0, 0.0, x.e, false);
+    let stop_s = sim.test_topo_stop(x.s_in);
+    let s = sim.test_place(x.s_in, 0, stop_s - 40.0, 8.0, x.n, false);
+    let mut entered = None;
+    run(&mut sim, 120.0, |sm| {
+        let (l, _, _, alive) = sm.test_veh(s);
+        if entered.is_none() && (!alive || l != x.s_in || sm.test_in_transit(s)) {
+            entered = Some(sm.time());
+        }
+    });
+    let t = entered.expect("the S->N car entered the node");
+    assert!(t < 20.0, "the S->N car entered at {t} s");
+}
+
+#[test]
 fn placed_left_turners_near_a_signal_use_the_pocket() {
     let (net, x) = sig_cross(2);
     let d = demand(&[(x.w, x.n, 900.0), (x.w, x.e, 300.0)]);

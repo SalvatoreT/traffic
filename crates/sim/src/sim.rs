@@ -2814,20 +2814,28 @@ impl Simulation {
         let veh = &self.vehs[vid as usize];
         let node = self.topo.mvs[mv as usize].node as usize;
         if ctrl == Control::AllWayStop {
+            let mut used = false;
             for &w in &self.awsc[node] {
                 if w == vid {
                     break;
                 }
                 let wv = &self.vehs[w as usize];
+                if wv.blocked_space && wv.v < 0.2 {
+                    continue;
+                }
                 if let Some(wb) = wv.next() {
                     if let Some(mw) = self.topo.find_mv(wv.link, wb) {
                         if self.topo.conflicts(mv, mw, false) {
-                            return (false, false);
+                            if courtesy && wv.v < QUEUE_V {
+                                used = true;
+                                continue;
+                            }
+                            return (false, used);
                         }
                     }
                 }
             }
-            return (true, false);
+            return (true, used);
         }
         // Turning on red yields to all conflicting approaches. For ordinary movements only
         // inspect approaches that can have priority under this node's effective control.
