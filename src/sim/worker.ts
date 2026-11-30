@@ -14,7 +14,17 @@ let network = '', demand = '';
 let cfg = { seed: 1, period: '', demandScale: 1 };
 let interventions: Intervention[] = [];
 let scenario: SimLike | null = null;
-let baseline: SimLike | null = null; // only created while interventions exist (else scenario == baseline)
+/** The scenario has interventions, so a baseline runs beside it (otherwise the scenario is the baseline). */
+let comparing = false;
+/** Whole seconds of the baseline whose stats are kept: about 70 KB each on the study area. */
+const SNAPSHOT_MAX_S = 600;
+/** The baseline of one period, demand scale and seed, kept across restarts: it is stepped only past where it has been, and its stats are
+ * kept for each whole second up to `SNAPSHOT_MAX_S`, so a restart replays them instead of rebuilding and stepping it again. */
+interface Baseline { key: string; sim: SimLike; snaps: Map<number, SimStats> }
+let baseline: Baseline | null = null;
+const baselineKey = () => `${cfg.period}|${cfg.demandScale}|${cfg.seed}`;
+/** A stats message waits for a time the baseline has stats for. */
+let statsDue = false;
 let speed = 1;
 let running = false;
 let pending = 0;
@@ -37,10 +47,49 @@ function whileBuilding(work: () => void) {
   try { work(); } finally { post({ t: 'busy', busy: false }); }
 }
 
+function capture(b: Baseline) {
+  const t = b.sim.time();
+  if (t <= SNAPSHOT_MAX_S && Number.isInteger(t) && !b.snaps.has(t)) b.snaps.set(t, statsOf(b.sim));
+}
+/** Step the baseline to the scenario's time, stopping at each whole second while its stats are kept. */
+function followScenario() {
+  if (!comparing || !baseline || !scenario) return;
+  const b = baseline;
+  const t = scenario.time();
+  while (b.sim.time() < t) {
+    const now = b.sim.time();
+    b.sim.step((now < SNAPSHOT_MAX_S ? Math.min(t, Math.floor(now) + 1) : t) - now);
+    capture(b);
+  }
+}
+/** The baseline for a run from t=0. One that has gone past the kept seconds is rebuilt; the kept stats stay valid. */
+function ensureBaseline() {
+  const key = baselineKey();
+  if (baseline && baseline.key !== key) { dispose(baseline.sim); baseline = null; }
+  if (!baseline) baseline = { key, sim: make([]), snaps: new Map() };
+  else if (baseline.sim.time() > SNAPSHOT_MAX_S) { dispose(baseline.sim); baseline.sim = make([]); }
+  capture(baseline);
+}
+/** Baseline stats at the scenario's time `t`: kept, or live when the baseline is there; null while it is ahead and has none for `t`. */
+function baselineAt(t: number): { stats: SimStats; live: boolean } | null {
+  const b = baseline!;
+  const kept = b.snaps.get(t);
+  if (kept) return { stats: kept, live: false };
+  return b.sim.time() === t ? { stats: statsOf(b.sim), live: true } : null;
+}
+/** While the baseline is ahead its stats exist at whole seconds only, so a step taken while stats are wanted stops at the next one. */
+function alignStep(secs: number, wanted: boolean): number {
+  if (!wanted || !comparing || !baseline || !scenario) return secs;
+  const t = scenario.time();
+  return baseline.sim.time() > t && !Number.isInteger(t) ? Math.min(secs, Math.ceil(t) - t) : secs;
+}
+
 function rebuild() {
-  dispose(scenario); dispose(baseline); baseline = null; scenario = null;
+  dispose(scenario); scenario = null;
+  if (baseline && baseline.key !== baselineKey()) { dispose(baseline.sim); baseline = null; }
   scenario = make(interventions);
-  if (interventions.length) baseline = make([]);
+  comparing = interventions.length > 0;
+  if (comparing) ensureBaseline();
 }
 /** Restart both runs from t=0 so elapsed time stays identical for the comparison. */
 function restart() {
@@ -49,13 +98,12 @@ function restart() {
     // The scenario is set first: `reset` rebuilds the initial state with it in force. A scenario the engine refuses (a signal cycle
     // too short for its phases) leaves no run, so no result is shown as if it had run; the error message says why.
     try { scenario!.setInterventions(JSON.stringify(interventions)); } catch (e) {
-      dispose(scenario); dispose(baseline); scenario = null; baseline = null; running = false;
+      dispose(scenario); scenario = null; comparing = false; running = false;
       throw e;
     }
     scenario!.reset();
-    if (interventions.length) {
-      if (baseline) baseline.reset(); else baseline = make([]);
-    } else { dispose(baseline); baseline = null; }
+    comparing = interventions.length > 0;
+    if (comparing) ensureBaseline();
     pending = 0; resetWindow();
     postFrame(); postStats();
   });
@@ -75,14 +123,16 @@ function postFrame() {
 }
 function postStats() {
   if (!scenario) return;
+  const b = comparing ? baselineAt(scenario.time()) : null;
+  if (comparing && !b) { statsDue = true; return; }
+  statsDue = false;
   const sc = statsOf(scenario);
-  const comparing = baseline !== null;
-  const base = comparing ? statsOf(baseline) : sc;
+  const base = b ? b.stats : sc;
   const now = performance.now();
   const achievedSpeed = running && now - winStart >= 900 ? winSim / ((now - winStart) / 1000) : null;
   resetWindow();
   const buffers = new Set<ArrayBuffer>();
-  for (const s of [sc, base]) {
+  for (const s of b && !b.live ? [sc] : [sc, base]) {
     if (s.linkStats) buffers.add(s.linkStats.buffer as ArrayBuffer);
     if (s.intentLinks) buffers.add(s.intentLinks.buffer as ArrayBuffer);
   }
@@ -107,9 +157,9 @@ function tick() {
     try {
       // Whole steps in time-boxed slices, so pausing or choosing another speed takes effect within a slice.
       while (!isFinishedAt(scenario.time()) && performance.now() - now < INSTANT_SLICE_MS) {
-        const secs = clampStep(scenario.time(), INSTANT_CHUNK);
+        const secs = alignStep(clampStep(scenario.time(), INSTANT_CHUNK), true);
         scenario.step(secs);
-        baseline?.step(secs);
+        followScenario();
       }
       lastTick = performance.now();
       if (isFinishedAt(scenario.time())) { running = false; due = 0; pending = 0; postFrame(); postStats(); }
@@ -133,14 +183,14 @@ function tick() {
       due = 0;
       pending += dtWall * speed;
       const n = Math.floor(pending / STEP);
-      if (n > 0) { secs = n * STEP; pending -= secs; }
+      if (n > 0) { secs = alignStep(n * STEP, statsDue || now - lastStats >= 1000); pending -= secs; }
     }
     // Never step past the end of the run, so baseline and scenario cover identical time.
     secs = clampStep(scenario.time(), secs);
     if (secs > 0) {
       try {
         scenario.step(secs);
-        baseline?.step(secs);
+        followScenario();
         winSim += secs;
         postFrame();
         if (isFinishedAt(scenario.time())) { running = false; pending = 0; due = 0; postStats(); }
@@ -149,7 +199,7 @@ function tick() {
         post({ t: 'error', message: `Simulation error: ${(e as Error).message ?? e}` });
       }
     }
-    if (now - lastStats >= 1000) postStats();
+    if (statsDue || now - lastStats >= 1000) postStats();
   } else due = 0;
   timer = setTimeout(tick, wait);
 }
