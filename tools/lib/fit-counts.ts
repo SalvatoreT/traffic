@@ -121,7 +121,8 @@ function membership(a: Assignment, cons: Constraint[], nLinks: number) {
     for (const o of c.origins ?? []) (byOrigin.get(o) ?? byOrigin.set(o, []).get(o)!).push(i);
     for (const d of c.destinations ?? []) (byDest.get(d) ?? byDest.set(d, []).get(d)!).push(i);
   });
-  const memberCons = cons.map((c, i) => i).filter((i) => cons[i].member && cons[i].target > 0 && !cons[i].ratio);
+  const memberOf: [number, number][][] = Array.from({ length: a.routable.length }, () => []);
+  cons.forEach((c, i) => { if (c.member && c.target > 0 && !c.ratio) for (let k = 0; k < memberOf.length; k++) { const p = c.member[k]; if (p > 0) memberOf[k].push([i, p]); } });
   const byFeature = new Map<number, number[]>();
   cons.forEach((c, i) => { if (c.feature !== undefined && c.target > 0 && !c.ratio) (byFeature.get(c.feature) ?? byFeature.set(c.feature, []).get(c.feature)!).push(i); });
   const kk: number[] = [], cc: number[] = [], pp: number[] = [], nf: number[] = [];
@@ -132,7 +133,7 @@ function membership(a: Assignment, cons: Constraint[], nLinks: number) {
     for (let i = a.start[k]; i < a.start[k + 1]; i++) for (const c of inCons[a.link[i]]) acc.set(c, (acc.get(c) ?? 0) + a.share[i]);
     for (const c of byOrigin.get(a.origin[k]) ?? []) acc.set(c, (acc.get(c) ?? 0) + 1);
     for (const c of byDest.get(a.destination[k]) ?? []) acc.set(c, (acc.get(c) ?? 0) + 1);
-    for (const c of memberCons) { const p = cons[c].member![k]; if (p > 0) acc.set(c, (acc.get(c) ?? 0) + p); }
+    for (const [c, p] of memberOf[k]) acc.set(c, (acc.get(c) ?? 0) + p);
     for (const [c, p] of acc) { kk.push(k); cc.push(c); pp.push(Math.min(p, 1)); nf.push(0); }
     for (const c of ratioCons[k]) { const r = ratioOf[c].get(k)!; kk.push(k); cc.push(c); pp.push(r.den); nf.push(r.nf); }
   }
