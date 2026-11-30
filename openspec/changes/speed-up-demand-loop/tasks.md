@@ -17,6 +17,6 @@
 ## 3. Check
 
 - [x] 3.1 Byte-compare both views after the speedups.
-- [ ] 3.2 Byte-compare the reduced loop run (demand, reports, stations, membership files, pools) and both views built on the loop's membership files.
+- [x] 3.2 Byte-compare the reduced loop run (demand, reports, stations, membership files, pools) and both views built on the loop's membership files. The reference loop hit a two-hour limit during its last build (training view); every file it wrote matches, apart from the loop folder's own path inside the files. Both views built standalone on the loop's membership files match between the two commits, and the new training build matches the loop's last one.
 - [x] 3.3 `npx vitest run` and `npx tsc --noEmit`; no Rust changed, so no `cargo test` or `check:wasm` run is needed.
-- [ ] 3.4 Record wall times before and after.
+- [x] 3.4 Record wall times before and after (4-core cloud container). Standalone build on simulated membership: shipped 1438 s → 443 s, training 1744 s → 422 s. Reduced loop (`pm_peak`, 2 seeds, 2 passes): more than 7200 s, killed before its last build → 1762 s.
