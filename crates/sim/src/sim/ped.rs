@@ -47,14 +47,13 @@ struct PedPass {
     from_ref: bool,
 }
 
-/// Post-encroachment time of a car and a pedestrian at the point where the pedestrian's path crosses the car's lane ([Hayward1972],
-/// [Mahmud2017]). The pedestrian steps off at `t_step` at `v` m/s, reaches the center of the lane `d` m from its curb and leaves the lane,
-/// `PED_LANE_W` wide, half a lane later. The car's front reaches the crosswalk at `t_front` and its tail clears it at `t_tail`. Whichever
-/// leaves first is the first user; passages that overlap give 0.
+/// Post-encroachment time of a car and a pedestrian at the conflict point, where the pedestrian's path crosses the center of the car's lane
+/// ([Hayward1972], [Mahmud2017]). The pedestrian steps off at `t_step` at `v` m/s and passes the point `d` m from its curb. The car's front
+/// reaches the crosswalk at `t_front` and its tail clears it at `t_tail`. Car first: from the tail clearing to the pedestrian reaching the
+/// point; pedestrian first: from the pedestrian passing the point to the car's front arriving. Passages that overlap give 0.
 fn ped_pet(t_front: f64, t_tail: f64, t_step: f64, v: f32, d: f32) -> f32 {
-    let arrive = t_step + (d / v) as f64;
-    let leave = t_step + ((d + 0.5 * PED_LANE_W) / v) as f64;
-    (arrive - t_tail).max(t_front - leave).max(0.0) as f32
+    let at = t_step + (d / v) as f64;
+    (at - t_tail).max(t_front - at).max(0.0) as f32
 }
 
 /// Walking speed (m/s) from the normal fit in `params::PED_V_MEAN` ([Fitzpatrick2006]); the clip bounds are ASSUMPTION.
@@ -1179,9 +1178,9 @@ mod tests {
         // the center of the car's lane, 1.65 m out, 1.1 s later; from the far curb the lane is 4.95 m out.
         assert!((ped_pet(0.0, 1.0, 1.25, 1.5, 1.65) - 1.35).abs() < 1e-5);
         assert!((ped_pet(0.0, 1.0, 1.25, 1.5, 4.95) - 3.55).abs() < 1e-5);
-        // A pedestrian who stepped off at -3.0 s left the lane (3.3 m out) at -0.8 s: the car came second, 0.8 s later.
-        assert!((ped_pet(0.0, 1.0, -3.0, 1.5, 1.65) - 0.8).abs() < 1e-5);
-        // In the lane while the car passes.
+        // A pedestrian who stepped off at -3.0 s passed the lane's center at -1.9 s: the car came second, 1.9 s later.
+        assert!((ped_pet(0.0, 1.0, -3.0, 1.5, 1.65) - 1.9).abs() < 1e-5);
+        // At the lane's center (0.1 s) while the car is on the crosswalk.
         assert_eq!(ped_pet(0.0, 1.0, -1.0, 1.5, 1.65), 0.0);
     }
 }

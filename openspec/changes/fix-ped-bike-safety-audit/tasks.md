@@ -30,7 +30,7 @@
 
 - [x] 5.1 `xw_lane_y` (offset of a lane's center from the crosswalk's reference curb) and `xw_from_ref` (the curb a pedestrian starts from); car passes and pedestrian crossings kept per crosswalk for `PET_ENCOUNTER_S`
 - [x] 5.2 Pure `ped_pet`; every pair scored once, at the step-off or at the tail clearing; a held car is exposure only
-- [x] 5.3 Tests `ped_pet_is_taken_where_the_walk_crosses_the_lane`, `pedestrians_after_a_car_are_timed_from_its_tail_to_where_they_reach_its_lane`, `a_car_after_a_pedestrian_is_timed_from_the_pedestrian_leaving_its_lane` (all three fail with the P2e timing); `the_far_side_crosswalk_is_scored_when_the_car_leaves_the_node` waits for the tail and has its pedestrian cross the car's lane last
+- [x] 5.3 Tests `ped_pet_is_taken_where_the_walk_crosses_the_lane`, `pedestrians_after_a_car_are_timed_from_its_tail_to_where_they_reach_its_lane`, `a_car_after_a_pedestrian_is_timed_from_the_pedestrian_passing_its_lane` (all three fail with the P2e timing); `the_far_side_crosswalk_is_scored_when_the_car_leaves_the_node` waits for the tail and has its pedestrian cross the car's lane last
 - [x] 5.4 The 600 s run before and after, scoring only, with the conflicts broken down (design.md, P2f)
 
 ## 6. Checks
