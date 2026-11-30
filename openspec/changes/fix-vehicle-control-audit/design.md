@@ -21,7 +21,7 @@ C3. The all-way-stop order skips a spillback-blocked driver [audit 1.14] (lead d
 - Stale registrations are not reachable: C1 removes a driver from the order when it changes lanes. The audit's suggested check of the lane front is unnecessary.
 
 C4. A jammed movement keeps its cost (lead decision).
-- With no vehicle making movement m in an epoch, `mv_ema[m]` drifted toward the link's cost, while links have a floor at the age of their waiting heads. Each epoch now takes, per movement, the largest `t - t_enter` among lane heads whose next movement is m. When nobody made m and that age exceeds `mv_ema[m]`, `mv_ema[m]` takes it (also when it was 0). The rule mirrors the link floor; The EMA weight `EMA_ALPHA` (an ASSUMPTION) is unchanged.
+- With no vehicle making movement m in an epoch, `mv_ema[m]` drifted toward the link's cost, while links have a floor at the age of their waiting heads. Each epoch now takes, per movement, the largest `t - t_enter` among lane heads whose next movement is m. When nobody made m and that age exceeds `mv_ema[m]`, `mv_ema[m]` takes it (also when it was 0). The rule mirrors the link floor. The EMA weight `EMA_ALPHA` (an ASSUMPTION) is unchanged.
 
 C5. Placed agents are mid-link starts (lead decision).
 - `place_initial` left `mid_start` false, so a placed agent's partial first-link time entered `tt_sum` and `mv_tt_sum`. It now sets `mid_start: true`, as mid-block spawns do. No validation case moves (the cases do not place agents).

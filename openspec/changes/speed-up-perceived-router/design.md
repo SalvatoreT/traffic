@@ -6,9 +6,9 @@ The lead session required every change in this round to be a pure speedup: byte-
 
 ## Goals / Non-Goals
 
-**Goals:** less work per perceived search and fewer searches, with byte-identical output.
+Goals: less work per perceived search and fewer searches, with byte-identical output.
 
-**Non-Goals:** changing route choice, tie handling, queue order or any model parameter. Bugs noticed along the way are reported to the lead, not fixed here.
+Non-goals: changing route choice, tie handling, queue order or any model parameter. Bugs noticed along the way are reported to the lead, not fixed here.
 
 ## Decisions
 

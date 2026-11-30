@@ -1230,9 +1230,11 @@ impl Simulation {
             let (origin, dest, vplan, rate) = (f.origin, f.dest, f.vplan, f.rate);
             let curbs = self.live_curbs(f.curbs);
             if prev != Some(dest) {
-                // Keep the goal tables for only one destination and its address blocks.
+                // Keep the goal tables for only one destination and its address blocks. The via tables (to a link, on static costs) serve every destination.
                 self.router.clear_tables();
+                let via = std::mem::take(&mut self.via_router.link_tables);
                 self.via_router.clear_tables();
+                self.via_router.link_tables = via;
                 prev = Some(dest);
             }
             route.clear();
@@ -1629,6 +1631,7 @@ impl Simulation {
                 return Err(format!("vehicle {id} (in transit {}) is held in {} lanes or nodes", v.in_transit, seen[id]));
             }
         }
+        self.check_crosswalk_occupancy()?;
         self.check_node_occupancy()
     }
 
@@ -1871,9 +1874,8 @@ impl Simulation {
                 if f.mode == FlowMode::Pedestrian {
                     let (o, d) = (f.origin, f.dest);
                     let (v, gap_f) = (ped::sample_speed(&mut f.rng), ped::sample_gap(&mut f.rng));
-                    let uid = self.uid_next;
                     self.uid_next += 1;
-                    self.spawn_ped(uid, o, d, t_arr, v, gap_f);
+                    self.spawn_ped(o, d, t_arr, v, gap_f);
                     continue;
                 }
                 if f.mode == FlowMode::Bicycle {
@@ -2137,6 +2139,9 @@ impl Simulation {
         if self.cold[id as usize].registered {
             self.awsc[node].retain(|&x| x != id);
             self.cold[id as usize].registered = false;
+        }
+        if self.ped_on {
+            self.xw_drop(id);
         }
         self.free.push(id);
         if bike {
@@ -2998,6 +3003,8 @@ impl Simulation {
                             continue;
                         }
                     }
+                    // Distance already counted against the crosswalks the vehicle is on.
+                    let mut on_moved = 0.0;
                     if idx == 0 {
                         if self.vehs[vid as usize].go && x >= stop_pos - 0.3 {
                             let (d, w) = part(stop_pos);
@@ -3014,6 +3021,10 @@ impl Simulation {
                             }
                             self.vehs[vid as usize].pos = x;
                             self.vehs[vid as usize].v = v;
+                            if self.ped_on {
+                                self.xw_advance(vid, d);
+                                on_moved = d;
+                            }
                             if self.begin_crossing(vid, l, qi) {
                                 // Counted after the crossing starts, at the speed the vehicle reached the line with.
                                 self.account_motion(vid, l, d, v, w);
@@ -3034,6 +3045,9 @@ impl Simulation {
                         if idx > 0 && v < QUEUE_V {
                             veh.queued = true;
                         }
+                    }
+                    if self.ped_on {
+                        self.xw_advance(vid, dist - on_moved);
                     }
                     if has_midblock_crosswalk {
                         self.mid_block_passes(vid, l, x0, x, v);
@@ -3398,8 +3412,14 @@ impl Simulation {
                     i += 1;
                     continue;
                 }
+                let t_was = tr.t_left;
                 tr.t_left -= dt;
                 let vid = tr.veh;
+                if self.ped_on && t_was > 0.0 {
+                    // The front covers the path in proportion to time, as `transit_extent` places it.
+                    let frac = |t_left: f32| 1.0 - t_left.max(0.0) / tr.t_total;
+                    self.xw_advance(vid, (frac(tr.t_left) - frac(t_was)) * self.topo.mvs[tr.mv as usize].len.max(4.0));
+                }
                 if tr.t_left > 0.0 {
                     self.cold[vid as usize].tr_frac = 1.0 - tr.t_left / tr.t_total;
                     self.transit[n][i] = tr;
@@ -4231,6 +4251,10 @@ impl Simulation {
         (v.link, v.pos, v.v, v.alive)
     }
 
+    pub(crate) fn test_veh_len(&self, id: u32) -> f32 {
+        self.vehs[id as usize].drv.len
+    }
+
     /// Feed measured approach flows (veh/h per link) to the signal adaptation at the current time.
     pub(crate) fn test_adapt_with(&mut self, flow: &[f32]) {
         self.eff.adapt_signals(&self.topo, &self.net, flow, self.t);
@@ -4423,43 +4447,4 @@ impl Simulation {
         self.vehs.iter().filter(|v| v.alive && v.kind == kind).map(|v| (v.uid, v.link, v.pos, v.v, v.lane)).collect()
     }
 
-    pub(crate) fn test_enable_peds(&mut self) {
-        self.ped_on = true;
-        self.world = PedWorld::build(&self.net, &self.topo);
-        self.set_yield_probabilities();
-        self.cache_ped_phases();
-    }
-
-    /// (node, leg index, crossing, waiting, width) per crosswalk.
-    pub(crate) fn test_xws(&self) -> Vec<(u32, usize, u32, u32, f32)> {
-        self.world.xws.iter().enumerate().map(|(i, x)| (x.node, i, x.crossing, x.waiting, x.width)).collect()
-    }
-
-    /// Links whose vehicles approach crosswalk `i`.
-    pub(crate) fn test_xw_in_links(&self, i: usize) -> Vec<u32> {
-        self.world.xws[i].in_links.clone()
-    }
-
-    pub(crate) fn test_mid_xws(&self) -> Vec<(u32, u32, f32)> {
-        let mut out = Vec::new();
-        for (l, m) in self.world.mid.iter().enumerate() {
-            for &(p, x) in m {
-                out.push((l as u32, x, p));
-            }
-        }
-        out
-    }
-
-    pub(crate) fn test_spawn_ped(&mut self, origin: u32, dest: u32, v: f32) {
-        let uid = self.uid_next;
-        self.uid_next += 1;
-        self.spawn_ped(uid, origin, dest, self.t, v, 1.0);
-    }
-
-    /// Pedestrian walking toward the mid-block crosswalk `xw` on its first link, crossing it and walking on.
-    pub(crate) fn test_spawn_ped_mid(&mut self, xw: u32, v: f32) {
-        let uid = self.uid_next;
-        self.uid_next += 1;
-        self.spawn_ped_mid(uid, xw, v);
-    }
 }

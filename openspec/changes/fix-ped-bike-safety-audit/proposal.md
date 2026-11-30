@@ -11,7 +11,9 @@ A fourth finding is partly right. At stop-controlled approaches a waiting pedest
 ## What changes
 
 - Car-cyclist PET at a node is taken at the conflict point: from the first user's tail clearing the point to the second user reaching it, each timed along its own crossing with the terms the junction model uses to admit vehicles. Movements onto the same exit compare the times they leave the node. Closing speed for the cyclist severity score uses both users' speeds at the conflict point.
-- A car's pass of the crosswalk beyond an intersection is scored when the car leaves the intersection, at its exit speed, and a pedestrian stepping off afterwards is timed from then.
+- A car's pass of the crosswalk beyond an intersection is scored when the car leaves the intersection, at its exit speed.
+- A vehicle is on a crosswalk from when its front reaches it until its tail clears the far edge, 3 m further on (ASSUMPTION). Nobody steps off while a vehicle is on it, and a pedestrian who steps off after a car is timed from the moment its tail cleared the crosswalk. This holds before and beyond an intersection and at mid-block crossings. The lead added it after measuring the first version of this change.
+- A car and a pedestrian are timed where the pedestrian's path crosses the car's lane, as cars and cyclists are, and every pair is scored. The lead added this after measuring the tail rule.
 - A car held for a pedestrian records the crosswalk that held it and counts as exposure only there.
 - The safety output's version goes from 2 to 3 in the simulator and the app, so stored results computed before this change are not read as current.
 - A car in the curb lane passes a cyclist in the next lane only when that lane is clear beside the cyclist by the lane-change safety criterion. Otherwise it passes within its lane when the lane is wide enough, as on a one-way street, and the pass counts as close below three feet; in a narrower lane it follows the cyclist.
@@ -23,7 +25,7 @@ A fourth finding is partly right. At stop-controlled approaches a waiting pedest
 - The audit's change that would treat a standing car already released to go as an imminent threat to a waiting pedestrian. Pedestrians move before heads are evaluated, and a released car is held while anyone is on the crosswalk, so it changes nothing today.
 - The 45 s limit on yielding to a waiting pedestrian. No yield lapsed at 45 s in the instrumented runs.
 - The all-way stop capacity deviations themselves (cars held while anyone is on the whole-street crosswalk, uncontrolled-crossing yield rates at stop signs). They stay documented deviations.
-- A pedestrian may step off just after a car leaves the intersection over the crosswalk, while its tail is still on it. That is pedestrian behavior and is not changed here.
+- A start-up time before a waiting pedestrian steps off. No source gives one; most remaining pedestrian conflicts are pedestrians who stepped off right behind a car in the lane beside their curb (`design.md`, P2f).
 - Recomputing published results, assessments or the validation record. The lead does that after merging the audit fixes.
 
 ## Capabilities
@@ -34,6 +36,6 @@ A fourth finding is partly right. At stop-controlled approaches a waiting pedest
 
 ## Impact
 
-- Code: `crates/sim/src/sim/modes.rs`, `crates/sim/src/sim/ped.rs`, `crates/sim/src/sim.rs` (call sites only), `crates/sim/src/model.rs` (`SAFETY_VERSION`), `src/types.ts` (`SAFETY_VERSION`).
+- Code: `crates/sim/src/sim/modes.rs`, `crates/sim/src/sim/ped.rs`, `crates/sim/src/sim.rs` (call sites, and the crosswalks a vehicle is on), `crates/sim/src/params.rs` (`XW_DEPTH_M`), `crates/sim/src/model.rs` (`SAFETY_VERSION`), `src/types.ts` (`SAFETY_VERSION`).
 - Data and docs: `data/calibration/validation.deviations.json`, `docs/data-files.md`.
-- Results: stored results of safety version 2 are no longer read as current. Car dynamics are unchanged by the scoring part; the pedestrian rule at stop signs changes them slightly. Validation case j8 moves from 0.494 to 0.486, and no other case changes.
+- Results: stored results of safety version 2 are no longer read as current. The pedestrian rules (at stop signs, and waiting for a vehicle's tail) change car dynamics slightly; the rest of the scoring does not. The stop-sign rule moves validation case j8 from 0.494 to 0.486 and changes no other case. The tail rule moves the pedestrian cases j2, j3, j7, j8 and j9 (`design.md`, P2e). The same cases fail as before.

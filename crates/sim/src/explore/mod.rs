@@ -171,6 +171,9 @@ pub struct Study {
     pub boundary_node: Vec<bool>,
     /// In-study nodes that already lack a way in or out by car in the baseline network.
     period_access: std::collections::BTreeMap<String, (Network, HashSet<u32>, HashSet<usize>)>,
+    /// Per period: the movements the network allows without interventions (`Eff::mv_ok`).
+    period_mv_ok: std::collections::BTreeMap<String, Vec<bool>>,
+    access: AccessGraph,
 }
 
 impl std::ops::Deref for Study {
@@ -200,6 +203,7 @@ impl Study {
 
     pub fn from_parts(area: &str, net: Network, demand: Demand, origin: (f64, f64), net_hash: String, demand_hash: String, calibration: String) -> Study {
         let topo = Topo::new(&net);
+        let access = AccessGraph::new(&topo, &net);
         let idx = NameIndex::new(&net);
         let is_local: Vec<bool> = net.links.iter().map(|l| l.in_study_area && matches!(l.class, RoadClass::Residential | RoadClass::Service)).collect();
         let harm_blocks: Vec<usize> = (0..idx.blocks.len()).filter(|&b| idx.blocks[b].links.iter().any(|&l| is_local[l as usize])).collect();
@@ -220,7 +224,7 @@ impl Study {
             boundary_node[l.from as usize] = true;
             boundary_node[l.to as usize] = true;
         }
-        let mut s = Study { area: area.into(), inputs: StudyInputs { net, demand }, loaded_costs: Mutex::default(), origin, net_hash, demand_hash, calibration, topo, idx, is_local, harm_blocks, bounding, is_boundary, boundary_node, period_access: Default::default() };
+        let mut s = Study { area: area.into(), inputs: StudyInputs { net, demand }, loaded_costs: Mutex::default(), origin, net_hash, demand_hash, calibration, topo, idx, is_local, harm_blocks, bounding, is_boundary, boundary_node, period_access: Default::default(), period_mv_ok: Default::default(), access };
         // Study inputs without demand periods are also used for network inspection.
         let periods = if s.demand.periods.is_empty() { vec![String::new()] } else { s.demand.periods.iter().map(|p| p.id.clone()).collect() };
         for period in periods {
@@ -228,6 +232,7 @@ impl Study {
             let eff = Eff::derive(&s.topo, &network, &[]);
             let stranded = stranded_nodes(&s, &eff).into_iter().collect();
             let blocks = stranded_blocks(&s, &eff).into_iter().collect();
+            s.period_mv_ok.insert(period.clone(), eff.mv_ok);
             s.period_access.insert(period, (network, stranded, blocks));
         }
         s
@@ -238,56 +243,188 @@ impl Study {
     }
 }
 
-/// Per link: reachable by car from some gate, and able to reach a gate, in the effective network.
-fn reach(study: &Study, eff: &Eff) -> (Vec<bool>, Vec<bool>) {
-    let (topo, net) = (&study.topo, &study.net);
-    let nl = topo.n_links;
-    let usable = |l: usize| !eff.closed[l];
-    let mut fwd = vec![false; nl];
-    let mut stack: Vec<usize> = Vec::new();
-    let mut bwd = vec![false; nl];
-    let mut preds: Vec<Vec<u32>> = vec![Vec::new(); nl];
-    for (i, m) in topo.mvs.iter().enumerate() {
-        if eff.mv_ok[i] && usable(m.a as usize) && usable(m.b as usize) {
-            preds[m.b as usize].push(m.a);
+/// Car-access graph of a study in compact arrays, built once: each movement's links, the movements into each link
+/// (`into[into_start[b]..into_start[b + 1]]`, in movement order) and the links that leave or enter the network at a gate.
+struct AccessGraph {
+    mv_a: Vec<u32>,
+    mv_b: Vec<u32>,
+    into_start: Vec<u32>,
+    into: Vec<u32>,
+    gate_outs: Vec<u32>,
+    gate_ins: Vec<u32>,
+}
+
+impl AccessGraph {
+    fn new(topo: &Topo, net: &Network) -> AccessGraph {
+        let mut into_start = vec![0u32; topo.n_links + 1];
+        for m in &topo.mvs {
+            into_start[m.b as usize + 1] += 1;
+        }
+        for l in 0..topo.n_links {
+            into_start[l + 1] += into_start[l];
+        }
+        let mut fill = into_start.clone();
+        let mut into = vec![0u32; topo.mvs.len()];
+        for (i, m) in topo.mvs.iter().enumerate() {
+            into[fill[m.b as usize] as usize] = i as u32;
+            fill[m.b as usize] += 1;
+        }
+        let gates = || net.nodes.iter().filter(|n| n.gate).map(|n| n.id as usize);
+        AccessGraph {
+            mv_a: topo.mvs.iter().map(|m| m.a).collect(),
+            mv_b: topo.mvs.iter().map(|m| m.b).collect(),
+            into_start,
+            into,
+            gate_outs: gates().flat_map(|n| topo.outs[n].iter().copied()).collect(),
+            gate_ins: gates().flat_map(|n| topo.ins[n].iter().copied()).collect(),
         }
     }
-    for n in &net.nodes {
-        if !n.gate {
-            continue;
-        }
-        for &l in &topo.outs[n.id as usize] {
-            if usable(l as usize) && !fwd[l as usize] {
-                fwd[l as usize] = true;
-                stack.push(l as usize);
+}
+
+/// The parts of `Eff::derive` that decide car access: closed links, allowed movements and invalid interventions.
+struct Closures {
+    closed: Vec<bool>,
+    /// `Eff::mv_ok` of each movement, false as well where either of its links is closed.
+    mv_ok: Vec<bool>,
+    invalid_ivs: u64,
+}
+
+impl Closures {
+    /// `Eff::derive` on `net` restricted to `closed`, `mv_ok` and `invalid_ivs`; `base_ok` is its `mv_ok` without interventions.
+    fn derive(topo: &Topo, g: &AccessGraph, net: &Network, base_ok: &[bool], ivs: &[Intervention]) -> Closures {
+        let (nl, nn) = (topo.n_links, topo.n_nodes);
+        let mut closed = vec![false; nl];
+        let mut mv_ok = base_ok.to_vec();
+        let mut no_entry: Vec<u32> = Vec::new();
+        let mut no_exit: Vec<u32> = Vec::new();
+        let mut invalid_ivs = 0u64;
+        let valid_l = |l: Option<u32>| l.filter(|&x| (x as usize) < nl);
+        let valid_n = |n: Option<u32>| n.filter(|&x| (x as usize) < nn);
+        let ban = |mv_ok: &mut [bool], a: u32, b: u32| {
+            let s = topo.lm_start[a as usize] as usize;
+            for k in s..s + topo.lm_cnt[a as usize] as usize {
+                if g.mv_b[k] == b {
+                    mv_ok[k] = false;
+                }
             }
+        };
+        for iv in ivs {
+            match iv.ty.as_str() {
+                "modal_filter" => {
+                    if let Some(l) = valid_l(iv.link) {
+                        closed[l as usize] = true;
+                        if let Some(r) = net.links[l as usize].reverse {
+                            closed[r as usize] = true;
+                        }
+                    } else if let Some(n) = valid_n(iv.node) {
+                        match &iv.legs {
+                            None => {
+                                let s = topo.mbase[n as usize] as usize;
+                                mv_ok[s..s + topo.mcount[n as usize] as usize].fill(false);
+                            }
+                            Some(legs) => {
+                                let mut hit = false;
+                                for &l in legs.iter().filter(|&&l| (l as usize) < nl) {
+                                    let k = &net.links[l as usize];
+                                    if k.to == n {
+                                        no_exit.push(l);
+                                        no_entry.extend(k.reverse);
+                                        hit = true;
+                                    }
+                                    if k.from == n {
+                                        no_entry.push(l);
+                                        no_exit.extend(k.reverse);
+                                        hit = true;
+                                    }
+                                }
+                                if !hit {
+                                    invalid_ivs += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                "one_way" => {
+                    if let Some(l) = valid_l(iv.link) {
+                        if let Some(r) = net.links[l as usize].reverse {
+                            closed[r as usize] = true;
+                        }
+                    }
+                }
+                "turn_ban" => {
+                    if let (Some(a), Some(b)) = (valid_l(iv.from_link), valid_l(iv.to_link)) {
+                        ban(&mut mv_ok, a, b);
+                    }
+                }
+                "diagonal_diverter" => {
+                    let res = match (valid_n(iv.node), iv.bearing) {
+                        (Some(n), Some(b)) => crate::diverter::banned_movements(topo, net, n, b.rem_euclid(180.0)),
+                        _ => Err(String::new()),
+                    };
+                    match res {
+                        Ok(bans) => bans.into_iter().for_each(|(a, b)| ban(&mut mv_ok, a, b)),
+                        Err(_) => invalid_ivs += 1,
+                    }
+                }
+                _ => {}
+            }
+        }
+        // Links cars may not leave through their node (closed, or a closed leg), and links they may not enter.
+        for a in no_exit.into_iter().chain((0..nl as u32).filter(|&l| closed[l as usize])) {
+            let s = topo.lm_start[a as usize] as usize;
+            mv_ok[s..s + topo.lm_cnt[a as usize] as usize].fill(false);
+        }
+        for b in no_entry.into_iter().chain((0..nl as u32).filter(|&l| closed[l as usize])) {
+            for &k in &g.into[g.into_start[b as usize] as usize..g.into_start[b as usize + 1] as usize] {
+                mv_ok[k as usize] = false;
+            }
+        }
+        Closures { closed, mv_ok, invalid_ivs }
+    }
+}
+
+/// Per link: reachable by car from some gate, and able to reach a gate, in the effective network.
+fn reach(study: &Study, eff: &Eff) -> (Vec<bool>, Vec<bool>) {
+    let g = &study.access;
+    reach_with(study, &eff.closed, |k| eff.mv_ok[k] && !eff.closed[g.mv_a[k] as usize] && !eff.closed[g.mv_b[k] as usize])
+}
+
+/// `open(k)`: movement `k` is allowed and both its links are open.
+fn reach_with(study: &Study, closed: &[bool], open: impl Fn(usize) -> bool) -> (Vec<bool>, Vec<bool>) {
+    let (topo, g) = (&study.topo, &study.access);
+    let nl = topo.n_links;
+    let usable = |l: usize| !closed[l];
+    let mut fwd = vec![false; nl];
+    let mut stack: Vec<usize> = Vec::with_capacity(nl);
+    let mut bwd = vec![false; nl];
+    for &l in &g.gate_outs {
+        if usable(l as usize) && !fwd[l as usize] {
+            fwd[l as usize] = true;
+            stack.push(l as usize);
         }
     }
     while let Some(a) = stack.pop() {
-        for k in topo.lm_start[a]..topo.lm_start[a] + topo.lm_cnt[a] {
-            let m = &topo.mvs[k as usize];
-            if eff.mv_ok[k as usize] && usable(m.b as usize) && !fwd[m.b as usize] {
-                fwd[m.b as usize] = true;
-                stack.push(m.b as usize);
+        let s = topo.lm_start[a] as usize;
+        for k in s..s + topo.lm_cnt[a] as usize {
+            let b = g.mv_b[k] as usize;
+            if !fwd[b] && open(k) {
+                fwd[b] = true;
+                stack.push(b);
             }
         }
     }
-    for n in &net.nodes {
-        if !n.gate {
-            continue;
-        }
-        for &l in &topo.ins[n.id as usize] {
-            if usable(l as usize) && !bwd[l as usize] {
-                bwd[l as usize] = true;
-                stack.push(l as usize);
-            }
+    for &l in &g.gate_ins {
+        if usable(l as usize) && !bwd[l as usize] {
+            bwd[l as usize] = true;
+            stack.push(l as usize);
         }
     }
     while let Some(b) = stack.pop() {
-        for &a in &preds[b] {
-            if !bwd[a as usize] {
-                bwd[a as usize] = true;
-                stack.push(a as usize);
+        for &k in &g.into[g.into_start[b] as usize..g.into_start[b + 1] as usize] {
+            let a = g.mv_a[k as usize] as usize;
+            if !bwd[a] && open(k as usize) {
+                bwd[a] = true;
+                stack.push(a);
             }
         }
     }
@@ -299,9 +436,13 @@ fn reach(study: &Study, eff: &Eff) -> (Vec<bool>, Vec<bool>) {
 /// are covered by the node check).
 pub fn stranded_blocks(study: &Study, eff: &Eff) -> Vec<usize> {
     let (fwd, bwd) = reach(study, eff);
+    blocks_stranded(study, &eff.closed, &fwd, &bwd)
+}
+
+fn blocks_stranded(study: &Study, closed: &[bool], fwd: &[bool], bwd: &[bool]) -> Vec<usize> {
     let mut out = Vec::new();
     for (b, blk) in study.idx.blocks.iter().enumerate() {
-        if !blk.in_study || blk.cls == RoadClass::Motorway || blk.links.iter().all(|&l| eff.closed[l as usize]) {
+        if !blk.in_study || blk.cls == RoadClass::Motorway || blk.links.iter().all(|&l| closed[l as usize]) {
             continue;
         }
         if !(blk.links.iter().any(|&l| fwd[l as usize]) && blk.links.iter().any(|&l| bwd[l as usize])) {
@@ -313,9 +454,13 @@ pub fn stranded_blocks(study: &Study, eff: &Eff) -> Vec<usize> {
 
 /// In-study nodes that cannot be reached by car from some gate, or cannot reach a gate, in the effective network.
 pub fn stranded_nodes(study: &Study, eff: &Eff) -> Vec<u32> {
-    let (topo, net) = (&study.topo, &study.net);
-    let usable = |l: usize| !eff.closed[l];
     let (fwd, bwd) = reach(study, eff);
+    nodes_stranded(study, &eff.closed, &fwd, &bwd)
+}
+
+fn nodes_stranded(study: &Study, closed: &[bool], fwd: &[bool], bwd: &[bool]) -> Vec<u32> {
+    let (topo, net) = (&study.topo, &study.net);
+    let usable = |l: usize| !closed[l];
     let mut out = Vec::new();
     for n in &net.nodes {
         if !n.in_study_area {
@@ -338,18 +483,20 @@ pub fn check_access(study: &Study, ivs: &[Intervention]) -> Result<(), String> {
 }
 
 pub fn check_access_for<'a>(study: &Study, ivs: &[Intervention], periods: impl IntoIterator<Item = &'a str>) -> Result<(), String> {
-    let expanded = street::expand(&study.net, ivs);
+    // Slow Streets only lower speed limits, which never change access, so only ban sets need writing out.
+    let expanded = bansets::flatten(ivs);
     for period in periods {
         let (net, baseline, base_blocks) = study.period_access.get(period).ok_or_else(|| format!("no access graph for period {period}"))?;
-        let eff = Eff::derive(&study.topo, net, &expanded);
-        if eff.invalid_ivs > 0 {
+        let c = Closures::derive(&study.topo, &study.access, net, &study.period_mv_ok[period], &expanded);
+        if c.invalid_ivs > 0 {
             return Err(format!("{period}: invalid intervention"));
         }
-        let bad: Vec<u32> = stranded_nodes(study, &eff).into_iter().filter(|n| !baseline.contains(n)).collect();
+        let (fwd, bwd) = reach_with(study, &c.closed, |k| c.mv_ok[k]);
+        let bad: Vec<u32> = nodes_stranded(study, &c.closed, &fwd, &bwd).into_iter().filter(|n| !baseline.contains(n)).collect();
         if let Some(&n) = bad.first() {
             return Err(format!("{period}: strands {} node(s), first at {}", bad.len(), study.idx.node_label(n)));
         }
-        let sealed: Vec<usize> = stranded_blocks(study, &eff).into_iter().filter(|b| !base_blocks.contains(b)).collect();
+        let sealed: Vec<usize> = blocks_stranded(study, &c.closed, &fwd, &bwd).into_iter().filter(|b| !base_blocks.contains(b)).collect();
         if let Some(&b) = sealed.first() {
             return Err(format!("{period}: strands {} block(s), first {}", sealed.len(), study.idx.blocks[b].label));
         }
@@ -473,4 +620,61 @@ pub fn std_dev(v: &[f64]) -> f64 {
     }
     let m = mean(v);
     (v.iter().map(|x| (x - m).powi(2)).sum::<f64>() / (v.len() - 1) as f64).sqrt()
+}
+
+#[cfg(test)]
+mod access_tests {
+    use super::*;
+
+    fn fixture_study() -> Study {
+        let f: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/links.json")).unwrap()).unwrap();
+        let net: Network = serde_json::from_value(f["network"].clone()).unwrap();
+        let origin = (f["network"]["origin"]["lon"].as_f64().unwrap(), f["network"]["origin"]["lat"].as_f64().unwrap());
+        let demand = Demand { version: 1, area: "fixture".into(), intents: vec![], ramps: vec![], periods: vec![] };
+        Study::from_parts("fixture", net, demand, origin, "h".into(), "h".into(), "uncalibrated".into())
+    }
+
+    fn iv(v: serde_json::Value) -> Intervention {
+        serde_json::from_value(v).unwrap()
+    }
+
+    #[test]
+    fn closures_match_eff_derive() {
+        let s = fixture_study();
+        let (topo, net, g) = (&s.topo, &s.period_access[""].0, &s.access);
+        let base_ok = &s.period_mv_ok[""];
+        let mut cases: Vec<Vec<Intervention>> = vec![vec![]];
+        for l in 0..topo.n_links as u32 {
+            cases.push(vec![iv(serde_json::json!({"type": "modal_filter", "link": l}))]);
+            cases.push(vec![iv(serde_json::json!({"type": "one_way", "link": l}))]);
+        }
+        for n in 0..topo.n_nodes as u32 {
+            cases.push(vec![iv(serde_json::json!({"type": "modal_filter", "node": n}))]);
+            cases.push(vec![iv(serde_json::json!({"type": "modal_filter", "node": n, "legs": topo.ins[n as usize].iter().take(1).collect::<Vec<_>>()}))]);
+            cases.push(vec![iv(serde_json::json!({"type": "modal_filter", "node": n, "legs": topo.outs[n as usize].iter().take(1).collect::<Vec<_>>()}))]);
+            cases.push(vec![iv(serde_json::json!({"type": "modal_filter", "node": n, "legs": [u32::MAX]}))]);
+            for bearing in [0.0, 45.0, 135.0] {
+                cases.push(vec![iv(serde_json::json!({"type": "diagonal_diverter", "node": n, "bearing": bearing}))]);
+            }
+        }
+        for m in topo.mvs.iter().step_by(3) {
+            cases.push(vec![iv(serde_json::json!({"type": "turn_ban", "fromLink": m.a, "toLink": m.b}))]);
+        }
+        let singles = cases.len();
+        for i in 1..singles {
+            cases.push(vec![cases[i][0].clone(), cases[(i * 7919) % singles].first().cloned().unwrap_or_default(), iv(serde_json::json!({"type": "speed_limit", "link": 0, "speed": 5.0}))]);
+        }
+        for ivs in &cases {
+            let eff = Eff::derive(topo, net, ivs);
+            let c = Closures::derive(topo, g, net, base_ok, ivs);
+            assert_eq!(c.closed, eff.closed, "{ivs:?}");
+            assert_eq!(c.invalid_ivs, eff.invalid_ivs, "{ivs:?}");
+            for (k, m) in topo.mvs.iter().enumerate() {
+                assert_eq!(c.mv_ok[k], eff.mv_ok[k] && !eff.closed[m.a as usize] && !eff.closed[m.b as usize], "{ivs:?} movement {k}");
+            }
+            let (fwd, bwd) = reach_with(&s, &c.closed, |k| c.mv_ok[k]);
+            assert_eq!(nodes_stranded(&s, &c.closed, &fwd, &bwd), stranded_nodes(&s, &eff));
+            assert_eq!(blocks_stranded(&s, &c.closed, &fwd, &bwd), stranded_blocks(&s, &eff));
+        }
+    }
 }

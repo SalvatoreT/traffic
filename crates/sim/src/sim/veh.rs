@@ -37,8 +37,10 @@ pub(super) struct Veh {
     pub(super) wait_t: f32,
 }
 
-#[repr(C)]
+#[repr(C, align(64))]
 pub(super) struct VehCold {
+    /// Crosswalks the vehicle is on (front reached, tail not yet clear), `ped::XW_OFF` for an empty slot. First, so the per-step check reads one line.
+    pub(super) xw_on: [ped::XwOn; 2],
     pub(super) blocked_space: bool,
     pub(super) registered: bool,
     pub(super) replan: bool,
@@ -133,6 +135,7 @@ impl Veh {
 impl VehCold {
     pub(super) fn blank() -> VehCold {
         VehCold {
+            xw_on: [ped::XW_OFF; 2],
             blocked_space: false,
             registered: false,
             replan: false,
