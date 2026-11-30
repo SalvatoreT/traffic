@@ -4,7 +4,6 @@
 // splits every off-ramp flow by those shares and writes the ramp movement as the flow's `via`. The simulator keeps the movement while it costs at most `maxDetour` times the plain route
 // and falls back on the flow's other ramps, then on the plain route (see via-detour-fallback). A flow from a mainline gate that already makes an assumed movement makes the ramp first and the
 // movement second (`via.then`); the simulator honors each in order with its own tolerance and fallback.
-import type { Assignment } from './assign';
 
 /** An off-ramp: `b` is its last freeway-class link (it ends at the surface node), `from` the node it leaves. */
 export interface OffRamp { b: number; from: number }
@@ -15,46 +14,52 @@ export interface RampFlow { origin: number; destination: number; vehPerHour: num
 
 export interface RampSplit<T> { flows: T[]; /** Flows divided over two ramps or more. */ divided: number; /** Flows that got a ramp movement (divided or not). */ forced: number; /** Volume (veh/h) per ramp link. */ byRamp: Map<number, number> }
 
+/** Per flow, the number of routes loaded and, for each (feeder, ramp) movement, the number of those routes whose first off-ramp link is `b`, entered from `a`. */
+export interface RampRoutes { routes: number[]; entries: Map<string, { a: number; b: number; n: number }>[] }
+
 /**
- * Splits each flow `k` for which `isOffRamp(k)` holds over the off-ramps its final assignment uses. `volume[k]` is the fitted volume; `linkFrom[l]` and `linkTo[l]` the end nodes of link `l`.
- * A flow whose assignment uses no ramp is returned as it is. A flow that already has a `via` (an assumed movement) gets the ramp as its first movement and keeps its own as the one after it.
+ * Tallies the ramp movement of each loaded route (pass it to the assignment's `onRoute`). Only the first ramp link on a route counts: a later one is the continuation of that ramp
+ * (a freeway-class link that passes a surface node), not a second exit. A route that starts on a ramp link has no feeder and makes no ramp movement.
  */
-export function splitByRamp<T extends RampFlow>(flows: T[], volume: number[], a: Assignment, isOffRamp: (k: number) => boolean, ramps: OffRamp[], linkFrom: ArrayLike<number>, linkTo: ArrayLike<number>, cfg: RampChoiceCfg): RampSplit<T> {
-  const rampOf = new Map(ramps.map((r) => [r.b, r]));
+export function rampRouteTally(ramps: OffRamp[], nFlows: number): RampRoutes & { onRoute: (k: number, route: number[]) => void } {
+  const rampLinks = new Set(ramps.map((r) => r.b));
+  const routes = new Array<number>(nFlows).fill(0);
+  const entries = Array.from({ length: nFlows }, () => new Map<string, { a: number; b: number; n: number }>());
+  return {
+    routes, entries,
+    onRoute: (k, route) => {
+      routes[k]++;
+      const i = route.findIndex((l) => rampLinks.has(l));
+      if (i <= 0) return;
+      const key = `${route[i - 1]}>${route[i]}`, e = entries[k].get(key);
+      if (e) e.n++; else entries[k].set(key, { a: route[i - 1], b: route[i], n: 1 });
+    },
+  };
+}
+
+/**
+ * Splits each flow `k` for which `isOffRamp(k)` holds over the ramp movements its loaded routes make (`tally`, from `rampRouteTally`). `volume[k]` is the fitted volume.
+ * Each part's via is the feeder and ramp link of its own routes. A flow whose routes use no ramp is returned as it is. A flow that already has a `via` (an assumed movement)
+ * gets the ramp as its first movement and keeps its own as the one after it.
+ */
+export function splitByRamp<T extends RampFlow>(flows: T[], volume: number[], tally: RampRoutes, isOffRamp: (k: number) => boolean, cfg: RampChoiceCfg): RampSplit<T> {
   const out: T[] = [];
   const byRamp = new Map<number, number>();
   let divided = 0, forced = 0;
   flows.forEach((f, k) => {
     const v = volume[k];
-    if (!isOffRamp(k) || !a.routable[k]) { out.push({ ...f, vehPerHour: v }); return; }
-    const use = new Map<number, { share: number; feeder: number | null }>();
-    const onPath = new Set<number>();
-    for (let i = a.start[k]; i < a.start[k + 1]; i++) onPath.add(a.link[i]);
-    for (let i = a.start[k]; i < a.start[k + 1]; i++) {
-      const r = rampOf.get(a.link[i]);
-      if (!r) continue;
-      let feeder: number | null = null;
-      for (const l of onPath) if (l !== r.b && linkTo[l] === r.from) { feeder = l; break; }
-      if (feeder === null) continue;
-      use.set(r.b, { share: (use.get(r.b)?.share ?? 0) + a.share[i], feeder });
-    }
-    // A ramp whose feeder chain, upstream on the same path, passes through another ramp's last link is a continuation of that ramp (a freeway-class link that passes a surface node), not a second exit.
-    const feederOf = (l: number): number | null => { for (const m of onPath) if (m !== l && linkTo[m] === linkFrom[l]) return m; return null; };
-    const continuation = (b: number): boolean => {
-      const seen = new Set<number>([b]);
-      for (let l = feederOf(b); l !== null && !seen.has(l); l = feederOf(l)) { if (rampOf.has(l)) return true; seen.add(l); }
-      return false;
-    };
-    const kept = [...use].filter(([b, u]) => u.share >= cfg.minShare && !continuation(b));
-    const sum = kept.reduce((s, [, u]) => s + u.share, 0);
+    const n = tally.routes[k] ?? 0;
+    if (!isOffRamp(k) || !n) { out.push({ ...f, vehPerHour: v }); return; }
+    const kept = [...(tally.entries[k]?.values() ?? [])].map((e) => ({ a: e.a, b: e.b, share: e.n / n })).filter((e) => e.share >= cfg.minShare);
+    const sum = kept.reduce((s, e) => s + e.share, 0);
     if (!kept.length || sum <= 0) { out.push({ ...f, vehPerHour: v }); return; }
     forced++;
-    if (kept.length > 1) divided++;
-    for (const [b, u] of kept) {
+    if (new Set(kept.map((e) => e.b)).size > 1) divided++;
+    for (const u of kept) {
       const part = (v * u.share) / sum;
-      const alternatives = kept.filter(([b2]) => b2 !== b).map(([b2, u2]) => ({ a: u2.feeder!, b: b2 }));
-      out.push({ ...f, vehPerHour: part, via: { a: u.feeder!, b, maxDetour: cfg.maxDetour, ...(alternatives.length ? { alternatives } : {}), ...(f.via ? { then: f.via } : {}) } });
-      byRamp.set(b, (byRamp.get(b) ?? 0) + part);
+      const alternatives = kept.filter((e) => e !== u).map((e) => ({ a: e.a, b: e.b }));
+      out.push({ ...f, vehPerHour: part, via: { a: u.a, b: u.b, maxDetour: cfg.maxDetour, ...(alternatives.length ? { alternatives } : {}), ...(f.via ? { then: f.via } : {}) } });
+      byRamp.set(u.b, (byRamp.get(u.b) ?? 0) + part);
     }
   });
   return { flows: out, divided, forced, byRamp };

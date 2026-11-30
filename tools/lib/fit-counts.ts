@@ -176,6 +176,9 @@ export function weightedMedian(vals: number[], w: number[]): number {
  * than `softStep`; as stalled when the worst unblocked error stops improving; or when nothing moves. Stations left outside tolerance are returned in
  * `conflicts` with the stations that pull their flows the other way.
  */
+/** ASSUMPTION (no reference; audit fix 2026-11-30): a station whose flows move its volume toward the target by less than this fraction of its log error per iteration is held. */
+export const HELD_PULL = 0.01;
+
 export function fitToCounts(a: Assignment, v0: ArrayLike<number>, types: FlowType[], cons: Constraint[], nLinks: number, opt: FitOptions = DEFAULT_FIT, ceil?: ArrayLike<number>, guard?: Guard): FitResult {
   const n = a.routable.length;
   const { kk, cc, pp, nf } = membership(a, cons, nLinks);
@@ -209,11 +212,8 @@ export function fitToCounts(a: Assignment, v0: ArrayLike<number>, types: FlowTyp
   };
   const idle = (c: number) => cons[c].ceiling !== undefined && A[c] <= cons[c].ceiling!;
   const logErr = (c: number) => (!isRatio[c] && cons[c].target > 0 && A[c] > 1e-9 && !idle(c) ? Math.log(cons[c].target / A[c]) : 0);
-  // Stations in tension: outside tolerance, with other stations outside tolerance the other way (or the capacity guard) on their flows, in volume at least half
-  // of their shortfall. Found every 10 iterations from iteration 20 and kept out of the stopping test (they stay in the update and in `conflicts`).
+  // Stations in tension (held, see `markTension`): found every 10 iterations from iteration 20.
   const tension = new Uint8Array(nC);
-  const byFlowT: number[][] = [];
-  { for (let k = 0; k < n; k++) byFlowT.push([]); for (let i = 0; i < kk.length; i++) byFlowT[kk[i]].push(i); }
   const triplesT: number[][] = Array.from({ length: nC }, () => []);
   for (let i = 0; i < kk.length; i++) triplesT[cc[i]].push(i);
   /** Flows on a link the guard currently pulls down (volume above its limit). */
@@ -225,40 +225,10 @@ export function fitToCounts(a: Assignment, v0: ArrayLike<number>, types: FlowTyp
     for (let k = 0; k < n; k++) for (let i = a.start[k]; i < a.start[k + 1]; i++) if (V[a.link[i]] > guard.limit[a.link[i]]) { out[k] = 1; break; }
     return out;
   };
-  const markTension = () => {
-    tension.fill(0);
-    const pushed = guardPushed();
-    const openS = [...Array(nC).keys()].filter((c) => !isRatio[c] && cons[c].target > 0 && A[c] > 1e-9 && Math.abs(logErr(c)) > opt.tol);
-    for (const c of openS) {
-      const e = logErr(c), shared = new Map<number, number>();
-      for (const i of triplesT[c]) for (const j of byFlowT[kk[i]]) {
-        const c2 = cc[j];
-        if (c2 === c || isRatio[c2] || Math.sign(logErr(c2)) === Math.sign(e) || Math.abs(logErr(c2)) <= opt.tol) continue;
-        shared.set(c2, (shared.get(c2) ?? 0) + f[kk[i]] * Math.min(pp[i], pp[j]));
-      }
-      // The opposing stations, and the guard, pull this station's flows the other way: when that volume covers at least half of its shortfall the
-      // residual error is the balance between them, not slow convergence.
-      let opp = 0;
-      for (const v of shared.values()) opp += v;
-      if (e > 0 && guard) for (const i of triplesT[c]) if (pushed[kk[i]]) opp += f[kk[i]] * pp[i];
-      if (opp >= 0.5 * Math.abs(cons[c].target - A[c])) tension[c] = 1;
-    }
-  };
-  const blocked = (c: number) => { if (tension[c]) return true; const e = logErr(c); return (e > opt.tol && pinHi[c] >= opt.blockedShare * A[c]) || (e < -opt.tol && pinLo[c] >= opt.blockedShare * A[c]); };
-  for (; it < opt.maxIter; it++) {
-    aggregate();
-    if (it >= 20 && it % 10 === 0) markTension();
-    if (it === 0) cons.forEach((c, i) => { if (isRatio[i] && A[i] > 1e-9) startShare[i] = Nn[i] / A[i]; });
-    maxErrAll = 0; maxErrFree = 0;
-    for (let c = 0; c < nC; c++) {
-      if (isRatio[c]) continue;
-      const e = Math.abs(logErr(c));
-      maxErrAll = Math.max(maxErrAll, e);
-      if (!blocked(c)) maxErrFree = Math.max(maxErrFree, e);
-    }
-    hist.push(maxErrFree);
-    if (it % 10 === 0) trace.push(maxErrFree);
-    const lrNum = new Float64Array(nC), lrCom = new Float64Array(nC);
+  const lrNum = new Float64Array(nC), lrCom = new Float64Array(nC);
+  /** Per flow, the weighted sum of log steps (`num`) and the sum of weights (`den`) of every term on it at the current volumes: counts, ratio constraints, guard. */
+  const stepTerms = () => {
+    lrNum.fill(0); lrCom.fill(0);
     for (let c = 0; c < nC; c++) {
       if (!(cons[c].target > 0) || A[c] <= 1e-9 || idle(c)) continue;
       if (isRatio[c]) { const r = clampS(Nn[c] / A[c]), s = clampS(cons[c].target); lrNum[c] = Math.log(s / r); lrCom[c] = Math.log((1 - s) / (1 - r)); } else lrNum[c] = lrCom[c] = Math.log(cons[c].target / A[c]);
@@ -279,6 +249,41 @@ export function fitToCounts(a: Assignment, v0: ArrayLike<number>, types: FlowTyp
         if (V[l] > guard.limit[l]) { const wt = guard.weight * a.share[i]; num[k] += wt * Math.log(guard.limit[l] / V[l]); den[k] += wt; }
       }
     }
+    return { num, den };
+  };
+  /** Direction a term pulls flow triple `j`: the log step of a count, or for a ratio constraint the numerator or complement step by the flow's numerator fraction. */
+  const pullOf = (j: number) => nf[j] * lrNum[cc[j]] + (1 - nf[j]) * lrCom[cc[j]];
+  // A station is held when the step its flows take, all terms on them together and after the bounds, moves its volume toward the target by less than
+  // HELD_PULL of its own log error: the other terms balance it, so its residual is not slow convergence. Kept out of the stopping test (it stays in the update and in `conflicts`).
+  const markTension = () => {
+    tension.fill(0);
+    const { num, den } = stepTerms();
+    const step = new Float64Array(n);
+    for (let k = 0; k < n; k++) if (den[k] > 0) step[k] = Math.log(Math.min(Math.max(f[k] * Math.exp((opt.damping * num[k]) / den[k]), lo(k)), hi(k)) / Math.max(f[k], 1e-12));
+    for (let c = 0; c < nC; c++) {
+      if (isRatio[c] || !(cons[c].target > 0) || A[c] <= 1e-9) continue;
+      const e = logErr(c);
+      if (Math.abs(e) <= opt.tol) continue;
+      let pull = 0;
+      for (const i of triplesT[c]) pull += f[kk[i]] * pp[i] * step[kk[i]];
+      if (Math.sign(e) * pull <= HELD_PULL * Math.abs(e) * A[c]) tension[c] = 1;
+    }
+  };
+  const blocked = (c: number) => { if (tension[c]) return true; const e = logErr(c); return (e > opt.tol && pinHi[c] >= opt.blockedShare * A[c]) || (e < -opt.tol && pinLo[c] >= opt.blockedShare * A[c]); };
+  for (; it < opt.maxIter; it++) {
+    aggregate();
+    if (it >= 20 && it % 10 === 0) markTension();
+    if (it === 0) cons.forEach((c, i) => { if (isRatio[i] && A[i] > 1e-9) startShare[i] = Nn[i] / A[i]; });
+    maxErrAll = 0; maxErrFree = 0;
+    for (let c = 0; c < nC; c++) {
+      if (isRatio[c]) continue;
+      const e = Math.abs(logErr(c));
+      maxErrAll = Math.max(maxErrAll, e);
+      if (!blocked(c)) maxErrFree = Math.max(maxErrFree, e);
+    }
+    hist.push(maxErrFree);
+    if (it % 10 === 0) trace.push(maxErrFree);
+    const { num, den } = stepTerms();
     if (maxErrFree < opt.tol && !hasSoft) { stoppedBy = 'tolerance'; break; }
     let change = 0, drift = 0, vol = 0;
     for (let k = 0; k < n; k++) if (den[k] > 0) {
@@ -308,14 +313,16 @@ export function fitToCounts(a: Assignment, v0: ArrayLike<number>, types: FlowTyp
     for (let i = 0; i < kk.length; i++) (byFlow.get(kk[i]) ?? byFlow.set(kk[i], []).get(kk[i])!).push(i);
     const triplesOf = new Map<number, number[]>();
     for (let i = 0; i < kk.length; i++) (triplesOf.get(cc[i]) ?? triplesOf.set(cc[i], []).get(cc[i])!).push(i);
+    stepTerms();
     for (const c of open) {
       const e = logErr(c);
       const shared = new Map<number, number>();
       for (const i of triplesOf.get(c) ?? []) for (const j of byFlow.get(kk[i]) ?? []) {
         const c2 = cc[j];
-        if (c2 === c || isRatio[c2]) continue;
-        const e2 = logErr(c2);
-        if (Math.sign(e2) === Math.sign(e) || Math.abs(e2) <= opt.tol) continue;
+        if (c2 === c || !(cons[c2].target > 0) || A[c2] <= 1e-9 || idle(c2)) continue;
+        // Opposing: a share constraint that pulls this flow the other way, a station outside tolerance the other way, or one within tolerance that outweighs this one.
+        const p2 = isRatio[c2] ? pullOf(j) : logErr(c2);
+        if (!(Math.sign(p2) === -Math.sign(e)) || (!isRatio[c2] && Math.abs(p2) <= opt.tol && w[c2] <= w[c])) continue;
         shared.set(c2, (shared.get(c2) ?? 0) + f[kk[i]] * Math.min(pp[i], pp[j]));
       }
       const pinned = e > 0 ? pinHi[c] / A[c] : pinLo[c] / A[c];
@@ -323,7 +330,7 @@ export function fitToCounts(a: Assignment, v0: ArrayLike<number>, types: FlowTyp
       if (e > 0 && guard) for (const i of triplesOf.get(c) ?? []) if (pushedEnd[kk[i]]) gv += f[kk[i]] * pp[i];
       conflicts.push({
         id: cons[c].id, label: cons[c].label, target: cons[c].target, assigned: A[c], logErr: e, pinned, bound: pinned >= opt.blockedShare ? (e > 0 ? 'hi' : 'lo') : 'none',
-        opposing: [...shared.entries(), ...(gv > 0 ? [[-1, gv] as [number, number]] : [])].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([c2, v]) => (c2 < 0 ? { id: 'capacity guard', label: 'uncounted links over their limit', logErr: NaN, sharedVeh: v } : { id: cons[c2].id, label: cons[c2].label, logErr: logErr(c2), sharedVeh: v })),
+        opposing: [...shared.entries(), ...(gv > 0 ? [[-1, gv] as [number, number]] : [])].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([c2, v]) => (c2 < 0 ? { id: 'capacity guard', label: 'uncounted links over their limit', logErr: NaN, sharedVeh: v } : { id: cons[c2].id, label: cons[c2].label, logErr: isRatio[c2] ? (A[c2] > 1e-9 && Nn[c2] > 0 ? Math.log(cons[c2].target / (Nn[c2] / A[c2])) : NaN) : logErr(c2), sharedVeh: v })),
       });
     }
     conflicts.sort((x, y) => Math.abs(y.logErr) - Math.abs(x.logErr));
@@ -344,13 +351,14 @@ export function fitToCounts(a: Assignment, v0: ArrayLike<number>, types: FlowTyp
     const m = opt.uncounted === 'one' ? 1 : opt.uncounted === 'medianAll' ? medians.all : medians[types[k]];
     f[k] = Math.min(Math.max(v0[k] * m, lo(k)), hi(k));
   }
-  // Flows that touch no count are free to follow the guard exactly: scale them down until no guarded link is over its limit (counted flows stay).
+  // Flows that touch no count are free to follow the guard: scale them down until no guarded link is over its limit (counted flows stay), but not below
+  // their lower bound. Where the counted flows alone exceed a limit, the count wins (the guard has the lower weight).
   let freeCut = 0;
   if (guard) {
     const free = Uint8Array.from(touched, (c, k) => (pin(k) ? 0 : 1 - c));
     const before = f.reduce((s, x, k) => s + (free[k] ? x : 0), 0);
     const m = capacityGuard(a, f, guard.limit, nLinks, 100, free).m;
-    for (let k = 0; k < n; k++) if (free[k]) f[k] *= m[k];
+    for (let k = 0; k < n; k++) if (free[k]) f[k] = Math.max(f[k] * m[k], lo(k));
     freeCut = before - f.reduce((s, x, k) => s + (free[k] ? x : 0), 0);
   }
   const g = Float64Array.from(f, (x, k) => (v0[k] > 0 ? x / v0[k] : 1));

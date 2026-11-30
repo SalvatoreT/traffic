@@ -255,8 +255,8 @@ describe('share constraints', () => {
 });
 
 describe('assignment by successive averages', () => {
-  // Two routes from node 0 to node 3: via 1 (shorter) and via 2 (about 10% longer).
-  const ns: ANode[] = [{ id: 0, x: 0, y: 0, control: 'uncontrolled' }, { id: 1, x: 500, y: 40, control: 'uncontrolled' }, { id: 2, x: 500, y: -80, control: 'uncontrolled' }, { id: 3, x: 1000, y: 0, control: 'uncontrolled' }];
+  // Two routes from gate 0 to gate 3: via 1 (shorter) and via 2 (about 10% longer).
+  const ns: ANode[] = [{ id: 0, x: 0, y: 0, control: 'uncontrolled', gate: true }, { id: 1, x: 500, y: 40, control: 'uncontrolled' }, { id: 2, x: 500, y: -80, control: 'uncontrolled' }, { id: 3, x: 1000, y: 0, control: 'uncontrolled', gate: true }];
   const e = (id: number, f: number, t: number): ALink => ({ id, from: f, to: t, length: Math.hypot(ns[t].x - ns[f].x, ns[t].y - ns[f].y), speedLimit: 13, class: 'secondary', geometry: [[ns[f].x, ns[f].y], [ns[t].x, ns[t].y]] });
   const ls = [e(0, 0, 1), e(1, 1, 3), e(2, 0, 2), e(3, 2, 3)];
   const g = buildGraph(ns, ls, [], null);

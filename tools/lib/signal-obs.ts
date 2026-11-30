@@ -52,7 +52,7 @@ export function applySignalObservations(nodes: NetNode[], links: NetLink[], obs:
     if (o.runsWithHeading !== undefined && !runsWith.length) { misses.push(`${o.at.join(' / ')} (${o.approach}): no approach link to run with`); continue; }
     const green: { links: number[]; greenS: number; ownPhase?: boolean; runsWith?: number[]; clearanceS?: number } = { links: ins, greenS: o.greenSeconds ?? 0, ...(o.ownPhase ? { ownPhase: true } : {}), ...(runsWith.length ? { runsWith } : {}) };
     // Observations of one signal in the same periods and cycle are one timing with several approaches.
-    const same = (node.signalTiming ??= []).find((t) => t.cycleS === (o.cycleSeconds ?? 0) && t.periods.join() === o.periods.join());
+    const same = (node.signalTiming ??= []).find((t) => t.cycleS === (o.cycleSeconds ?? 0) && [...t.periods].sort().join() === [...o.periods].sort().join());
     if (same && same.clearanceS !== o.clearanceSeconds) {
       if (o.clearanceSeconds === undefined) { misses.push(`${o.at.join(' / ')} (${o.approach}): no clearance given, but the same timing has ${same.clearanceS} s`); continue; }
       green.clearanceS = o.clearanceSeconds;

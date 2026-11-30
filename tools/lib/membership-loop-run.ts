@@ -8,7 +8,7 @@ import { writeFileAtomic } from './atomic';
 import { heldStationIds, withheldStationIds, type SplitManifest } from './lineage';
 import { diagnose, fitFinalsFromReport, renderDiagnostics, type PassDiag, type StationInfo, type WatchFile } from './loop-diagnostics';
 import type { SelectOd } from './through-membership';
-import { STOP_RATIO, assertNoWithheld, blockSwitches, CEILING_ABORT_SHARE, endAlongLinesFromReport, endAlongSwitch, endSeedLinesFromReport, seedPairsSwitch, CEILING_LOW_SHARE, checkFitReport, offeredShare, gatePriorFromReport, checkRunSet, iterationShift, iterationStats, membershipFile, poolBlocks, poolStations, routeWeightLinesFromReport, routeWeightSwitch, selectStations, shareLinesFromReport, stopDecision, throughLinesFromReport, type BlockSwitches, type CeilingStat, type EndAlongLine, type IterationStats, type Pooled, type RouteWeightLine, type RunSet, type Selection, type ShareLine, type Shift, type StationRec, type ThroughLine } from './membership-loop';
+import { STOP_RATIO, assertNoWithheld, blockSwitches, CEILING_ABORT_SHARE, endAlongLinesFromReport, endAlongSwitch, endSeedLinesFromReport, seedPairsSwitch, CEILING_LOW_SHARE, checkFitReport, offeredShare, gatePriorFromReport, checkRunSet, pooledShift, passSeeds, iterationStats, membershipFile, poolBlocks, poolStations, routeWeightLinesFromReport, routeWeightSwitch, selectStations, shareLinesFromReport, stopDecision, throughLinesFromReport, type BlockSwitches, type CeilingStat, type EndAlongLine, type IterationStats, type Pooled, type RouteWeightLine, type RunSet, type Selection, type ShareLine, type Shift, type StationRec, type ThroughLine } from './membership-loop';
 import type { MembershipEvidence } from './through-membership';
 
 export type View = 'shipped' | 'training';
@@ -124,7 +124,7 @@ export async function runLoop(o: LoopOptions, r: Runner, log: (s: string) => voi
       mkdirSync(bin(v, k), { recursive: true });
       if (!existsSync(join(bin(v, k), 'demand.json'))) copyFileSync(p.demand[v], join(bin(v, k), 'demand.json'));
       await once(`i${k}-${v}-runs`, async () => {
-        const jobs: CalibrateJob[] = o.periods.flatMap((q) => o.seeds.map((s) => ({ period: q, seed: s, demand: join(bin(v, k), 'demand.json'), out: join(bin(v, k), `sod-${q}-${s}.json`) })));
+        const jobs: CalibrateJob[] = o.periods.flatMap((q) => passSeeds(o.seeds, k).map((s) => ({ period: q, seed: s, demand: join(bin(v, k), 'demand.json'), out: join(bin(v, k), `sod-${q}-${s}.json`) })));
         await r.calibrate(jobs, o.jobs, join(o.dir, 'logs', `i${k}-${v}`));
       });
     }
@@ -144,7 +144,7 @@ export async function runLoop(o: LoopOptions, r: Runner, log: (s: string) => voi
             const dir = bin(v, j), demandPath = join(dir, 'demand.json');
             const files = sodFiles(dir, q);
             const sod = files.map((f) => readJson<SelectOd>(join(dir, f)));
-            const ev = checkRunSet(sod, files, { demandHash: hashFile(demandPath)!, period: q, area: o.area, view: v, seeds: o.seeds, seen: new Set() });
+            const ev = checkRunSet(sod, files, { demandHash: hashFile(demandPath)!, period: q, area: o.area, view: v, seeds: passSeeds(o.seeds, j), seen: new Set() });
             if (evidence[v] && JSON.stringify(evidence[v]) !== JSON.stringify(ev.evidence)) throw new Error(`${v} view: iteration ${j} ran on different evidence (simulator, config, stations, split) from the others`);
             evidence[v] = ev.evidence;
             if (ev.evidence.config !== configSha || ev.evidence.stations !== hashFile(p.stations) || ev.evidence.network !== hashFile(p.network)) throw new Error(`${v} view, iteration ${j}: the runs do not match the config, stations or network on disk`);
@@ -169,7 +169,7 @@ export async function runLoop(o: LoopOptions, r: Runner, log: (s: string) => voi
           if (p.blocks.throughTargets) pooled[q].through = poolBlocks(sets, inStudy);
           if (p.blocks.shares) pooled[q].blocks = poolBlocks(sets, new Set());
           const last = stats[`${v}:${q}`];
-          reports.push({ pass: k, view: v, period: q, ...(pooled[q].through ? { zeroHitThrough: pooled[q].through!.zeroHit } : {}), ...(pooled[q].blocks ? { zeroHitBlocks: pooled[q].blocks!.zeroHit } : {}), offered: Math.round(sets[sets.length - 1].flows.reduce((a, f) => a + f.vehPerHour, 0)), selected: s.selected.length, withHits: Object.keys(pooled[q].measured.hits).length, zeroHit: pooled[q].zeroHit, absent: pooled[q].absent, shift: last.length > 1 ? iterationShift(last[last.length - 2], last[last.length - 1]) : null, ...(state.ceilings?.[`${v}:${k}`]?.[q] ? { ceiling: state.ceilings[`${v}:${k}`][q] } : {}) });
+          reports.push({ pass: k, view: v, period: q, ...(pooled[q].through ? { zeroHitThrough: pooled[q].through!.zeroHit } : {}), ...(pooled[q].blocks ? { zeroHitBlocks: pooled[q].blocks!.zeroHit } : {}), offered: Math.round(sets[sets.length - 1].flows.reduce((a, f) => a + f.vehPerHour, 0)), selected: s.selected.length, withHits: Object.keys(pooled[q].measured.hits).length, zeroHit: pooled[q].zeroHit, absent: pooled[q].absent, shift: last.length > 1 ? pooledShift(last) : null, ...(state.ceilings?.[`${v}:${k}`]?.[q] ? { ceiling: state.ceilings[`${v}:${k}`][q] } : {}) });
         }
         const file = membershipFile({ area: o.area, networkId: readJson<{ id: string }>(p.network).id, evidence: evidence[v]!, setups, periods: pooled, iterations: k + 1, view: v });
         if (v === 'training') assertNoWithheld(file as never, withheldStationIds(readJson<SplitManifest>(p.split)));
@@ -183,7 +183,7 @@ export async function runLoop(o: LoopOptions, r: Runner, log: (s: string) => voi
       const dec = stopDecision(k, reports);
       state.lastBlocking = dec.blocking;
       if (dec.met) state.stoppedAfter = k;
-      else if (k >= 1) log(`pass ${k}: stop rule not met (limit ${STOP_RATIO} on flow and membership change over the seed standard error): ${dec.blocking.join('; ')}`);
+      else if (k >= 1) log(`pass ${k}: stop rule not met (limit ${STOP_RATIO} on the pooled flow and membership change over its seed standard error): ${dec.blocking.join('; ')}`);
       writeFileAtomic(join(o.dir, 'diagnostics.md'), renderDiagnostics(state.diagnostics ?? [], { reports: state.reports }));
     });
     if (state.stoppedAfter !== null && state.stoppedAfter <= k) { log(`stop rule met at pass ${state.stoppedAfter}`); break; }
@@ -206,7 +206,7 @@ export async function runLoop(o: LoopOptions, r: Runner, log: (s: string) => voi
 
 /** The loop's report as Markdown. */
 export function renderReport(s: LoopSummary, o: { seeds: number[]; periods: string[] }): string {
-  const L = ['# Membership loop (calibration rounds 48 to 55)', '', `Seeds ${o.seeds[0]} to ${o.seeds[o.seeds.length - 1]} per pass, periods ${o.periods.join(', ')}. Passes run: ${s.passes} of at most ${s.stop.cap}${s.stop.met ? ` (stop rule met at pass ${s.stop.pass})` : ` (stop rule not met: ${s.stop.blocking.join('; ') || 'no comparison'})`}. Pooled with equal weight over passes (successive averages, step 1/n, ASSUMPTION for this fixed point).`, '',
+  const L = ['# Membership loop (calibration rounds 48 to 55)', '', `Seeds ${o.seeds[0]} to ${o.seeds[o.seeds.length - 1]} on pass 0, shifted by their span on each later pass, periods ${o.periods.join(', ')}. Passes run: ${s.passes} of at most ${s.stop.cap}${s.stop.met ? ` (stop rule met at pass ${s.stop.pass})` : ` (stop rule not met: ${s.stop.blocking.join('; ') || 'no comparison'})`}. Pooled with equal weight over passes (successive averages, step 1/n, ASSUMPTION for this fixed point).`, '',
     '| Pass | View | Period | Offered car veh/h | Selected | With pairs | Zero hits | Not exported | Flow change / seed SE | Membership change / seed SE | Ceiling stations | Above ceiling | Excess veh/h | Offered / static fit |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...s.reports.map((x) => `| ${x.pass} | ${x.view} | ${x.period} | ${x.offered} | ${x.selected} | ${x.withHits} | ${x.zeroHit.join(', ') || '-'} | ${x.absent.join(', ') || '-'} | ${x.shift ? x.shift.flowRatio.toFixed(2) : '-'} | ${x.shift ? x.shift.membershipRatio.toFixed(2) : '-'} | ${x.ceiling ? x.ceiling.stations : '-'} | ${x.ceiling ? x.ceiling.above : '-'} | ${x.ceiling ? x.ceiling.excess : '-'} | ${x.ceiling ? `${(100 * offeredShare(x.ceiling)).toFixed(1)}%` : '-'} |`),
     '', '## Static membership', '', ...Object.entries(s.stayStatic).map(([k, v]) => `- ${k}: ${v.length ? v.map((x) => `${x.id} (${x.reason})`).join('; ') : 'none'}`), '', ...(s.ceilings ? ['## Gate prior ceilings, by build', '', ...Object.entries(s.ceilings).flatMap(([k, v]) => Object.entries(v).map(([q, c]) => `- ${k} ${q}: ${c.stations} stations, ${c.above} above ceiling, excess ${c.excess} veh/h; offered ${(100 * offeredShare(c)).toFixed(1)}% of the static fit${c.gate && c.nonGate ? `; gate ${c.gate.stations} (${c.gate.above} above, removed ${c.gate.removed}), non-gate ${c.nonGate.stations} (${c.nonGate.above} above, removed ${c.nonGate.removed})` : ''}${c.ends ? `; non-gate ends origins inside ${c.ends.originInside.join(' to ')}, outside ${c.ends.originOutside.join(' to ')}, destinations inside ${c.ends.destInside.join(' to ')}, outside ${c.ends.destOutside.join(' to ')}` : ''}`)), ''] : []), ...(s.targets ? ['## Share and through targets, by build', '', 'Each target against the fit\'s own figure on the membership it used and on the static routes (calibration round 51). Shares in percent, through figures in cars per hour.', '', ...Object.entries(s.targets).flatMap(([k, v]) => [...v.shares.map((x) => `- ${k} ${x.period} share ${x.label} (${x.membership}): target ${x.target}%, fit ${x.final}% (static routes ${x.staticFinal}%), offered ${x.offered}% (static routes ${x.staticOffered}%), ${x.flows} flows`), ...v.through.map((x) => `- ${k} ${x.period} through ${x.label} (${x.membership}): target ${x.target}, fit ${x.final} (static routes ${x.staticFinal}), offered ${x.offered} (static routes ${x.staticOffered})`), ...(v.routes ?? []).map((x) => `- ${k} ${x.period} route weight ${x.id} (${x.membership}): base ${x.base}, ${x.blocks} blocks, weight ${x.weight}`), ...(v.endAlong ?? []).map((x) => `- ${k} ${x.period} end along ${x.label} (${x.membership}): target ${x.target}, weight ${x.weight}, fit ${x.final} (static routes ${x.staticFinal}), after fit ${x.afterFit} (static routes ${x.staticAfterFit}), offered ${x.offered} (static routes ${x.staticOffered}), ${x.flows} flows, nodes ${x.nodes.join(' ')}`)]), ''] : []), '## Files', '', ...Object.entries(s.hashes).map(([k, v]) => `- ${k}: ${v}`), '', ...(s.diagnostics.length ? [renderDiagnostics(s.diagnostics, { reports: s.reports }), ''] : [])];

@@ -3,7 +3,8 @@
 // weight into the membership files that `countFit.throughTargets.simulatedMembership` names, and compares pass k with pass k-1. The last build uses the last pool.
 //   npx tsx tools/membership-loop.ts [--area rockridge] [--views shipped,training] [--periods pm_peak,am_peak] [--seeds 1-10] [--iterations 3] [--jobs 4]
 //     [--dir target/membership-loop] [--report FILE] [--watch FILE] [--resume] [--dry-run]
-// --iterations is the cap on passes (default 3). The loop stops earlier when the stop rule holds after a pass in every view and period (STOP_RATIO in lib/membership-loop.ts); round 55 runs with a cap of 8.
+// --iterations is the cap on passes (default 3). The loop stops earlier when the stop rule holds after a pass in every view and period (STOP_RATIO and pooledShift in lib/membership-loop.ts); round 55 runs with a cap of 8.
+// --seeds gives pass 0's seeds; pass k runs them shifted by k times their span (passSeeds), so 1-10 gives 11-20 on pass 1.
 // --watch FILE names stations to follow pass by pass (report only; see openspec/changes/archive/2026-11-22-calibration-round-55/watch.json).
 // --dry-run reads the stations file and the split, prints the stations the rule selects per view and period, the stations that stay static and the steps, and runs nothing.
 // Needs the demand config with the round 48 entry (apply-candidate.py), target/release/calibrate and the data files; every demand build writes into public/data and data/demand.
@@ -54,7 +55,7 @@ if (argv.includes('--dry-run')) {
   console.log('');
   for (const s of planLoop({ views: opts.views, periods: opts.periods, seeds: opts.seeds, iterations: opts.iterations, jobs: opts.jobs })) console.log(`${s.id}: ${s.title}${s.cmd ? `\n    ${s.cmd}` : ''}`);
   const e = estimate();
-  console.log(`\nstop rule: after pass 1 or later, flow and membership change over the seed standard error at or below ${STOP_RATIO} in every view and period; cap ${opts.iterations} passes`);
+  console.log(`\nstop rule: after pass 1 or later, the pooled flow and membership change over its seed standard error at or below ${STOP_RATIO} in every view and period; cap ${opts.iterations} passes; pass k runs seeds ${opts.seeds[0]} to ${opts.seeds[opts.seeds.length - 1]} shifted by k times their span`);
   console.log(`\nat most about ${e.total} minutes on 4 cores scaled to ${opts.jobs} jobs (${e.builds} of builds, ${e.runs} of seed runs); a stop after pass k saves the passes after k`);
   process.exit(0);
 }

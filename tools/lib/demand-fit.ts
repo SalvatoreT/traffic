@@ -2,6 +2,8 @@
 // (baseline-calibration, seventh round). Orchestration and report for tools/build-demand.ts. No I/O.
 import { reverseCountDirection, type CountDirection } from './gate-count';
 import { geh, withinBand, evaluateCases, summarizeCases } from './acceptance';
+import { rampCounted } from './demand-ramps';
+import { rampRouteTally, type OffRamp, type RampRoutes } from './ramp-choice';
 import { SIM_ROUTE_PARAMS, assign, assignMsa, buildGraph, linkVolumes, type ALink, type ANode, type ATurnBan, type Assignment, type Feature, type Graph } from './assign';
 import { assigned, fitToCounts, type Constraint, type FitOptions, type FlowType } from './fit-counts';
 import { controlDelayArray, type ControlDelayFile } from './control-delays';
@@ -200,11 +202,11 @@ export function buildStations(s: StationInputs, notes: string[]): Station[] {
 
   // 4. Ramps with a published ADT: the freeway-class link at the ramp's surface node.
   for (const r of s.ramps) {
-    if (r.adtKind !== 'DATA') continue;
+    if (!rampCounted(r.adtKind)) continue;
     const idx = (r.kind === 'off' ? inIdx : outIdx).get(r.surface) ?? [];
     const ls = idx.filter((i) => s.links[i].class === 'motorway');
     if (!ls.length) continue;
-    out.push({ id: `ramp ${r.kind} ${r.surface}`, kind: 'ramp', label: `${r.kind}-ramp at node ${r.surface} (${r.streets.join(' / ') || 'unnamed'})`, basis: `DATA (Caltrans ramp ADT ${Math.round(r.adt)}; ${r.source})`, links: ls, detectors: ls.map(() => r.kind === 'off' ? 'stop' : 'start'), target: per((p) => r.adt * s.rampKFactor * s.periodFactors[p].volume), weight: W.ramp ?? 1, tolPct: T.ramp ?? 5, records: [{ key: `ramp ${r.kind} ${r.surface}`, share: 1 }], source: SOURCE_CALTRANS_RAMP, year: r.year, ...(r.rows?.length ? { observations: r.rows } : {}) });
+    out.push({ id: `ramp ${r.kind} ${r.surface}`, kind: 'ramp', label: `${r.kind}-ramp at node ${r.surface} (${r.streets.join(' / ') || 'unnamed'})`, basis: `${r.adtKind === 'DATA' ? 'DATA' : 'DATA, ASSUMPTION equal split'} (Caltrans ramp ADT ${Math.round(r.adt)}; ${r.source})`, links: ls, detectors: ls.map(() => r.kind === 'off' ? 'stop' : 'start'), target: per((p) => r.adt * s.rampKFactor * s.periodFactors[p].volume), weight: W.ramp ?? 1, tolPct: T.ramp ?? 5, records: [{ key: `ramp ${r.kind} ${r.surface}`, share: 1 }], source: SOURCE_CALTRANS_RAMP, year: r.year, ...(r.rows?.length ? { observations: r.rows } : {}) });
   }
   return dedupeStations(out, notes);
 }
@@ -313,6 +315,8 @@ export interface FitConfig {
   through?: ThroughFit;
   /** Ceilings on the car totals of gates that no gate station counts, anchored on the static fit (calibration round 49, `countFit.gatePriorTotals`, off by default); see `gatePriorStations`. */
   gatePrior?: GatePriorConfig;
+  /** Off-ramps whose movements the final assignment tallies per route for the ramp choice made upstream (`rampRouteTally`); omitted when ramp choice is off. */
+  rampChoice?: OffRamp[];
 }
 
 /**
@@ -354,6 +358,8 @@ export function projectToCeilings(volume: number[], flows: { origin: number; des
  * the ceiling is the gate's car total in `flows` (the volumes of the static fit of the same view and period, so no count value is read) times
  * (1 + tolerancePct / 100). The station has no links and static membership 1 (every flow that starts, or ends, at the node), so it only caps the gate's total.
  */
+/** Smallest static-fit total (veh/h) that gets a gate-prior ceiling. ASSUMPTION: a numerical floor, not an estimate (audit fix, 2026-11-30). */
+export const GATE_PRIOR_MIN_VEH = 0.05;
 export function gatePriorStations(id: string, flows: { origin: number; destination: number; vehPerHour: number }[], counted: Pick<Station, 'kind' | 'origins' | 'destinations'>[], cfg: GatePriorConfig, streetOf: (node: number) => string): Station[] {
   const coveredO = new Set<number>(), coveredD = new Set<number>();
   for (const q of counted) if (q.kind === 'gate') { for (const o of q.origins ?? []) coveredO.add(o); for (const d of q.destinations ?? []) coveredD.add(d); }
@@ -372,10 +378,11 @@ export function gatePriorStations(id: string, flows: { origin: number; destinati
       links: [], ...(direction === 'origin' ? { origins: [node] } : { destinations: [node] }), target: { [id]: ceiling }, ceiling, weight: cfg.weight, tolPct: cfg.tolerancePct, records: [],
     });
   };
-  // A direction with a static-fit total of 0 gets no ceiling: the fit scales flows multiplicatively, so a zero total cannot grow.
+  // A direction with a static-fit total below GATE_PRIOR_MIN_VEH gets no ceiling: the fit scales flows multiplicatively, so a zero total cannot grow, and a near-zero
+  // ceiling would set a log error that no tolerance can meet.
   for (const node of (all ? [...new Set([...outV.keys(), ...inV.keys()])] : [...cfg.gateIds]).sort((x, y) => x - y)) {
-    if ((outV.get(node) ?? 0) > 0 && !coveredO.has(node)) make(node, 'origin', outV.get(node)!);
-    if ((inV.get(node) ?? 0) > 0 && !coveredD.has(node)) make(node, 'destination', inV.get(node)!);
+    if ((outV.get(node) ?? 0) >= GATE_PRIOR_MIN_VEH && !coveredO.has(node)) make(node, 'origin', outV.get(node)!);
+    if ((inV.get(node) ?? 0) >= GATE_PRIOR_MIN_VEH && !coveredD.has(node)) make(node, 'destination', inV.get(node)!);
   }
   return out;
 }
@@ -386,7 +393,7 @@ export function gatePriorStations(id: string, flows: { origin: number; destinati
  */
 export interface ThroughTarget { id: string; label: string; links: number[]; target: Record<string, number>; lo: Record<string, number>; hi: Record<string, number>; ceiling: string[]; derived: string[]; weight: number; basis: string }
 /** Simulated through trips per origin-destination pair (`tools/through-membership.ts`): over `runs` seed runs, `hits[id]["o>d"]` trips of the pair counted on target `id`, `trips["o>d"]` trips of the pair offered (veh/h summed over the runs; only pairs with a counted trip). */
-export interface ThroughMeasured { runs: number; source: string; hits: Record<string, Record<string, number>>; trips: Record<string, number>; /** Movement and route stations' pairs, all trips (round 41). */ stations?: ThroughMeasured; /** Select-link blocks' pairs, every trip that used the block, no study-area filter, hits keyed like the through targets (round 51); `zeroHit` lists blocks without a simulated trip. */ blocks?: ThroughMeasured & { zeroHit?: string[] } }
+export interface ThroughMeasured { runs: number; source: string; hits: Record<string, Record<string, number>>; trips: Record<string, number>; /** Every simulated car pair's demand-table volume (veh/h summed over the runs), hit or not; absent in files written before the audit fix of 2026-11-30. */ simulated?: Record<string, number>; /** Movement and route stations' pairs, all trips (round 41). */ stations?: ThroughMeasured; /** Select-link blocks' pairs, every trip that used the block, no study-area filter, hits keyed like the through targets (round 51); `zeroHit` lists blocks without a simulated trip. */ blocks?: ThroughMeasured & { zeroHit?: string[] } }
 /** `reportOnly`: the figures are reported, no constraint enters the fit (the table is the one built without targets). */
 export interface ThroughFit { targets: ThroughTarget[]; inStudy: Set<number>; measured?: Record<string, ThroughMeasured>; priorTrips: number; reportOnly?: boolean; /** Station ids whose membership comes from the simulated pairs of `measured[period].stations`; 'all' takes every fitted station that has pairs there (calibration round 48). */ measuredStations?: string[] | 'all'; /** Round 51 sub-switches of `simulatedMembership`: through targets and select-link shares take simulated membership from the loop's block pairs; absent or false keeps rounds 48 to 50. */ simulated?: { throughTargets: boolean; shares: boolean; /** Round 52: a whole-street route count with simulated membership weighs `weight` times the blocks it spans that are fitted; absent or false keeps round 51. */ routeWeightPerBlock?: boolean; /** Round 53: the count's "ended along the street" figure of each select-link run is a fit constraint of weight `weight`, from the simulated block pairs; `skip` lists the runs left out (training view: a held block lies on the run). Absent keeps round 52. */ endAlong?: { weight: number; skip: string[]; /** Round 53 D8: pairs were added to the seed table before the fit (`tools/lib/end-along-seed.ts`); `seeded` holds, per period, the keys `o>d` of the pairs that did not exist before. */ seedPairs?: boolean; seeded?: Record<string, Set<string>> } } }
 
@@ -426,8 +433,9 @@ export function measuredShare(stat: Float64Array, flows: FlowIn[], m: ThroughMea
     if (pinned(k) || skip(k)) continue;
     const q = key(k), pv = plainVol.get(q) ?? 0;
     const p0 = pv > 0 ? (plainThr.get(q) ?? 0) / pv : 0;
-    // A pair with no simulated trip on any run is not in the file: its offered trips are taken as this table's plain volume over the runs.
-    const offered = q in m.trips ? Math.max(0, m.trips[q] - m.runs * (pinVol.get(q) ?? 0)) : m.runs * pv;
+    // The trips each pair offered over the runs come from the runs' own demand (`simulated`). An older file lists only the pairs with a hit; there, a pair it lacks
+    // takes this table's plain volume over the runs.
+    const offered = m.simulated ? Math.max(0, (m.simulated[q] ?? 0) - m.runs * (pinVol.get(q) ?? 0)) : q in m.trips ? Math.max(0, m.trips[q] - m.runs * (pinVol.get(q) ?? 0)) : m.runs * pv;
     const hits = Math.max(0, (m.hits[id]?.[q] ?? 0) - m.runs * (pinThr.get(q) ?? 0));
     use[k] = Math.min(1, (hits + priorTrips * p0) / (offered + priorTrips));
   }
@@ -476,6 +484,8 @@ export interface PeriodResult {
   offeredAssignment: Assignment;
   /** Assignment loaded at the fitted volumes, used for the final scores and ramp choice. */
   assignment: Assignment;
+  /** Ramp movements of the routes of `assignment` (when `rampChoice` is given). */
+  rampRoutes?: RampRoutes;
 }
 
 export function fitPeriod(
@@ -567,9 +577,11 @@ export function fitPeriod(
     const shares = cfg.shares;
     const tally = shares && (shares.weight > 0 || (cfg.implied?.weight ?? 0) > 0 || endOn)
       ? routeShareTally(nodes, links, shares.targets, flows, id, shares.pmPeriod, shares.weight, endOn ? { skip: new Set(simSwitch!.endAlong!.skip) } : undefined) : undefined;
+    const rr = cfg.rampChoice ? rampRouteTally(cfg.rampChoice, flows.length) : undefined;
+    const onRoute = tally && rr ? (k: number, route: number[]) => { tally.onRoute(k, route); rr.onRoute(k, route); } : tally?.onRoute ?? rr?.onRoute;
     const a = as.method === 'msa'
-      ? assignMsa(g, flows, vol, { iterations: as.iterations, drawsPerPass: as.drawsPerPass, alpha: alphaUse, beta: as.beta, dispersion: as.dispersion, capacity, extraCost: extra, features, onRoute: tally?.onRoute })
-      : assign(g, flows, cfg.draws, cfg.dispersion, features, tally?.onRoute);
+      ? assignMsa(g, flows, vol, { iterations: as.iterations, drawsPerPass: as.drawsPerPass, alpha: alphaUse, beta: as.beta, dispersion: as.dispersion, capacity, extraCost: extra, features, onRoute })
+      : assign(g, flows, cfg.draws, cfg.dispersion, features, onRoute);
     const specs = shares && shares.weight > 0 ? tally!.constraints(blockMembership) : [];
     const shareCons: Constraint[] = specs.map((q) => ({ id: q.id, kind: 'share', label: q.label, links: [], target: q.target, weight: q.weight, ratio: q.ratio }));
     const implied = shares && cfg.implied && cfg.implied.weight > 0
@@ -582,7 +594,7 @@ export function fitPeriod(
     const ends = endOn ? tally!.endAlong(blockMembership) : [];
     const endCons: Constraint[] = ends.map((q) => ({ id: q.id, kind: 'end-along', label: `${q.label}, trips that ended along the street`, links: [], target: q.target, weight: simSwitch!.endAlong!.weight, member: q.member }));
     const counts = [...stationCons(a), ...priorCons, ...throughCons, ...endCons];
-    return { a, specs, implied, mem, ends, counts, cons: [...counts, ...impliedCons, ...shareCons] };
+    return { a, rr, specs, implied, mem, ends, counts, cons: [...counts, ...impliedCons, ...shareCons] };
   };
   const offered = load(v0);
   const reload = (vol: number[]) => as.method === 'msa' ? load(vol) : offered;
@@ -687,7 +699,7 @@ export function fitPeriod(
   const heldRows = heldCons.map((c, i) => ({ st: stations.find((q) => q.id === c.id)!, target: c.target, before: heldIdx!.b[i], afterFit: heldIdx!.f1[i], final: heldIdx!.f[i] }));
   const stationRows = stations.filter((s) => byId.has(s.id)).map((s) => { const i = byId.get(s.id)!; return { st: s, target: cons[i].target, before: before[i], afterFit: afterFit[i], final: final[i] }; });
   const guardRemoved = Object.values(totals).reduce((x, q) => x + q.afterFit - q.final, 0);
-  return { id, volume, totals, stationRows, fit: rFinal, gFinal: [...rFinal.g], counted: rFinal.counted, types, guardBound, guardRemoved, guardFlows, residualOver, shareRows, heldRows, impliedRows, throughRows, ...(routeWeights.length ? { routeWeights } : {}), ...(endRows.length ? { endRows } : {}), ...(gatePrior ? { gatePrior } : {}), unroutable: [...a.routable].filter((x) => !x).length, graphBans: g.banned, cons: countCons0.length, notes, offeredAssignment: offered.a, assignment: a };
+  return { id, volume, totals, stationRows, fit: rFinal, gFinal: [...rFinal.g], counted: rFinal.counted, types, guardBound, guardRemoved, guardFlows, residualOver, shareRows, heldRows, impliedRows, throughRows, ...(routeWeights.length ? { routeWeights } : {}), ...(endRows.length ? { endRows } : {}), ...(gatePrior ? { gatePrior } : {}), unroutable: [...a.routable].filter((x) => !x).length, graphBans: g.banned, cons: countCons0.length, notes, offeredAssignment: offered.a, assignment: a, ...(shipped.rr ? { rampRoutes: shipped.rr } : {}) };
 }
 
 // ---------- report ----------

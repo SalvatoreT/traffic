@@ -70,7 +70,7 @@ if (argv.includes('--stations')) {
 const m = pooledMembership(sets, inStudy);
 file.area = area;
 file.network = net.id;
-file.note = 'Simulated through trips (neither end in the study area) per origin-destination pair on each through-car target, pooled over seed runs (calibration round 39). hits: trips of the pair counted on the street run, summed over the runs; trips: veh/h the pair offered, summed over the runs; runs: seed runs pooled. Model output, not data. Written by tools/through-membership.ts.';
+file.note = 'Simulated through trips (neither end in the study area) per origin-destination pair on each through-car target, pooled over seed runs (calibration round 39). hits: trips of the pair counted on the street run, summed over the runs; trips: veh/h the pair offered, summed over the runs; simulated: the same for every car pair the runs simulated, hit or not; runs: seed runs pooled. Model output, not data. Written by tools/through-membership.ts.';
 file.periods = { ...(file.periods ?? {}), [period]: { ...m, ...(file.periods?.[period]?.stations ? { stations: file.periods[period].stations } : {}) } };
 writeFileAtomic(out, JSON.stringify(file));
 console.log(`${out}: ${period}, ${m.runs} runs from ${sets.length} set(s); ${Object.keys(m.trips).length} pairs; ${Object.entries(m.hits).map(([id, h]) => `${id} ${(Object.values(h).reduce((a, b) => a + b, 0) / m.runs).toFixed(1)}/h`).join(', ')}`);

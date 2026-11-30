@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { assertNoWithheld, checkFitReport, exportOf, iterationShift, iterationStats, planLoop, poolStations, selectStations, stopDecision, STOP_RATIO, type RunSet, type StationRec } from './lib/membership-loop';
+import { assertNoWithheld, checkFitReport, exportOf, iterationShift, iterationStats, passSeeds, planLoop, poolIterationStats, pooledShift, poolStations, selectStations, stopDecision, STOP_RATIO, type RunSet, type StationRec } from './lib/membership-loop';
 import { diagnose, fitFinalsFromReport, renderDiagnostics, type StationInfo, type WatchFile } from './lib/loop-diagnostics';
 import { loopPaths, renderReport, runLoop, type CalibrateJob, type Runner, type View } from './lib/membership-loop-run';
 import { hashFile } from './lib/run-manifest';
@@ -358,11 +358,11 @@ describe('loop control (calibration round 55)', () => {
   it('stops only when every view and period is at or below the limit on flow and on membership', () => {
     const all = lines(['shipped', 'pm_peak', 0.9, 0.8], ['shipped', 'am_peak', 1, 1], ['training', 'pm_peak', 0.5, 0.4], ['training', 'am_peak', 0.7, 0.9]);
     expect(stopDecision(3, all)).toEqual({ met: true, blocking: [] });
-    const one = lines(['shipped', 'pm_peak', 0.9, 0.8], ['shipped', 'am_peak', 0.9, 0.9], ['training', 'pm_peak', 0.5, 0.4], ['training', 'am_peak', 1.01, 0.9]);
+    const one = lines(['shipped', 'pm_peak', 0.9, 0.8], ['shipped', 'am_peak', 0.9, 0.9], ['training', 'pm_peak', 0.5, 0.4], ['training', 'am_peak', 1.26, 0.9]);
     const d = stopDecision(3, one);
     expect(d.met).toBe(false);
-    expect(d.blocking).toEqual(['training am_peak flow 1.01, membership 0.90']);
-    expect(stopDecision(2, lines(['shipped', 'pm_peak', 0.9, 1.2], ['training', 'pm_peak', 0.9, 0.9])).blocking).toEqual(['shipped pm_peak flow 0.90, membership 1.20']);
+    expect(d.blocking).toEqual(['training am_peak flow 1.26, membership 0.90']);
+    expect(stopDecision(2, lines(['shipped', 'pm_peak', 0.9, 1.3], ['training', 'pm_peak', 0.9, 0.9])).blocking).toEqual(['shipped pm_peak flow 0.90, membership 1.30']);
   });
   it('never stops before pass 1 and needs a comparison in every line', () => {
     expect(stopDecision(0, lines(['shipped', 'pm_peak', 0, 0])).met).toBe(false);
@@ -370,7 +370,27 @@ describe('loop control (calibration round 55)', () => {
     expect(d).toEqual({ met: false, blocking: ['shipped pm_peak no previous pass'] });
     expect(stopDecision(1, []).met).toBe(false);
   });
-  it('keeps the limit at 1 standard error', () => { expect(STOP_RATIO).toBe(1); });
+  it('takes 1.25 as the upper bound on the pooled change over its standard error (user decision 2026-11-30)', () => { expect(STOP_RATIO).toBe(1.25); });
+  it('compares the pool of passes 0 to k with the pool of passes 0 to k-1', () => {
+    const stats = (m: number) => ({ seeds: 10, flow: { a: { mean: m, se: 5 } }, pairs: { a: { '1>2': { mean: m, se: 5 } } } });
+    // pass 2 sits 10 from pass 1 (1.41 combined standard errors) but on the pool of passes 0 and 1
+    const s = pooledShift([stats(100), stats(120), stats(110)]);
+    expect(s.flowRatio).toBeCloseTo(0, 9);
+    expect(s.converged).toBe(true);
+    const moved = pooledShift([stats(100), stats(100), stats(160)]);
+    expect(moved.flowRms).toBeCloseTo(60 / 3, 9);
+    expect(moved.flowSeRms).toBeCloseTo(Math.hypot(5, Math.sqrt(50) / 2) / 3, 9);
+    expect(moved.converged).toBe(false);
+    expect(poolIterationStats([stats(100), stats(120)]).flow.a).toEqual({ mean: 110, se: Math.sqrt(50) / 2 });
+  });
+  it('gives each pass fresh seeds', async () => {
+    const s = scratch({ flat: true });
+    await runLoop({ ...s.opts, iterations: 2 }, s.runner, () => undefined);
+    const seedsOf = (k: number) => [...new Set(s.jobsSeen.filter((j) => j.demand.includes(`iter${k}/`)).map((j) => j.seed))].sort((x, y) => x - y);
+    expect(seedsOf(0)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(seedsOf(1)).toEqual([7, 8, 9, 10, 11, 12]);
+    expect(passSeeds([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 2)).toEqual([21, 22, 23, 24, 25, 26, 27, 28, 29, 30]);
+  });
 
   it('runs to the cap when the flows keep moving, says the rule was not met and names the lines', async () => {
     const s = scratch({ flat: false });

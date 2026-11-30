@@ -455,7 +455,7 @@ export function buildNetwork(cfg: AreaConfig, osm: Overpass): { network: Network
     const ow = t.oneway;
     if (ow === 'yes' || ow === 'true' || ow === '1') bwd = false;
     else if (ow === '-1' || ow === 'reverse') fwd = false;
-    else if (ow === undefined && (t.highway === 'motorway' || t.highway === 'motorway_link')) bwd = false;
+    else if (ow === undefined && (t.highway === 'motorway' || t.highway === 'motorway_link' || t.junction === 'roundabout')) bwd = false;
     const oneDir = !(fwd && bwd);
     const lanes = (dir: 'forward' | 'backward') => {
       const specific = int(t[`lanes:${dir}`]);
@@ -595,10 +595,13 @@ export function buildNetwork(cfg: AreaConfig, osm: Overpass): { network: Network
   const segsByRun = new Map<Run, Segment[]>();
   const links: Link[] = [];
   // `turn:lanes` lists the lanes of a way from left to right and applies at the way's end in the direction of travel.
-  const endsAtWayEnd = (run: Run, a: number, b: number, forward: boolean) => (forward ? b === run.nodes.length - 1 : a === 0);
+  // A run end cut by the bounding box or the extent is not the way's end, so the lanes do not apply there.
+  const wayEnds = new Map(ways.map((w) => [w.id, [alias.get(w.nodes[0]) ?? w.nodes[0], alias.get(w.nodes.at(-1)!) ?? w.nodes.at(-1)!]] as const));
+  const endsAtWayEnd = (run: Run, a: number, b: number, forward: boolean) =>
+    forward ? b === run.nodes.length - 1 && run.nodes[b] === wayEnds.get(run.way.id)![1] : a === 0 && run.nodes[a] === wayEnds.get(run.way.id)![0];
   const leftLaneCount = (t: Record<string, string>, forward: boolean, twoWay: boolean): number => {
     const spec = t[`turn:lanes:${forward ? 'forward' : 'backward'}`] ?? (twoWay ? undefined : t['turn:lanes']);
-    return spec ? spec.split('|').filter((x) => /^(sharp_|slight_)?left$/.test(x.trim())).length : 0;
+    return spec ? spec.split('|').filter((x) => x.split(';').every((k) => /^((sharp_|slight_)?left|reverse)$/.test(k.trim()))).length : 0;
   };
   const mkLink = (run: Run, a: number, b: number, forward: boolean): Link => {
     const idxs: number[] = [];
@@ -709,15 +712,19 @@ export function buildNetwork(cfg: AreaConfig, osm: Overpass): { network: Network
     };
     if (graph.has(n.id)) {
       const occs = occ.get(n.id)!;
+      // Where several ways share the node, a one-way sign belongs to the way that ends there (the minor street of a T), not to the streets running through.
+      const restrict = new Set(occs.map((o) => o.run.way.id)).size > 1 && occs.some((o) => (dirTag === 'forward' ? o.idx === o.run.nodes.length - 1 : o.idx === 0));
       for (const { run, idx } of occs) {
         const segs = segsByRun.get(run)!;
         const prevSeg = segs.find((s) => s.b === idx);
         const nextSeg = segs.find((s) => s.a === idx);
         const isEnd = idx === 0 || idx === run.nodes.length - 1;
         const anyEnd = occs.some((o) => o.idx === 0 || o.idx === o.run.nodes.length - 1);
-        if (dirTag === 'forward') doFwd(prevSeg);
-        else if (dirTag === 'backward') doBwd(nextSeg);
-        else if (dirTag === 'both' || isEnd || !anyEnd) {
+        if (dirTag === 'forward') {
+          if (!restrict || idx === run.nodes.length - 1) doFwd(prevSeg);
+        } else if (dirTag === 'backward') {
+          if (!restrict || idx === 0) doBwd(nextSeg);
+        } else if (dirTag === 'both' || isEnd || !anyEnd) {
           doFwd(prevSeg);
           doBwd(nextSeg);
         }
