@@ -3,6 +3,7 @@ import type { ControlType, Intervention, Network, NetLink } from '../types';
 import { MPS_TO_MPH } from './format';
 import { legBearing, nearestOnPolyline, pickLink, pointAlong } from './geom';
 import { linkStreet, type NetIndex } from './naming';
+import { nearIndexes, type HitGrid } from './hitgrid';
 import { diverterOptions, pairingKey, type DiverterOption } from './diverter';
 import { filterChoices, type FilterChoices } from './blocked';
 
@@ -35,19 +36,22 @@ export interface HitOptions {
   nodeTolM: number; linkTolM: number;
   /** Nodes that count as intersections; all nodes when absent. */
   nodeIds?: ReadonlySet<number>;
+  /** Grid of `net` (`buildHitGrid`): same result, fewer candidates looked at. */
+  grid?: HitGrid;
 }
 
 /** What a click at a local point hits. An intersection in range beats any street in range. */
 export function hitTest(net: Network, x: number, y: number, o: HitOptions): Hit | null {
   let node: number | null = null;
   let best = o.nodeTolM;
-  for (const n of net.nodes) {
+  const near = o.grid ? nearIndexes(o.grid, 'nodes', x, y, o.nodeTolM) : null;
+  for (const n of near ? near.map((i) => net.nodes[i]) : net.nodes) {
     if (o.nodeIds && !o.nodeIds.has(n.id)) continue;
     const d = Math.hypot(n.x - x, n.y - y);
     if (d <= best) { best = d; node = n.id; }
   }
   if (node !== null) return { kind: 'node', node };
-  const l = pickLink(net, x, y, o.linkTolM);
+  const l = pickLink(net, x, y, o.linkTolM, o.grid ? nearIndexes(o.grid, 'links', x, y, o.linkTolM) : null);
   return l ? { kind: 'link', link: l.id } : null;
 }
 

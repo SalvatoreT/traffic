@@ -8,6 +8,7 @@ import { makeProjection, metersPerPixel } from '../lib/projection';
 import { pointAtLinkMeters } from '../lib/junctionends';
 import { hoverTargets, type Hover } from '../lib/highlight';
 import { hitTest, selectionAnchor, type Selection } from '../lib/selection';
+import { buildHitGrid } from '../lib/hitgrid';
 import { PopoverFrame } from './Popover';
 import { MapMenu } from './MapMenu';
 import { legendModel, mapSymbols } from '../lib/legend';
@@ -282,10 +283,12 @@ export function MapView(p: Props) {
   const [hoverLink, setHoverLink] = useState<number | null>(null);
   const userMoved = useRef(false);
   const reveal = useRef<(force: boolean) => void>(() => {});
-  const live = useRef({ ...p, proj });
-  live.current = { ...p, proj };
+  const grid = useMemo(() => buildHitGrid(bundle.network), [bundle]);
+  const live = useRef({ ...p, proj, grid });
+  live.current = { ...p, proj, grid };
   const drawReq = useRef(0);
-  const hoverRef = useRef<{ link: number | null; node: number | null }>({ link: null, node: null });
+  // What the hover layer last showed, and for which props; the same hit under the same props is not redrawn.
+  const hoverRef = useRef<{ link: number | null; node: number | null; props: object | null }>({ link: null, node: null, props: null });
   const markers = useRef<maplibregl.Marker[]>([]);
   const prevT = useRef<Float32Array>(new Float32Array(0));
   const prevView = useRef<ChangeView>('scenario');
@@ -965,15 +968,19 @@ export function MapView(p: Props) {
       if (!L.region.contains(x, y)) return { hit: null, x, y };
       const mpp = metersPerPixel(map.getZoom(), lngLat.lat);
       const coarse = window.matchMedia('(pointer: coarse)').matches;
-      const hit = hitTest(L.bundle.network, x, y, { nodeTolM: (coarse ? 22 : 14) * mpp, linkTolM: (coarse ? 16 : 10) * mpp, nodeIds });
+      const hit = hitTest(L.bundle.network, x, y, { nodeTolM: (coarse ? 22 : 14) * mpp, linkTolM: (coarse ? 16 : 10) * mpp, nodeIds, grid: L.grid });
       return { hit, x, y };
     };
     const hoverSrc = () => map.getSource('hover') as maplibregl.GeoJSONSource | undefined;
-    const clearHover = () => { hoverSrc()?.setData({ type: 'FeatureCollection', features: [] }); setHoverText(''); setHoverLink(null); cvs.style.cursor = ''; };
+    const clearHover = () => { hoverRef.current = { link: null, node: null, props: null }; hoverSrc()?.setData({ type: 'FeatureCollection', features: [] }); setHoverText(''); setHoverLink(null); cvs.style.cursor = ''; };
     const move = (e: maplibregl.MapMouseEvent) => {
       if ((e.originalEvent as MouseEvent).buttons) return;
       const L = live.current, net = L.bundle.network;
       const { hit } = find(e.lngLat);
+      const shown = { link: hit?.kind === 'link' ? hit.link : null, node: hit?.kind === 'node' ? hit.node : null, props: L };
+      const last = hoverRef.current;
+      if (last.props === L && last.link === shown.link && last.node === shown.node) return;
+      hoverRef.current = shown;
       const feats: unknown[] = [];
       let text = '';
       setHoverLink(hit?.kind === 'link' ? hit.link : null);
