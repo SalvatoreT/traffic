@@ -8,8 +8,8 @@
 // Movement length uses the same corner/Bezier estimate as the simulator; the signal and stop delays are the fixed free-flow constants.
 import { readFileSync } from 'node:fs';
 export type Pt = [number, number];
-export interface ALink { id: number; from: number; to: number; length: number; speedLimit: number; geometry?: Pt[]; class: string; humps?: number[]; stopAtEnd?: boolean; name?: string }
-export interface ANode { id: number; x: number; y: number; control: string }
+export interface ALink { id: number; from: number; to: number; length: number; speedLimit: number; geometry?: Pt[]; class: string; humps?: number[]; stopAtEnd?: boolean; name?: string; fromBearing?: number; toBearing?: number }
+export interface ANode { id: number; x: number; y: number; control: string; gate?: boolean }
 export interface ATurnBan { from: number; to: number; periods?: string[] }
 
 /** Constants copied from crates/sim/src/params.rs (each is an ASSUMPTION there too), except the control delays, which both routers read from crates/sim/data/node-delays.json (written by tools/node-delays.ts). */
@@ -26,6 +26,26 @@ export const SIM_ROUTE_PARAMS: RouteParams = {
 
 const RANK: Record<string, number> = { motorway: 0, primary: 1, secondary: 2, tertiary: 3, residential: 4, service: 5 };
 const normAngle = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
+/** crates/sim/src/model.rs LEG_PROBE_M */
+const LEG_PROBE_M = 25;
+/** crates/sim/src/params.rs MID_BLOCK_MIN_M (ASSUMPTION there) */
+export const MID_BLOCK_MIN_M = 20;
+const mod360 = (b: number) => ((b % 360) + 360) % 360;
+const bearingHeading = (b: number) => normAngle(((90 - b) * Math.PI) / 180);
+
+/** Direction (degrees from north) of link `l` leaving its start node (`start`) or, reversed, its end node; as `Network::leg_bearing` (crates/sim/src/model.rs). */
+export function legBearing(l: ALink, start: boolean, pts: Pt[]): number {
+  if (start && l.fromBearing !== undefined) return mod360(l.fromBearing);
+  if (!start && l.toBearing !== undefined) return mod360(l.toBearing + 180);
+  const p = start ? pts : pts.slice().reverse();
+  let left = LEG_PROBE_M, q = p[p.length - 1];
+  for (let i = 0; i + 1 < p.length; i++) {
+    const d = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]);
+    if (d >= left && d > 1e-9) { const u = left / d; q = [p[i][0] + (p[i + 1][0] - p[i][0]) * u, p[i][1] + (p[i + 1][1] - p[i][1]) * u]; break; }
+    left -= d;
+  }
+  return mod360((Math.atan2(q[0] - p[0][0], q[1] - p[0][1]) * 180) / Math.PI);
+}
 
 interface Geo { pts: Pt[]; cum: number[]; scale: number }
 export interface Graph {
@@ -41,6 +61,10 @@ export interface Graph {
   banned: number;
   /** approaches that yield at a two-way stop (same rule as the simulator) */
   minor: boolean[];
+  /** links long enough to hold a trip's address (stop position minus emerge position at least MID_BLOCK_MIN_M, crates/sim/src/sim/curb.rs) */
+  curbBlock?: Uint8Array;
+  /** gate node ids */
+  gates?: Set<number>;
 }
 
 function linkPoint(g: Geo, s: number, off: number): { p: Pt; h: number } {
@@ -107,9 +131,12 @@ export function buildGraph(nodes: ANode[], links: ALink[], bans: ATurnBan[], per
     const bs = outs.get(links[a].to) ?? [];
     const deadEnd = bs.length === 1;
     const A = linkPoint(geo[a], stopPos[a], 1.8);
+    // Turn class and circle arc from the street's direction at the node (topo.rs build_movements); the corner length below keeps the local geometry.
+    const hArr = bearingHeading(legBearing(links[a], false, geo[a].pts) + 180);
     for (const b of bs) {
       const B = linkPoint(geo[b], emergePos[b], 1.8);
-      const d = normAngle(B.h - A.h);
+      const hLeave = bearingHeading(legBearing(links[b], true, geo[b].pts));
+      const d = normAngle(hLeave - hArr);
       const sharp = Math.abs(d) <= 2.88 && !!links[a].name && !!links[b].name && links[a].name !== links[b].name;
       const kind = Math.abs(d) > 2.6 && !sharp ? 'u' : d > 0.52 ? 'l' : d < -0.52 ? 'r' : 't';
       if (kind === 'u' && !deadEnd) continue;
@@ -130,8 +157,8 @@ export function buildGraph(nodes: ANode[], links: ALink[], bans: ATurnBan[], per
       const l1 = Math.hypot(x[0] - A.p[0], x[1] - A.p[1]), l2 = Math.hypot(B.p[0] - x[0], B.p[1] - x[1]);
       let len = Math.max((2 * chord + l1 + l2) / 3, 4);
       if (circle) {
-        const aIn = (((A.h + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-        const aOut = ((B.h % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const aIn = (((hArr + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const aOut = ((hLeave % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         const arc = (((aOut - aIn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
         len = Math.max(prm.rCircle * arc + 4, 10);
       }
@@ -149,7 +176,9 @@ export function buildGraph(nodes: ANode[], links: ALink[], bans: ATurnBan[], per
     cost[l] = (length[l] / limit[l] + prm.humpPenaltyS * (links[l].humps?.length ?? 0)) * w;
   }
   const outLinks = outs, inLinks = ins;
-  return { nLinks: nl, length, to: Int32Array.from(links.map((l) => l.to)), from: Int32Array.from(links.map((l) => l.from)), cost, mvStart, mvTo: Int32Array.from(mvTo), mvCost: Float64Array.from(mvCost), mvFrom: Int32Array.from(mvFrom), outLinks, inLinks, banned: nBanned, minor };
+  const curbBlock = Uint8Array.from(links.map((_, i) => (stopPos[i] - emergePos[i] >= MID_BLOCK_MIN_M ? 1 : 0)));
+  const gates = new Set(nodes.filter((n) => n.gate).map((n) => n.id));
+  return { nLinks: nl, length, to: Int32Array.from(links.map((l) => l.to)), from: Int32Array.from(links.map((l) => l.from)), cost, mvStart, mvTo: Int32Array.from(mvTo), mvCost: Float64Array.from(mvCost), mvFrom: Int32Array.from(mvFrom), outLinks, inLinks, banned: nBanned, minor, curbBlock, gates };
 }
 
 class MinHeap {
@@ -233,7 +262,7 @@ export function treeFrom(g: Graph, origin: number, noiseOf: ((l: number) => numb
 }
 
 /** `via`: the flow must make the movement from link `a` onto link `b` (link positions): an assumed movement flow, the simulator's `via` (calibration round 20, ASSUMPTION). */
-export interface OdFlow { origin: number; destination: number; via?: { a: number; b: number } }
+export interface OdFlow { origin: number; destination: number; via?: { a: number; b: number }; mode?: string }
 /**
  * A route property a count can constrain: a turning movement (link `a` followed at once by link `b`) or a path (the route uses link `first` and later link `last`),
  * with link indices as positions in the link list given to `buildGraph`.
@@ -435,10 +464,12 @@ function walkToLink(g: Graph, h: Float64Array, from: number, target: number, rou
  * Shortest route on the costs of `g` and its cost-to-go table `h`: at the origin and at every node take the candidate link with the least
  * movement cost + cost-to-go. Returns the links in order, or null.
  */
-function walkRoute(g: Graph, h: Float64Array, origin: number, dest: number, via?: { a: number; b: number; h1: Float64Array }): number[] | null {
+function walkRoute(g: Graph, h: Float64Array, origin: number, dest: number, via?: { a: number; b: number; h1: Float64Array }, pin?: Curbs): number[] | null {
   let best = -1, bc = Infinity;
   const h0 = via ? via.h1 : h;
-  for (const b of g.outLinks.get(origin) ?? []) {
+  if (pin?.first !== undefined) {
+    if (isFinite(h0[pin.first])) best = pin.first;
+  } else for (const b of g.outLinks.get(origin) ?? []) {
     if (!isFinite(h0[b])) continue;
     const c = h0[b];
     if (c < bc) { bc = c; best = b; }
@@ -452,7 +483,8 @@ function walkRoute(g: Graph, h: Float64Array, origin: number, dest: number, via?
     if (seen.has(via.b)) return null;
     route.push(via.b); seen.add(via.b); best = via.b;
   }
-  for (let steps = 0; g.to[best] !== dest; steps++) {
+  const done = (l: number) => (pin?.last !== undefined ? l === pin.last : g.to[l] === dest);
+  for (let steps = 0; !done(best); steps++) {
     if (steps > 4000) return null;
     let nb = -1;
     bc = Infinity;
@@ -466,6 +498,36 @@ function walkRoute(g: Graph, h: Float64Array, origin: number, dest: number, via?
     route.push(nb); best = nb; seen.add(nb);
   }
   return route;
+}
+
+/** A flow's pinned first and last links: its address blocks (crates/sim/src/sim/curb.rs). */
+export interface Curbs { first?: number; last?: number }
+
+/**
+ * As the simulator's `assign_curbs` (ASSUMPTION there): a car flow with a local end takes the first and last links of its noiseless free-flow route as its
+ * address blocks, at each local end whose block is at least MID_BLOCK_MIN_M long between its junctions; every perceived route then starts and ends on them.
+ */
+export function curbsOf(g: Graph, flows: OdFlow[]): (Curbs | null)[] {
+  const out = new Array<Curbs | null>(flows.length).fill(null);
+  const gates = g.gates ?? new Set<number>();
+  const byDest = new Map<number, number[]>();
+  flows.forEach((f, k) => {
+    if ((f.mode ?? 'car') !== 'car' || (gates.has(f.origin) && gates.has(f.destination))) return;
+    (byDest.get(f.destination) ?? byDest.set(f.destination, []).get(f.destination)!).push(k);
+  });
+  for (const [d, ks] of byDest) {
+    const h = costToGo(g, d, g.cost);
+    for (const k of ks) {
+      const r = walkRoute(g, h, flows[k].origin, d);
+      if (!r) continue;
+      const ok = (n: number, l: number) => !gates.has(n) && !!g.curbBlock?.[l];
+      const c: Curbs = {};
+      if (ok(flows[k].origin, r[0])) c.first = r[0];
+      if (ok(d, r[r.length - 1])) c.last = r[r.length - 1];
+      if (c.first !== undefined || c.last !== undefined) out[k] = c;
+    }
+  }
+  return out;
 }
 
 /**
@@ -484,6 +546,7 @@ export function assignMsa(g: Graph, flows: OdFlow[], volume: ArrayLike<number>, 
   const viaLinks = [...new Set(flows.flatMap((f) => (f.via ? [f.via.a] : [])))];
   const base = Float64Array.from(g.cost, (c, l) => c + (opt.extraCost?.[l] ?? 0));
   const cost = Float64Array.from(base);
+  const curbs = curbsOf(g, flows);
   const x = new Float64Array(g.nLinks);
   let rel = 1;
   for (let n = 1; n <= opt.iterations; n++) {
@@ -491,6 +554,7 @@ export function assignMsa(g: Graph, flows: OdFlow[], volume: ArrayLike<number>, 
     for (let r = 0; r < opt.drawsPerPass; r++) {
       const pg = perceivedGraph(g, cost, opt.dispersion, (n - 1) * opt.drawsPerPass + r + 1);
       const toLink = new Map<number, Float64Array>(viaLinks.map((a) => [a, costToLink(pg.g, a, pg.cost)]));
+      const toLast = new Map<number, Float64Array>();
       for (const [d, ks] of byDest) {
         const h = costToGo(pg.g, d, pg.cost);
         let plain: Float64Array | null = null;
@@ -498,7 +562,13 @@ export function assignMsa(g: Graph, flows: OdFlow[], volume: ArrayLike<number>, 
           const fv = flows[k].via;
           const via = fv ? { a: fv.a, b: fv.b, h1: toLink.get(fv.a)! } : undefined;
           // A route that cannot make its movement without a loop takes the plain shortest path instead.
-          const route = walkRoute(pg.g, h, flows[k].origin, d, via) ?? (via ? walkRoute(pg.g, h, flows[k].origin, d) : null) ?? walkRoute(g, (plain ??= costToGo(g, d, cost)), flows[k].origin, d);
+          const pin = curbs[k];
+          let pinned: number[] | null = null;
+          if (pin) {
+            const he = pin.last === undefined ? h : toLast.get(pin.last) ?? toLast.set(pin.last, costToLink(pg.g, pin.last, pg.cost)).get(pin.last)!;
+            pinned = walkRoute(pg.g, he, flows[k].origin, d, via, pin) ?? (via ? walkRoute(pg.g, he, flows[k].origin, d, undefined, pin) : null);
+          }
+          const route = pinned ?? walkRoute(pg.g, h, flows[k].origin, d, via) ?? (via ? walkRoute(pg.g, h, flows[k].origin, d) : null) ?? walkRoute(g, (plain ??= costToGo(g, d, cost)), flows[k].origin, d);
           if (!route) continue;
           ok[k]++;
           opt.onRoute?.(k, route);

@@ -90,8 +90,43 @@ export function iterationStats(runs: SelectOd[], ids?: Set<string>): IterationSt
 
 export interface Shift { stations: number; flowRms: number; flowSeRms: number; flowRatio: number; membershipRms: number; membershipSeRms: number; membershipRatio: number; converged: boolean }
 
-/** Ratio of the change to the seed noise at or below which an iteration counts as unchanged (ASSUMPTION, written before any run: 1, the change is no larger than its standard error). */
-export const STOP_RATIO = 1;
+/**
+ * Ratio of the pooled membership's change to its seed standard error at or below which the pool counts as settled. ASSUMPTION (user decision 2026-11-30): 1.25, an upper
+ * confidence bound on a ratio whose expected value is about 1 when the new pass is one more sample of the same distribution; rounds 48 to 55 used 1 on the raw pass-to-pass change.
+ */
+export const STOP_RATIO = 1.25;
+
+/** Seeds of pass `k`: the base seeds shifted by k times their span, so that no pass reuses another pass's seeds (1 to 10, then 11 to 20, ...). */
+export function passSeeds(seeds: number[], k: number): number[] {
+  const span = Math.max(...seeds) - Math.min(...seeds) + 1;
+  return seeds.map((s) => s + k * span);
+}
+
+/** Equal-weight pool of passes (the 1/n running average [PowellSheffi1982]): per station and pair, the mean of the pass means, with standard error sqrt(sum se^2) / n. */
+export function poolIterationStats(list: IterationStats[]): IterationStats {
+  const n = list.length;
+  const pool = (xs: (MeanSe | undefined)[]): MeanSe => ({ mean: xs.reduce((a, x) => a + (x?.mean ?? 0), 0) / n, se: Math.sqrt(xs.reduce((a, x) => a + (x?.se ?? 0) ** 2, 0)) / n });
+  const flow: IterationStats['flow'] = {}, pairs: IterationStats['pairs'] = {};
+  for (const id of new Set(list.flatMap((s) => Object.keys(s.flow)))) {
+    flow[id] = pool(list.map((s) => s.flow[id]));
+    pairs[id] = {};
+    for (const q of new Set(list.flatMap((s) => Object.keys(s.pairs[id] ?? {})))) pairs[id][q] = pool(list.map((s) => s.pairs[id]?.[q]));
+  }
+  return { seeds: list.reduce((a, s) => a + s.seeds, 0), flow, pairs };
+}
+
+/**
+ * Change of the pooled membership at pass k (k >= 1, `list` holds passes 0 to k): pool(0..k) - pool(0..k-1) = (pass k - pool(0..k-1)) / (k + 1), per station for flow and per
+ * pair for membership, with standard error sqrt(se_k^2 + se_pool^2) / (k + 1), the two being independent seed samples. The ratios are those of `iterationShift` (the 1 / (k + 1)
+ * cancels), the root mean squares are of the pooled change, and the pass is settled when both ratios are at most STOP_RATIO.
+ */
+export function pooledShift(list: IterationStats[]): Shift {
+  if (list.length < 2) throw new Error('a pooled shift needs two passes');
+  const k = list.length - 1;
+  const s = iterationShift(poolIterationStats(list.slice(0, k)), list[k]);
+  const d = k + 1;
+  return { ...s, flowRms: s.flowRms / d, flowSeRms: s.flowSeRms / d, membershipRms: s.membershipRms / d, membershipSeRms: s.membershipSeRms / d };
+}
 
 /**
  * Change between two iterations' runs. Flow: per station, the difference of the seed-mean flows. Membership: per station, the sum over pairs of the difference
@@ -159,7 +194,7 @@ export function poolStations(sets: RunSet[], selected: Set<string>): Pooled {
   const keep = new Set(Object.values(hits).flatMap((h) => Object.keys(h)));
   const trips = Object.fromEntries(Object.entries(m.trips).filter(([q]) => keep.has(q)));
   const absent = [...selected].filter((id) => !(id in m.hits)).sort();
-  return { measured: { runs: m.runs, source: m.source, hits, trips }, zeroHit: zeroHit.sort(), absent, dropped: dropped.sort() };
+  return { measured: { runs: m.runs, source: m.source, hits, trips, simulated: m.simulated }, zeroHit: zeroHit.sort(), absent, dropped: dropped.sort() };
 }
 
 /** Round 51 sub-switches of the candidate's `simulatedMembership` entry: through targets and select-link shares take simulated membership from the runs' block export. */
@@ -186,7 +221,7 @@ export function poolBlocks(sets: RunSet[], inStudy: Set<number>): PooledBlocks {
     if (h && Object.values(h).reduce((a, b) => a + b, 0) > 0) hits[id] = h; else zeroHit.push(id.slice('through '.length));
   }
   const keep = new Set(Object.values(hits).flatMap((h) => Object.keys(h)));
-  return { measured: { runs: m.runs, source: m.source, hits, trips: Object.fromEntries(Object.entries(m.trips).filter(([q]) => keep.has(q))) }, zeroHit };
+  return { measured: { runs: m.runs, source: m.source, hits, trips: Object.fromEntries(Object.entries(m.trips).filter(([q]) => keep.has(q))), simulated: m.simulated }, zeroHit };
 }
 
 /** Evidence and run-setting checks of one iteration's seed runs of one period and view, as `tools/through-membership.ts` makes them. Returns the evidence and the setup string. */
@@ -214,7 +249,7 @@ export function membershipFile(i: MembershipFileInput): object {
     area: i.area, network: i.networkId, evidence: i.evidence, setups: i.setups,
     note: `Simulated station pairs, ${i.view} view, equal-weight pool of ${i.iterations} iteration(s) of seed runs (calibration round 48). Model output, not data. A station with no simulated trip is listed in zeroHit and keeps its static membership. Written by tools/membership-loop.ts.`,
     periods: Object.fromEntries(Object.entries(i.periods).map(([p, v]) => [p, {
-      runs: v.through?.measured.runs ?? 0, source: v.through?.measured.source ?? '', hits: v.through?.measured.hits ?? {}, trips: v.through?.measured.trips ?? {},
+      runs: v.through?.measured.runs ?? 0, source: v.through?.measured.source ?? '', hits: v.through?.measured.hits ?? {}, trips: v.through?.measured.trips ?? {}, ...(v.through?.measured.simulated ? { simulated: v.through.measured.simulated } : {}),
       ...(v.through ? { throughZeroHit: v.through.zeroHit } : {}), ...(v.blocks ? { blocks: { ...v.blocks.measured, zeroHit: v.blocks.zeroHit } } : {}),
       stations: { ...v.measured, zeroHit: v.zeroHit },
     }])),
@@ -343,14 +378,14 @@ export interface Step { id: string; iteration: number; view: string | null; kind
 /** The loop as an ordered list, for the dry run and for `--resume`: pass k builds both views, runs them, checks the report and pools; the last pass builds without runs. */
 export function planLoop(o: { views: string[]; periods: string[]; seeds: number[]; iterations: number; jobs: number }): Step[] {
   const steps: Step[] = [];
-  const seeds = `${o.seeds[0]}-${o.seeds[o.seeds.length - 1]}`;
   for (let k = 0; k < o.iterations; k++) {
+    const ks = passSeeds(o.seeds, k), seeds = `${ks[0]}-${ks[ks.length - 1]}`;
     for (const v of o.views) {
       steps.push({ id: `i${k}-${v}-build`, iteration: k, view: v, kind: 'build', title: `build the ${v} demand${k === 0 ? ' with static membership' : ` with the pool of passes 0 to ${k - 1}`}`, cmd: `npx tsx tools/build-demand.ts${v === 'training' ? ' --view training' : ''}` });
       steps.push({ id: `i${k}-${v}-check`, iteration: k, view: v, kind: 'check', title: k === 0 ? 'check that the report says no membership file was used' : 'check the fit report for the simulated membership notes (fails if absent)' });
       steps.push({ id: `i${k}-${v}-runs`, iteration: k, view: v, kind: 'runs', title: `seeds ${seeds}, ${o.periods.join(' and ')}: one process per seed, each with its own --select-od file`, cmd: `target/release/calibrate --area AREA --period PERIOD --minutes 60 --scale 1 --seed N --demand <copy of the ${v} demand> --select-od <dir>/sod-PERIOD-N.json --no-write` });
     }
-    steps.push({ id: `i${k}-pool`, iteration: k, view: null, kind: 'pool', title: `pool passes 0 to ${k} with equal weight into the membership files, list zero-hit stations, compare pass ${k} with pass ${Math.max(0, k - 1)}${k === 0 ? ' (nothing to compare)' : ' (stop rule)'}` });
+    steps.push({ id: `i${k}-pool`, iteration: k, view: null, kind: 'pool', title: `pool passes 0 to ${k} with equal weight into the membership files, list zero-hit stations, compare the pool of passes 0 to ${k} with the pool of passes 0 to ${Math.max(0, k - 1)}${k === 0 ? ' (nothing to compare)' : ' (stop rule)'}` });
   }
   for (const v of o.views) {
     steps.push({ id: `final-${v}-build`, iteration: o.iterations, view: v, kind: 'final', title: `final ${v} build with the last pool (earlier if the stop rule fired)`, cmd: `npx tsx tools/build-demand.ts${v === 'training' ? ' --view training' : ''}` });

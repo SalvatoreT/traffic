@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { buildActiveFlows, parseActiveCounts, type AFlow } from './lib/demand-active';
-import { discoverRamps, matchRampVolumes, type Ramp, type RampRow, type RampVolume } from './lib/demand-ramps';
+import { discoverRamps, matchRampVolumes, rampCounted, type Ramp, type RampRow, type RampVolume } from './lib/demand-ramps';
 import { linkMetrics, perimeterGap, perimeterLength, perimeterPos, relevanceOf, Router, routeStat, sideOf, type Rect, type Relevance, type RouteStat } from './lib/demand-audit';
 import { makeProjection, pointInPolygon } from './lib/geo';
 import { buildGraph, costToGo, treeFrom, SIM_ROUTE_PARAMS, type Graph } from './lib/assign';
@@ -358,7 +358,7 @@ if (rampKCfg && cfg.intersectionCounts?.enabled) {
     if (!q.rampLinks || withheldSt.has(q.id) || !((q.target[icfg.periods.pm] ?? 0) > 0)) continue;
     const r = ramps.find((x) => { const own = (net.links as { from: number; to: number; class: string }[]).map((l, i) => ({ l, i })).filter(({ l }) => fwc.has(l.class) && (x.kind === 'off' ? l.to : l.from) === x.surface).map(({ i }) => i); return own.length === q.rampLinks!.length && own.every((i) => q.rampLinks!.includes(i)); });
     const v = r ? rampVol.get(r) : undefined;
-    if (!r || !v || v.kind !== 'DATA' || !v.adtByRow) { rampKNoteLines.push(`ramp K skipped: ${q.label}: no ramp with a published ADT row matches the counted leg`); continue; }
+    if (!r || !v || !rampCounted(v.kind) || !v.adtByRow) { rampKNoteLines.push(`ramp K skipped: ${q.label}: no ramp with a published ADT row matches the counted leg`); continue; }
     pairs.push({ ramp: `${r.kind}-ramp at node ${r.surface} (${r.streets.join(' / ') || 'unnamed'})`, count: q.target[icfg.periods.pm], countYear: q.year ?? null, adtByRow: v.adtByRow, sharedBy: v.sharedBy ?? 1, station: q.id });
   }
   const est = estimateRampK(pairs, rampKCfg);
@@ -1062,6 +1062,7 @@ if (fc?.enabled) {
   const fitCfg: FitConfig = {
     fit: { lo: fc.bounds.lo, hi: fc.bounds.hi, byType: fc.bounds.byType, maxIter: fc.maxIter, tol: fc.tol, damping: fc.damping, uncounted: fc.uncounted.rule, volumeWeightedMedian: fc.uncounted.volumeWeighted, stationary: fc.stationary ?? 1e-4, softStep: fc.softStep ?? 1e-3, stallWindow: fc.stallWindow ?? 25, stallGain: fc.stallGain ?? 0.002, blockedShare: fc.blockedShare ?? 0.8, band: 0, shareTol: fc.shareTol ?? 0.02 },
     draws: fc.draws, dispersion: fc.dispersion,
+    ...(rc.choice?.enabled ? { rampChoice: offRamps } : {}),
     assignment: fc.assignment ? { method: fc.assignment.method, iterations: fc.assignment.iterations, drawsPerPass: fc.assignment.drawsPerPass, alpha: fc.assignment.alpha, beta: fc.assignment.beta, dispersion: fc.assignment.dispersion, rounds: fc.assignment.rounds } : undefined,
     measured: loadMeasured(fc),
     controlDelays,
@@ -1153,7 +1154,7 @@ if (fc?.enabled) {
     flowsBy[per.id] = cars.map((q) => ({ ...q }));
     let carOut: Flow[] = cars.map((q, k) => ({ ...q, vehPerHour: r.volume[k] }));
     if (rc.choice?.enabled) {
-      const sp = splitByRamp(cars as Flow[], r.volume, r.assignment, (k) => !cars[k].mode && fwIdSet.has(cars[k].origin) && !fwIdSet.has(cars[k].destination), offRamps, net.links.map((l: { from: number }) => l.from), net.links.map((l: { to: number }) => l.to), rc.choice);
+      const sp = splitByRamp(cars as Flow[], r.volume, r.rampRoutes!, (k) => !cars[k].mode && fwIdSet.has(cars[k].origin) && !fwIdSet.has(cars[k].destination), rc.choice);
       carOut = sp.flows;
       stationNotes.push(`ramp choice made upstream (ASSUMPTION), ${per.id}: ${sp.forced} off-ramp flows got a ramp movement, ${sp.divided} of them divided over two ramps or more; volume by ramp link ${[...sp.byRamp].sort((x, y) => y[1] - x[1]).map(([l, v]) => `${l} ${v.toFixed(0)}`).join(', ')} veh/h`);
     }

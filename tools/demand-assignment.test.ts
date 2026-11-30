@@ -31,7 +31,7 @@ describe('sampled route shares', () => {
 
 describe('final capacity-restrained assignment', () => {
   it('scores station counts and exports ramp-choice memberships on the fitted demand', () => {
-    const nodes = [0, 1].map((id) => ({ id, x: id * 100, y: 0, control: 'uncontrolled' }));
+    const nodes = [0, 1].map((id) => ({ id, x: id * 100, y: 0, control: 'uncontrolled', gate: true }));
     const links = [100, 130].map((length, id) => ({ id, from: 0, to: 1, name: 'Road ' + id, class: 'primary', speedLimit: 10, length }));
     const flows = [{ origin: 0, destination: 1, vehPerHour: 100 }];
     const station: Station = { id: 'short', label: 'Short road', kind: 'count', basis: 'test', records: [], links: [0], target: { pm: 150 }, weight: 1, tolPct: 15 };

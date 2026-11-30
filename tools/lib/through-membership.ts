@@ -65,6 +65,15 @@ export function corridorThroughCounts(t: { observedCorridorThroughVehPerHour?: R
 
 export const throughTargetId = (label: string) => `through ${label}`;
 
+/** Veh/h each pair offered over the runs (each set's demand times its run count): `trips` for the pairs with a hit, `simulated` for every car pair the runs simulated. */
+function offeredTrips(perSet: { vph: Map<string, number>; n: number }[], pairs: Set<string>): { trips: Record<string, number>; simulated: Record<string, number> } {
+  const sum = (q: string) => Math.round(perSet.reduce((a, p) => a + p.n * (p.vph.get(q) ?? 0), 0) * 100) / 100;
+  const trips: Record<string, number> = {}, simulated: Record<string, number> = {};
+  for (const q of [...pairs].sort()) trips[q] = sum(q);
+  for (const q of [...new Set(perSet.flatMap((p) => [...p.vph.keys()]))].sort()) simulated[q] = sum(q);
+  return { trips, simulated };
+}
+
 /**
  * Pools seed runs (each set: the runs of one demand). Only trips with neither end in the study area count. `trips` sums, over every run, the veh/h each pair
  * with a counted trip offers in that run's demand, so hits / trips is the pair's share of trips on the street run. Counts are per hour of run.
@@ -92,10 +101,9 @@ export function pooledMembership(sets: { label: string; flows: { origin: number;
     runs += s.sod.length;
     perSet.push({ vph, n: s.sod.length });
   }
-  const trips: Record<string, number> = {};
-  for (const q of [...pairs].sort()) trips[q] = Math.round(perSet.reduce((a, p) => a + p.n * (p.vph.get(q) ?? 0), 0) * 100) / 100;
+  const { trips, simulated } = offeredTrips(perSet, pairs);
   for (const h of Object.values(hits)) for (const q of Object.keys(h)) h[q] = Math.round(h[q] * 100) / 100;
-  return { runs, source: sets.map((s) => s.label).join('; '), hits, trips };
+  return { runs, source: sets.map((s) => s.label).join('; '), hits, trips, simulated };
 }
 
 /** Movement and route stations (round 41) and link stations (round 42): every trip that made the movement or used the links counts, through or not. Same pooling as `pooledMembership`; sets without station pairs are skipped. */
@@ -118,8 +126,7 @@ export function pooledStations(sets: { label: string; flows: { origin: number; d
     runs += sod.length;
     perSet.push({ vph, n: sod.length });
   }
-  const trips: Record<string, number> = {};
-  for (const q of [...pairs].sort()) trips[q] = Math.round(perSet.reduce((a, p) => a + p.n * (p.vph.get(q) ?? 0), 0) * 100) / 100;
+  const { trips, simulated } = offeredTrips(perSet, pairs);
   for (const h of Object.values(hits)) for (const q of Object.keys(h)) h[q] = Math.round(h[q] * 100) / 100;
-  return { runs, source: used.join('; '), hits, trips };
+  return { runs, source: used.join('; '), hits, trips, simulated };
 }

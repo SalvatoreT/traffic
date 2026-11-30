@@ -5,7 +5,7 @@ import { fitToCounts, type Constraint, type FlowType } from './lib/fit-counts';
 
 // Two ways from O (0) to D (1): the direct arterial (links 0 and 1 through X) and a slightly longer way over Y (links 2 and 3, the movement 2 -> 3).
 const nodes: ANode[] = [
-  { id: 0, x: 0, y: 0, control: 'uncontrolled' }, { id: 1, x: 400, y: 0, control: 'uncontrolled' },
+  { id: 0, x: 0, y: 0, control: 'uncontrolled', gate: true }, { id: 1, x: 400, y: 0, control: 'uncontrolled', gate: true },
   { id: 2, x: 200, y: 0, control: 'uncontrolled' }, { id: 3, x: 200, y: 60, control: 'uncontrolled' },
 ];
 const mk = (id: number, from: number, to: number): ALink => {

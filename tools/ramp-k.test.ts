@@ -57,6 +57,13 @@ describe('ramp volumes keep the ADT rows by year', () => {
     expect(v.get(ramps[0])!.adtByRow).toEqual([{ 2012: 1000, 2019: 900 }]);
     expect(v.get(ramps[0])!.sharedBy).toBe(2);
   });
+  it('labels the equal split of a shared row as an assumption and keeps its value', () => {
+    const v = matchRampVolumes(ramps, rows, { main: ['main'] }, (n) => (n.toLowerCase().startsWith('main') ? 'main' : null), 500, 'rows');
+    expect(v.get(ramps[0])).toMatchObject({ kind: 'ASSUMPTION(split)', adt: 450 });
+    expect(v.get(ramps[0])!.source).toMatch(/shared by 2 ramps \(ASSUMPTION: equal split\)/);
+    const one = matchRampVolumes([ramps[0]], rows, { main: ['main'] }, (n) => (n.toLowerCase().startsWith('main') ? 'main' : null), 500, 'rows');
+    expect(one.get(ramps[0])).toMatchObject({ kind: 'DATA', adt: 900 });
+  });
 });
 
 describe('the candidate fragments', () => {
