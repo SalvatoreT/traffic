@@ -3,8 +3,9 @@
 //! -`LC_B_SAFE`, eq. 4) and worth it, ã_c - a_c + p (ã_n - a_n + ã_o - a_o) > `LC_THRESHOLD` (eq. 5), with accelerations from the
 //! car-following model. A driver whose lane cannot serve its next movement (a left turn into a pocket or a marked left lane, a fork, the
 //! turn side it sorts for) changes toward a lane that can whenever the safety criterion holds: the forced-change bias of [Kesting2007] is
-//! taken larger than any acceleration difference (ASSUMPTION: the source gives no value). A missing leader counts as a standing vehicle at
-//! the stop line for both lanes compared (ASSUMPTION), so two empty lanes give no incentive. The change is instantaneous.
+//! taken larger than any acceleration difference (ASSUMPTION: the source gives no value). Where the approach must stop (red or yellow,
+//! a stop sign, a traffic circle entry) a missing leader counts as a standing vehicle at the stop line (ASSUMPTION); elsewhere the lane
+//! ahead is free road. Either way two empty lanes give no incentive. The change is instantaneous.
 
 use super::*;
 
@@ -51,12 +52,25 @@ impl Simulation {
         self.scratch = ids;
     }
 
-    /// IDM acceleration of a car at `pos` with speed `v` behind `leader` (rear position, speed), or behind a standing vehicle at the stop line.
+    /// IDM acceleration of a car at `pos` with speed `v` behind `leader` (rear position, speed). With no leader: behind a standing vehicle
+    /// at the stop line where the approach must stop, else on a free road.
     fn lc_acc(&self, l: usize, drv: &Drv, pos: f32, v: f32, leader: Option<(f32, f32)>) -> f32 {
         let v0 = (self.eff.limit[l] * drv.fcomp).max(1.0);
-        let (rear, vl) = leader.unwrap_or((self.topo.stop_pos[l] + drv.s0, 0.0));
-        let s = rear - pos;
-        idm(v, v0, s, v - vl, drv)
+        match leader.or_else(|| self.lc_must_stop(l).then(|| (self.topo.stop_pos[l] + drv.s0, 0.0))) {
+            Some((rear, vl)) => idm(v, v0, rear - pos, v - vl, drv),
+            None => idm(v, v0, f32::INFINITY, 0.0, drv),
+        }
+    }
+
+    /// The approach must stop at the line: red or yellow, a stop sign, or the entry to a traffic circle.
+    fn lc_must_stop(&self, l: usize) -> bool {
+        let node = self.topo.link_to[l] as usize;
+        self.eff.must_stop[l]
+            || match self.eff.ctrl[node] {
+                Control::Signal => self.sig_state[l] >= 2,
+                Control::TrafficCircle => self.eff.ctrl[self.topo.link_from[l] as usize] != Control::TrafficCircle,
+                _ => false,
+            }
     }
 
     fn rear(&self, id: u32) -> (f32, f32) {

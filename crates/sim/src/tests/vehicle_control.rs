@@ -133,3 +133,30 @@ fn placed_left_turners_near_a_signal_use_the_pocket() {
     }
     assert!(found, "no left-turner was placed in the pocket");
 }
+
+#[test]
+fn a_driver_changes_lanes_near_an_uncontrolled_node_without_braking() {
+    let mut b = B::default();
+    let c = b.node(0.0, 0.0, Control::Uncontrolled, false);
+    let w = b.node(-300.0, 0.0, Control::Uncontrolled, true);
+    let e = b.node(300.0, 0.0, Control::Uncontrolled, true);
+    let (w_in, _) = b.two_way(w, c, RoadClass::Secondary, 2, 11.2);
+    b.two_way(e, c, RoadClass::Secondary, 2, 11.2);
+    let mut sim = empty_sim(b.net());
+    let stop = sim.test_topo_stop(w_in);
+    sim.test_place(w_in, 0, stop - 0.5, 0.0, e, true);
+    let id = sim.test_place(w_in, 0, stop - 22.0, 10.5, e, false);
+    sim.test_set_drv(id, 1.0);
+    let uid = sim.test_veh_uid(id);
+    let mut min_v = f32::MAX;
+    let mut changed = false;
+    run(&mut sim, 10.0, |s| {
+        let (l, _, v, alive) = s.test_veh(id);
+        if alive && l == w_in && !s.test_in_transit(id) {
+            min_v = min_v.min(v);
+        }
+        changed |= s.test_lanes_of(w_in).iter().any(|&(u, k)| u == uid && k == 1);
+    });
+    assert!(changed, "the driver moved around the standing car");
+    assert!(min_v > 9.5, "the driver braked to {min_v} m/s before changing lanes");
+}
