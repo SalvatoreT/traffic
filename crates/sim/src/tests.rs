@@ -1800,7 +1800,8 @@ fn car_only_metrics_match_pre_multimodal_golden() {
 // Updated with probit route choice (calibration round 31): perceived costs drawn once per driver instead of a factor at every node, so a few
 // more trips take the local row; same trips completed.
 // Updated for stable addresses and nonnegative approach-and-turn perception costs.
-const GOLDEN_CORRIDOR: &str = r#"{"arterialMeanSpeed":5.677524024142892,"backlog":0,"completedTrips":522,"cutThrough":{"shareOfLocalVehKm":0.8283601287393179,"vehKm":197.347190700531},"gridlockRemoved":0,"meanTripDelay":9.540957582920413,"meanTripTime":107.36778144229963,"safety":{"localMeanSpeed":9.4516870248064,"localP85Speed":11.507538852128693,"shareAbove20mph":0.6680864331776359,"shareAbove25mph":0.21778334284510148,"ttcConflicts":3},"spawned":558,"time":1800.0,"unroutableTrips":0,"vehKm":427.52069488525393,"vehiclesInNetwork":36}"#;
+// Updated with the waiting-head floor on movement costs (fix-vehicle-control-audit): same trips completed, a few routes differ.
+const GOLDEN_CORRIDOR: &str = r#"{"arterialMeanSpeed":5.674990206415297,"backlog":0,"completedTrips":522,"cutThrough":{"shareOfLocalVehKm":0.8277065707863899,"vehKm":197.58566595077514},"gridlockRemoved":0,"meanTripDelay":9.520174673746338,"meanTripTime":107.27774312812339,"safety":{"localMeanSpeed":9.460925936612105,"localP85Speed":11.520308041667855,"shareAbove20mph":0.669102285447603,"shareAbove25mph":0.219766721241499,"ttcConflicts":3},"spawned":558,"time":1800.0,"unroutableTrips":0,"vehKm":427.5198160381317,"vehiclesInNetwork":36}"#;
 // Updated when right turn on red was added (ASSUMPTION, validation cases b10 and b11): the w->s flow turns right on red, so mean delay falls from 13.4 to 13.1 s.
 // Updated with physical junction recovery (expose-junction-fallback-validity): vehicles held at a node exit brake and stand, so means move in the fourth digit; `JunctionRecovery::Historical` still gives the previous value.
 // Updated with local trip accounting (repair-local-trip-measurement-integrity): arrivals enter at the first step at or after them, local ends are drawn per end, the free-flow reference covers the driven part of each link and the last step counts.
@@ -2128,3 +2129,4 @@ mod trace;
 mod witness;
 mod via_bypass;
 mod cut_through_shift;
+mod vehicle_control;

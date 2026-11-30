@@ -91,26 +91,26 @@
       "unit": "veh/h/lane"
     },
     {
-      "hi": 1257.8125,
+      "hi": 1263.8541666666667,
       "id": "b4",
       "knownDeviation": null,
-      "lo": 754.6875000000001,
-      "name": "1 lane, 20% left, pocket, opposing 500/lane (green share 0.50)",
+      "lo": 758.3125,
+      "name": "1 lane, 20% left, pocket, opposing 500/lane (green share 0.51)",
       "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10 (seed 1 alone swings about 5% over 12 cycles); min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model",
       "pass": true,
-      "sim": 813.9,
+      "sim": 841.5,
       "source": "Fambro1991",
       "unit": "veh/h/lane"
     },
     {
-      "hi": 1123.611111111111,
+      "hi": 1125.0,
       "id": "b9",
       "knownDeviation": null,
-      "lo": 618.0463361328743,
+      "lo": 619.8286565783383,
       "name": "2 lanes, 10% left, pocket, opposing 500/lane (green share 0.51)",
       "note": "per lane, cycle 100 s, saturated; min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model",
       "pass": true,
-      "sim": 820.5,
+      "sim": 822.0,
       "source": "Fambro1991",
       "unit": "veh/h/lane"
     },
@@ -139,14 +139,14 @@
       "unit": "veh/h/lane"
     },
     {
-      "hi": 1012.0833333333333,
+      "hi": 1012.9166666666667,
       "id": "b12",
       "knownDeviation": null,
-      "lo": 645.2031249999999,
+      "lo": 645.734375,
       "name": "1 lane, all left turns, no opposing traffic (a protected left) (green share 0.51)",
       "note": "per lane, cycle 100 s, saturated; no verified adjustment factor: lower bound 0.85 (right), 0.40 to 0.5 (left, shared lane) of s x green share",
       "pass": true,
-      "sim": 846.0,
+      "sim": 804.0,
       "source": "ASSUMPTION",
       "unit": "veh/h/lane"
     },
@@ -326,7 +326,7 @@
       "name": "All-way stop: capacity per approach, balanced, 80/10/10 mix",
       "note": "range from the task brief (about 3600 / 9.6 s to 3600 / 6.5 s)",
       "pass": true,
-      "sim": 466.5,
+      "sim": 476.25,
       "source": "ASSUMPTION",
       "unit": "veh/h"
     },
@@ -338,7 +338,7 @@
       "name": "All-way stop: departure headway per approach",
       "note": "HCM 7 Exhibit 21-15 base saturation headways, geometry group 1: 3.9, 4.7, 5.8, 7.0, 9.6 s for cases 1 to 5 (read in NCHRP08-135 ch. 10); all four approaches saturated is case 4 to 5",
       "pass": true,
-      "sim": 7.717041800643087,
+      "sim": 7.559055118110236,
       "source": "HCM7",
       "unit": "s"
     },
@@ -350,7 +350,7 @@
       "name": "Two-way stop, minor right, major 200/direction (vc 200)",
       "note": "gap formula 846; tc 6.2, tf 3.3",
       "pass": true,
-      "sim": 694.5,
+      "sim": 741.0,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -360,7 +360,7 @@
       "knownDeviation": {
         "followUp": "Limit on use: minor-street right turns onto busy streets are slightly underserved. Repair needs a review of the right-turn gap rule against [Brilon1999].",
         "id": "e2",
-        "reason": "Two-way stop minor-right capacity at major 600 per direction is 364 veh/h against 378 to 631 [Brilon1999] (gap formula 505, critical gap 6.2 s, follow-up 3.3 s).",
+        "reason": "Two-way stop minor-right capacity at major 600 per direction is 330 veh/h against 378 to 631 [Brilon1999] (gap formula 505, critical gap 6.2 s, follow-up 3.3 s). The case runs one seed, and seed 1 is the lowest of seeds 1 to 8 (330 to 444, mean 397, inside the range); before the roll-up fix of fix-vehicle-control-audit the mean of seeds 1 to 8 was 363.",
         "relevance": "Side streets of the study area leave by a right turn onto Alcatraz Ave and Claremont Ave, whose modeled PM flows are about 400 to 500 veh/h per direction. The deviation (4% below the range at 600) makes those exits slightly slower than the gap-acceptance range, which works against side-street routes, so it does not inflate the through-car figures.",
         "reviewed": true
       },
@@ -368,7 +368,7 @@
       "name": "Two-way stop, minor right, major 600/direction (vc 600)",
       "note": "gap formula 505; tc 6.2, tf 3.3",
       "pass": false,
-      "sim": 319.5,
+      "sim": 330.0,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -398,7 +398,7 @@
       "name": "Two-way stop, minor through, major 200/direction (vc 400)",
       "note": "gap formula 541; tc 6.5, tf 4",
       "pass": true,
-      "sim": 565.5,
+      "sim": 595.5,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -410,7 +410,7 @@
       "name": "Two-way stop, minor through, major 600/direction (vc 1200)",
       "note": "gap formula 187; tc 6.5, tf 4",
       "pass": true,
-      "sim": 189.0,
+      "sim": 214.5,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -434,7 +434,7 @@
       "name": "Two-way stop, minor left, major 200/direction (vc 400)",
       "note": "gap formula 564; tc 7.1, tf 3.5",
       "pass": true,
-      "sim": 502.5,
+      "sim": 540.0,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -446,19 +446,25 @@
       "name": "Two-way stop, minor left, major 600/direction (vc 1200)",
       "note": "gap formula 163; tc 7.1, tf 3.5",
       "pass": true,
-      "sim": 151.5,
+      "sim": 160.5,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
     {
       "hi": 56.48622139738039,
       "id": "e9",
-      "knownDeviation": null,
+      "knownDeviation": {
+        "followUp": "Limit on use: minor left turns across heavy major flow may be served up to about 15% above the gap formula. Repair needs a review of the far-side gap rule for lefts against [Brilon1999] and a multi-seed case.",
+        "id": "e9",
+        "reason": "Two-way stop minor-left capacity at major 1000 per direction is 58.5 veh/h against 34 to 56.5 [Brilon1999] (gap formula 45, critical gap 7.1 s, follow-up 3.5 s). The case runs one seed. The mean of seeds 1 to 8 is 64 after fix-vehicle-control-audit and was already 62 before it, when seed 1 (54) passed; the roll-up fix (no brake pulse before the line, so queued drivers keep the follow-up headway) adds about 2 veh/h.",
+        "relevance": "Minor-street left turns across 1,000 veh/h per direction arise only at Telegraph Ave near the study area, and there are few. Overstating their capacity makes such exits slightly easier, which favors side-street routes toward Telegraph Ave by a few vehicles an hour at most.",
+        "reviewed": true
+      },
       "lo": 33.89173283842824,
       "name": "Two-way stop, minor left, major 1000/direction (vc 2000)",
       "note": "gap formula 45; tc 7.1, tf 3.5",
-      "pass": true,
-      "sim": 54.0,
+      "pass": false,
+      "sim": 58.5,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -492,9 +498,9 @@
       "knownDeviation": null,
       "lo": 332.5630148189839,
       "name": "Circle entry capacity, circulating 1000 veh/h",
-      "note": "1130 exp(-0.001 vc) = 416; circulating vehicles pass the entry and the entering vehicles' exit and leave at the next one; when they all leave at the entering vehicles' exit the entry passes 160",
+      "note": "1130 exp(-0.001 vc) = 416; circulating vehicles pass the entry and the entering vehicles' exit and leave at the next one; when they all leave at the entering vehicles' exit the entry passes 142",
       "pass": true,
-      "sim": 346.5,
+      "sim": 343.5,
       "source": "Rodegerdts2007",
       "unit": "veh/h"
     },
@@ -619,14 +625,20 @@
       "unit": "ratio"
     },
     {
-      "hi": 680.7867618901436,
+      "hi": 682.7194723777127,
       "id": "l1",
-      "knownDeviation": null,
-      "lo": 290.9029102042211,
+      "knownDeviation": {
+        "followUp": "Limit on use: signal approaches with an assumed pocket may be a few percent above the shared-lane range. Repair needs a published capacity method for a short left-turn bay (storage overflow) to replace the shared-lane bound.",
+        "id": "l1",
+        "reason": "Two-lane signal approach with 20% left turns and an overflowing 3-vehicle pocket carries 700 veh/h/lane against 292 to 683 [Fambro1991] (mean of seeds 1 to 10). The case passed at 676 until fix-vehicle-control-audit. A left-turner at the head of the inner lane can now enter the pocket at its entrance (676 to 692), movement costs keep a jammed turn's waiting time (to 698), and through drivers can change lanes on green near the line (to 700). Without lane changes along the link the approach carries 590.",
+        "relevance": "The upper bound is the shared-lane formula: left-turn capacity over the left share, which assumes left-turners wait in the through lane. A pocket takes up to three of them out of the inner lane, so capacity above that bound is the expected direction once lefts reach the pocket. The excess (3%) raises the capacity of signalized arterial approaches with pockets, which favors the arterials slightly against side streets; it does not inflate cut-through figures.",
+        "reviewed": true
+      },
+      "lo": 292.239650538319,
       "name": "2 lanes, 20% left, pocket overflowing, opposing 500/lane (green share 0.49): approach capacity",
-      "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10; the left-turn queue overflows the 3-vehicle pocket every cycle and through drivers behind it move to the free lane; min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model; without lane changes along the link 579; with the rule before the queue-first model (`queue_first_left` off) 792",
-      "pass": true,
-      "sim": 675.9,
+      "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10; the left-turn queue overflows the 3-vehicle pocket every cycle and through drivers behind it move to the free lane; min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model; without lane changes along the link 590; with the rule before the queue-first model (`queue_first_left` off) 818",
+      "pass": false,
+      "sim": 700.35,
       "source": "Fambro1991",
       "unit": "veh/h/lane"
     },
@@ -643,14 +655,14 @@
       "unit": "ratio"
     },
     {
-      "hi": 556.25,
+      "hi": 552.5,
       "id": "i2",
       "knownDeviation": null,
-      "lo": 417.1875,
+      "lo": 414.375,
       "name": "Off-ramp, 1 lane flaring to 2 at a signal (green share 0.28): per lane",
       "note": "s x green share, s observed 1,500 to 2,000",
       "pass": true,
-      "sim": 444.0,
+      "sim": 436.5,
       "source": "FHWA-SIG2004",
       "unit": "veh/h/lane"
     },
@@ -720,9 +732,9 @@
       "knownDeviation": null,
       "lo": 0.6,
       "name": "Signal, 1 lane, 10% left 15% right: capacity with 600 pedestrians/h per crosswalk",
-      "note": "669 against 909 veh/h/lane; no verified HCM pedestrian factor, floor 0.6 is a guess",
+      "note": "714 against 909 veh/h/lane; no verified HCM pedestrian factor, floor 0.6 is a guess",
       "pass": true,
-      "sim": 0.735973597359736,
+      "sim": 0.7854785478547854,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -762,9 +774,9 @@
       },
       "lo": 0.7,
       "name": "Signal, 1 lane, 10% left 15% right: capacity with 300 cyclists/h sharing the lane",
-      "note": "567 against 909 veh/h/lane; no verified HCM bicycle factor, floor 0.7 is a guess",
+      "note": "576 against 909 veh/h/lane; no verified HCM bicycle factor, floor 0.7 is a guess",
       "pass": false,
-      "sim": 0.6237623762376238,
+      "sim": 0.6336633663366337,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -774,9 +786,9 @@
       "knownDeviation": null,
       "lo": 0.6,
       "name": "All-way stop: capacity with 100 pedestrians/h on each crosswalk",
-      "note": "352 against 466 veh/h/approach",
+      "note": "325 against 476 veh/h/approach",
       "pass": true,
-      "sim": 0.7556270096463023,
+      "sim": 0.6818897637795276,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -786,15 +798,15 @@
       "knownDeviation": {
         "followUp": "Limit on use: no claim about all-way stops with heavy pedestrian volumes. Needs a verified pedestrian adjustment.",
         "id": "j8",
-        "reason": "All-way stop with 300 pedestrians/h on each crosswalk keeps 0.49 of its capacity against a floor of 0.60; the range has source ASSUMPTION.",
+        "reason": "All-way stop with 300 pedestrians/h on each crosswalk keeps 0.47 of its capacity against a floor of 0.60; the range has source ASSUMPTION.",
         "relevance": "The floor is not a published value. The study area's all-way stops (on Hillegass Ave, Colby St and the cross streets) are residential; crosswalk volumes near 300 an hour there are not expected, though the modeled crosswalk volumes were not checked in this round. If they were that high, the stops would slow side-street traffic, which works against cut-through routes.",
         "reviewed": true
       },
       "lo": 0.6,
       "name": "All-way stop: capacity with 300 pedestrians/h on each crosswalk",
-      "note": "230 against 466 veh/h/approach",
+      "note": "224 against 476 veh/h/approach",
       "pass": false,
-      "sim": 0.4935691318327975,
+      "sim": 0.47086614173228347,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -810,9 +822,9 @@
       },
       "lo": 0.6,
       "name": "All-way stop: capacity with 600 pedestrians/h on each crosswalk",
-      "note": "110 against 466 veh/h/approach",
+      "note": "119 against 476 veh/h/approach",
       "pass": false,
-      "sim": 0.2347266881028939,
+      "sim": 0.2503937007874016,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -822,9 +834,9 @@
       "knownDeviation": null,
       "lo": 0.7,
       "name": "All-way stop: capacity with 50 cyclists/h per approach",
-      "note": "462 against 466 veh/h/approach",
+      "note": "444 against 476 veh/h/approach",
       "pass": true,
-      "sim": 0.9903536977491961,
+      "sim": 0.9322834645669291,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -834,27 +846,21 @@
       "knownDeviation": null,
       "lo": 0.7,
       "name": "All-way stop: capacity with 150 cyclists/h per approach",
-      "note": "389 against 466 veh/h/approach",
+      "note": "383 against 476 veh/h/approach",
       "pass": true,
-      "sim": 0.8344051446945338,
+      "sim": 0.8047244094488188,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
     {
       "hi": 1.0,
       "id": "j12",
-      "knownDeviation": {
-        "followUp": "As j6.",
-        "id": "j12",
-        "reason": "All-way stop with 300 cyclists/h per approach keeps 0.60 of its capacity against a floor of 0.70; the range has source ASSUMPTION.",
-        "relevance": "As j6: the floor is a guess and the cyclist flow is far above the study area's.",
-        "reviewed": true
-      },
+      "knownDeviation": null,
       "lo": 0.7,
       "name": "All-way stop: capacity with 300 cyclists/h per approach",
-      "note": "281 against 466 veh/h/approach",
-      "pass": false,
-      "sim": 0.6028938906752411,
+      "note": "337 against 476 veh/h/approach",
+      "pass": true,
+      "sim": 0.7070866141732284,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -935,21 +941,22 @@
     "a3",
     "e2",
     "e3",
+    "e9",
+    "l1",
     "j6",
     "j8",
-    "j9",
-    "j12"
+    "j9"
   ],
   "manifest": {
     "deviations": {
       "path": "data/calibration/validation.deviations.json",
-      "sha256": "fe861200cf34a30014a1fcfc8e99a86c56e2ab95859ca1c091ed8264f71a9481"
+      "sha256": "2fe77585ac6786017a232569afd1b734ef013aac8c08c3b788b3006e347d6cbb"
     },
     "schema": 1,
     "simulator": {
-      "dirty": false,
-      "fingerprint": "6b886c8f52ee07397773ddd0ebbcb447",
-      "revision": "dd0be1efa83562b19ad0f5d55b7e0a721315ad84",
+      "dirty": true,
+      "fingerprint": "33a221444cabea0b082d7838f0cadd25",
+      "revision": "99ab71ca618bcbbb657b52f16d4355495c73991a",
       "version": "0.1.0"
     },
     "suite": {

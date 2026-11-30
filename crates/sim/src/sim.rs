@@ -2561,9 +2561,11 @@ impl Simulation {
         // depart at the HCM follow-up headway (3.3 to 4.0 s [HCM7]) instead of stopping again at the line.
         let rolling = self.vehs[vid as usize].queued && d < 8.0 && v < 3.0;
         let (stopped, waiting) = ((v < 0.2 && d < 5.0) || rolling, v < 0.2 && d < 8.0);
+        let must_stop = self.eff.must_stop[l];
         {
             let veh = &mut self.vehs[vid as usize];
-            if stopped {
+            // The completed stop holds while the driver rolls the last meters to the line.
+            if stopped || (must_stop && veh.stop_t >= STOP_DWELL && d < 8.0) {
                 veh.stop_t += DT as f32;
             } else {
                 veh.stop_t = 0.0;
@@ -2841,20 +2843,28 @@ impl Simulation {
         let veh = &self.vehs[vid as usize];
         let node = self.topo.mvs[mv as usize].node as usize;
         if ctrl == Control::AllWayStop {
+            let mut used = false;
             for &w in &self.awsc[node] {
                 if w == vid {
                     break;
                 }
                 let wv = &self.vehs[w as usize];
+                if wv.blocked_space && wv.v < 0.2 {
+                    continue;
+                }
                 if let Some(wb) = wv.next() {
                     if let Some(mw) = self.topo.find_mv(wv.link, wb) {
                         if self.topo.conflicts(mv, mw, false) {
-                            return (false, false);
+                            if courtesy && wv.v < QUEUE_V {
+                                used = true;
+                                continue;
+                            }
+                            return (false, used);
                         }
                     }
                 }
             }
-            return (true, false);
+            return (true, used);
         }
         // Turning on red yields to all conflicting approaches. For ordinary movements only
         // inspect approaches that can have priority under this node's effective control.
@@ -2879,7 +2889,7 @@ impl Simulation {
                 }
                 for &x in q.iter().take(4) {
                     let xv = &self.vehs[x as usize];
-                    let dx = (self.topo.stop_pos[e as usize] - xv.pos).max(0.0) + self.topo.length[e as usize].min(R_NODE as f32 * 4.0).min(R_NODE as f32);
+                    let dx = (self.topo.stop_pos[e as usize] - xv.pos).max(0.0) + (self.topo.length[e as usize] - self.topo.stop_pos[e as usize]).min(R_NODE as f32);
                     let tx = if ctrl == Control::Signal && self.queue_first_left() { approach_time(dx, xv.v, xv.drv.a, self.eff.limit[e as usize] * xv.drv.fcomp) } else { dx / xv.v.max(MIN_APPROACH_SPEED) };
                     if tx > tc {
                         break;
@@ -3961,11 +3971,24 @@ impl Simulation {
             self.tt_n[l] = 0;
             self.link_cost[l] = self.eff.ff[l].max(self.ema[l]);
         }
+        // As for links: a movement nobody took costs at least the age of the oldest head waiting to make it.
+        let mut head_age = vec![0.0f32; self.mv_ema.len()];
+        for l in 0..self.topo.n_links {
+            for k in 0..self.topo.nlanes(l) {
+                let Some(&f) = self.lanes[self.topo.lane_base[l] as usize + k].front() else { continue };
+                let veh = &self.vehs[f as usize];
+                if let Some(m) = veh.next().and_then(|b| self.topo.find_mv(l as u32, b)) {
+                    head_age[m as usize] = head_age[m as usize].max((self.t - veh.t_enter) as f32);
+                }
+            }
+        }
         for m in 0..self.mv_ema.len() {
             let a = self.topo.mvs[m].a as usize;
             if self.mv_tt_n[m] > 0 {
                 let obs = self.mv_tt_sum[m] / self.mv_tt_n[m] as f32;
                 self.mv_ema[m] = if self.mv_ema[m] <= 0.0 { obs } else { (1.0 - EMA_ALPHA) * self.mv_ema[m] + EMA_ALPHA * obs };
+            } else if head_age[m] > self.mv_ema[m] {
+                self.mv_ema[m] = head_age[m];
             } else if self.mv_ema[m] > 0.0 {
                 // Nobody took the movement this epoch: drift toward the time of the link as a whole.
                 self.mv_ema[m] = (1.0 - EMA_ALPHA) * self.mv_ema[m] + EMA_ALPHA * self.link_cost[a];
@@ -4366,6 +4389,16 @@ impl Simulation {
 
     pub(crate) fn test_stats(&self) -> (u64, u64) {
         (self.st.red_entries, self.st.clamps)
+    }
+
+    pub(crate) fn test_mv_ema(&self, mv: usize) -> f32 {
+        self.mv_ema[mv]
+    }
+
+    /// Link exits and movement entries from link `l` measured since the last cost update.
+    pub(crate) fn test_tt_counts(&self, l: usize) -> (u32, u32) {
+        let mv: u32 = (0..self.topo.mvs.len()).filter(|&m| self.topo.mvs[m].a as usize == l).map(|m| self.mv_tt_n[m]).sum();
+        (self.tt_n[l], mv)
     }
 
     pub(crate) fn test_set_ema(&mut self, link: usize, v: f32) {
