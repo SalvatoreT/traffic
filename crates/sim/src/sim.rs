@@ -4019,7 +4019,7 @@ impl Simulation {
         let required_gain = (band * (cur_cost - (self.t - v.t_enter) as f32).max(0.0)).max(SWITCH_MIN_GAIN_S);
         // No route with a higher perceived cost can meet this driver's switching threshold.
         let limit = if cur_cost.is_finite() { cur_cost - required_gain } else { INF };
-        if limit <= 0.0 { return; }
+        if limit <= 0.0 || (cur_cost.is_finite() && self.route_forced(vid, dest)) { return; }
         let mut alt = std::mem::take(&mut self.scratch);
         alt.clear();
         let found = self.remaining_path_cost(vid, dest, self.vehs[vid as usize].end_pos, seed, None, limit, &mut alt);
@@ -4035,6 +4035,20 @@ impl Simulation {
         } else {
             self.scratch = alt;
         }
+    }
+
+    /// True when the open remaining route of `vid` is the only way on: every link up to the last has a single open exit and only the
+    /// last reaches `dest`, so any search from the current link returns this route again.
+    fn route_forced(&self, vid: u32, dest: Goal) -> bool {
+        let v = &self.vehs[vid as usize];
+        let Some((&last, body)) = v.route[v.ridx as usize..].split_last() else { return false };
+        if !dest.reached(&self.topo, last) || dest.reached(&self.topo, v.link) || body.iter().any(|&l| dest.reached(&self.topo, l)) {
+            return false;
+        }
+        std::iter::once(v.link).chain(body.iter().copied()).all(|l| {
+            let ms = self.topo.lm_start[l as usize];
+            (ms..ms + self.topo.lm_cnt[l as usize]).filter(|&m| self.eff.mv_ok[m as usize] && !self.eff.closed[self.topo.mvs[m as usize].b as usize]).count() == 1
+        })
     }
 
     fn accept_switch(&mut self, vid: u32, alt: &[u32], cur_cost: f32, required_gain: f32, alt_cost: Option<f32>) -> bool {
