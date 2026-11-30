@@ -237,6 +237,7 @@ pub(super) struct Ctx<'a> {
     pub net: &'a Network,
     pub lanes: &'a [VecDeque<u32>],
     pub vehs: &'a [Veh],
+    pub cold: &'a [VehCold],
     pub world: &'a PedWorld,
     pub ped_on: bool,
     pub bike_on: bool,
@@ -341,7 +342,7 @@ impl Ctx<'_> {
             if let Some(b) = ahead {
                 let gap = b.pos - b.drv.len - veh.pos;
                 if veh.passing == b.uid {
-                    if !veh.pass_scored && gap <= veh.v * DT as f32 + 0.1 {
+                    if !self.cold[vid as usize].pass_scored && gap <= veh.v * DT as f32 + 0.1 {
                         ex.score_pass = Some((veh.v - b.v, veh.v));
                     }
                 } else if gap < PASS_DECISION_GAP {
@@ -448,20 +449,23 @@ impl Simulation {
                 self.vehs[id as usize] = Veh {
                     alive: true,
                     kind: KIND_BIKE,
-                    v0_abs: trip.v0_abs,
                     uid: trip.uid,
                     link: b,
                     lane: lane as u8,
                     pos: self.topo.emerge_pos[b as usize],
                     v: trip.v0_abs.min(3.0),
                     drv: trip.drv,
-                    origin: trip.origin,
-                    dest: trip.dest,
                     route,
-                    t_depart: trip.t_arr,
-                    t_enter: self.t,
                     ..Veh::blank()
                 };
+                self.cold[id as usize].reset(VehCold {
+                    v0_abs: trip.v0_abs,
+                    origin: trip.origin,
+                    dest: trip.dest,
+                    t_depart: trip.t_arr,
+                    t_enter: self.t,
+                    ..VehCold::blank()
+                });
                 let idx = self.topo.qidx(b as usize, lane);
                 self.lanes[idx].push_back(id);
                 set_bit(&mut self.link_active, b as usize);
@@ -475,8 +479,7 @@ impl Simulation {
 
     pub(super) fn replan_bike(&mut self, vid: u32) -> bool {
         let (l, dest) = {
-            let v = &self.vehs[vid as usize];
-            (v.link, v.dest)
+            (self.vehs[vid as usize].link, self.cold[vid as usize].dest)
         };
         self.bike_router.ensure_m(dest, &self.topo, self.eff.bike_modal(), &self.eff.bike_link_cost);
         let table = self.bike_router.table(dest);
@@ -516,12 +519,12 @@ impl Simulation {
             let b = self.topo.mvs[mv as usize].b;
             let (xa, xb) = (self.world.link_xw_in[a as usize], self.world.link_xw_out[b as usize]);
             let uid = self.vehs[vid as usize].uid;
-            let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
+            let held = std::mem::replace(&mut self.cold[vid as usize].ped_held, ped::NONE_XW);
             if xa != ped::NONE_XW {
                 self.xw_vehicle_pass(xa, uid, speed, held == xa);
             }
             if held == xb && xb != xa {
-                self.vehs[vid as usize].ped_held = held;
+                self.cold[vid as usize].ped_held = held;
             }
         }
         if self.bike_on {
@@ -559,7 +562,7 @@ impl Simulation {
 
     /// A vehicle left a node onto link `to` at speed `v`: score its pass of the far-side crosswalk, where its front now is.
     pub(super) fn on_node_exit(&mut self, vid: u32, to: u32, v: f32) {
-        let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
+        let held = std::mem::replace(&mut self.cold[vid as usize].ped_held, ped::NONE_XW);
         let xb = self.world.link_xw_out[to as usize];
         if self.vehs[vid as usize].kind != KIND_BIKE && xb != ped::NONE_XW {
             let uid = self.vehs[vid as usize].uid;

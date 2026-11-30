@@ -12,6 +12,8 @@ use std::collections::{BinaryHeap, VecDeque};
 use std::sync::{Arc, OnceLock};
 
 mod bits;
+mod veh;
+use veh::*;
 use bits::*;
 mod curb;
 use curb::Curbs;
@@ -195,158 +197,6 @@ struct FlowRt {
     intent: u16,
     via: Option<(u32, u32)>,
     vplan: u32,
-}
-
-struct Veh {
-    alive: bool,
-    in_transit: bool,
-    frozen: bool,
-    uid: u32,
-    link: u32,
-    lane: u8,
-    pos: f32,
-    v: f32,
-    acc: f32,
-    drv: Drv,
-    origin: u32,
-    dest: u32,
-    through: bool,
-    /// Intent slot of a through car (`Simulation::n_intents` is "other"); `NO_INTENT` otherwise.
-    intent: u16,
-    /// Assumed movement not yet made: replans run through it first.
-    via: Option<(u32, u32)>,
-    vplan: u32,
-    ct_counted: bool,
-    /// Ramp (index + 1 in `Demand::ramps`) the car had planned when it was counted, and the off-ramp it has driven (0 for none).
-    on_ramp: u16,
-    off_ramp: u16,
-    noise_seed: u32,
-    route: Vec<u32>,
-    ridx: u32,
-    t_depart: f64,
-    t_enter: f64,
-    ff_sum: f32,
-    go: bool,
-    stop_t: f32,
-    wait_t: f32,
-    blocked_space: bool,
-    /// The vehicle slowed to queue speed behind another one on this link (it joined a queue), so a stop sign needs no second full stop.
-    queued: bool,
-    registered: bool,
-    ttc_leader: u32,
-    replan: bool,
-    /// Links entered on this trip, in order (cars): the no-backtracking rule and the wandering metrics read it.
-    trail: Vec<u32>,
-    /// Index in `trail` of the first link left at or after t = 0 (links left during the settle interval do not count in the per-intent link usage).
-    trail_from: u32,
-    /// En-route route changes so far, and when the last one (or the departure) happened.
-    switches: u16,
-    last_switch_t: f64,
-    /// Follows live guidance (navigation app): re-evaluates its route at each epoch. Other drivers keep the departure route unless blocked.
-    guided: bool,
-    tr_mv: u32,
-    tr_frac: f32,
-    /// Select-link recording (empty unless enabled): distinct consecutive named streets visited
-    /// (name id, direction bucket) and the nominated links traversed as (link, index into the street list).
-    sl_streets: Vec<(u32, u8)>,
-    sl_hits: Vec<(u32, u32)>,
-    /// Agent kind: `KIND_CAR` or `KIND_BIKE`.
-    kind: u8,
-    /// Cyclist desired speed (m/s); unused for motor vehicles.
-    v0_abs: f32,
-    /// Uid of the cyclist this driver is currently passing, and whether the pass has been scored.
-    passing: u32,
-    /// The crosswalk where the driver stopped or slowed for a pedestrian, until it passes it (`ped::NONE_XW` for none): that pass is not
-    /// scored as a conflict.
-    ped_held: u32,
-    pass_close: bool,
-    pass_scored: bool,
-    /// Placed by initial loading: its trip started before time zero, so its trip time and delay are partial.
-    preplaced: bool,
-    /// Entered its current link along the block (a local trip start) or leaves it there: its time on the link is not a traversal time.
-    mid_start: bool,
-    /// Recovery reasons (`REC_*`) the current permission to enter depends on.
-    go_rec: u8,
-    /// Position on the current link where the trip's driven path on it began (free-flow reference of `link_ff_part`).
-    ff_from: f32,
-    /// Fixed destination curb position in the direction of end_link (NaN for a junction destination).
-    end_pos: f32,
-    end_link: Option<u32>,
-    /// Time the trip entered the network, its first position, and the distance it has driven (m).
-    t_ins: f64,
-    entry_pos: f32,
-    dist_m: f32,
-    /// Time of the last lane change along a link.
-    lc_t: f64,
-}
-
-impl Veh {
-    fn blank() -> Veh {
-        Veh {
-            alive: false,
-            in_transit: false,
-            frozen: false,
-            uid: 0,
-            link: 0,
-            lane: 0,
-            pos: 0.0,
-            v: 0.0,
-            acc: 0.0,
-            drv: Drv { len: 4.5, fcomp: 1.0, a: 1.4, b: 2.0, braking_denom: 2.0 * (1.4_f32 * 2.0).sqrt(), t_hw: 1.3, s0: 2.0, gap_f: 1.0 },
-            origin: 0,
-            dest: 0,
-            through: false,
-            intent: NO_INTENT,
-            via: None,
-            vplan: NO_PLAN,
-            ct_counted: false,
-            on_ramp: 0,
-            off_ramp: 0,
-            noise_seed: 0,
-            route: Vec::new(),
-            ridx: 0,
-            t_depart: 0.0,
-            t_enter: 0.0,
-            ff_sum: 0.0,
-            go: true,
-            stop_t: 0.0,
-            wait_t: 0.0,
-            blocked_space: false,
-            queued: false,
-            registered: false,
-            ttc_leader: NONE_UID,
-            replan: false,
-            trail: Vec::new(),
-            trail_from: 0,
-            switches: 0,
-            last_switch_t: 0.0,
-            guided: false,
-            tr_mv: 0,
-            tr_frac: 0.0,
-            sl_streets: Vec::new(),
-            sl_hits: Vec::new(),
-            kind: KIND_CAR,
-            v0_abs: 0.0,
-            passing: NONE_UID,
-            ped_held: ped::NONE_XW,
-            pass_close: false,
-            pass_scored: false,
-            preplaced: false,
-            mid_start: false,
-            go_rec: 0,
-            ff_from: 0.0,
-            end_pos: f32::NAN,
-            end_link: None,
-            t_ins: 0.0,
-            entry_pos: 0.0,
-            dist_m: 0.0,
-            lc_t: f64::NEG_INFINITY,
-        }
-    }
-    #[inline]
-    fn next(&self) -> Option<u32> {
-        self.route.get(self.ridx as usize).copied()
-    }
 }
 
 #[derive(Clone, Copy)]
@@ -564,6 +414,7 @@ pub struct Simulation {
     pending_s: f64,
     step_n: u64,
     vehs: Vec<Veh>,
+    cold: Vec<VehCold>,
     free: Vec<u32>,
     uid_next: u32,
     /// Next uid of an agent placed by initial loading, from `INITIAL_UID_BASE` on: placements differ by scenario, so they do not shift the uids of requested trips.
@@ -818,6 +669,7 @@ impl Simulation {
             pending_s: 0.0,
             step_n: 0,
             vehs: Vec::new(),
+            cold: Vec::new(),
             free: Vec::new(),
             uid_next: 0,
             uid_init: initial::INITIAL_UID_BASE,
@@ -971,16 +823,16 @@ impl Simulation {
         if self.vehs[vid as usize].kind != KIND_CAR {
             return;
         }
-        self.vehs[vid as usize].trail.push(l);
+        self.cold[vid as usize].trail.push(l);
         self.count_paths(vid, l, LinkDetector::Start);
         if let Some(&r) = self.link_off.get(l as usize).filter(|&&r| r != 0) {
-            self.vehs[vid as usize].off_ramp = r;
+            self.cold[vid as usize].off_ramp = r;
         }
         let Some(sl) = &self.sl else { return };
         let sid = sl.street_of[l as usize];
         let is_sel = sl.is_sel[l as usize];
         let dir = sl.dir_of[l as usize];
-        let v = &mut self.vehs[vid as usize];
+        let v = &mut self.cold[vid as usize];
         if sid != u32::MAX && v.sl_streets.last().map_or(true, |s| s.0 != sid) {
             v.sl_streets.push((sid, dir));
         }
@@ -990,12 +842,13 @@ impl Simulation {
         }
     }
 
-    fn sl_record(&self, v: &Veh, completed: bool) -> Option<SelectLinkRecord> {
+    fn sl_record(&self, vid: usize, completed: bool) -> Option<SelectLinkRecord> {
         let sl = self.sl.as_ref()?;
-        if v.sl_hits.is_empty() {
+        let (v, c) = (&self.vehs[vid], &self.cold[vid]);
+        if c.sl_hits.is_empty() {
             return None;
         }
-        let mut streets: Vec<(u32, u8)> = v.sl_streets.clone();
+        let mut streets: Vec<(u32, u8)> = c.sl_streets.clone();
         if !completed {
             let from = if v.in_transit { (v.ridx as usize).saturating_sub(1) } else { v.ridx as usize };
             for &l in v.route.iter().skip(from) {
@@ -1007,17 +860,17 @@ impl Simulation {
         }
         Some(SelectLinkRecord {
             uid: v.uid,
-            origin: v.origin,
-            dest: v.dest,
-            origin_freeway: sl.node_fw[v.origin as usize],
-            dest_freeway: sl.node_fw[v.dest as usize],
+            origin: c.origin,
+            dest: c.dest,
+            origin_freeway: sl.node_fw[c.origin as usize],
+            dest_freeway: sl.node_fw[c.dest as usize],
             through: v.through,
             completed,
             streets: streets
                 .iter()
                 .map(|&(id, d)| StreetVisit { name: sl.names[id as usize].clone(), dir: DIRS[d as usize] })
                 .collect(),
-            hits: v.sl_hits.iter().map(|&(l, i)| (l, i as usize)).collect(),
+            hits: c.sl_hits.iter().map(|&(l, i)| (l, i as usize)).collect(),
         })
     }
 
@@ -1027,8 +880,8 @@ impl Simulation {
     pub fn select_link_records(&self) -> Vec<SelectLinkRecord> {
         let Some(sl) = &self.sl else { return Vec::new() };
         let mut out = sl.records.clone();
-        for v in self.vehs.iter().filter(|v| v.alive) {
-            if let Some(r) = self.sl_record(v, false) {
+        for (i, _) in self.vehs.iter().enumerate().filter(|(_, v)| v.alive) {
+            if let Some(r) = self.sl_record(i, false) {
                 out.push(r);
             }
         }
@@ -1171,10 +1024,11 @@ impl Simulation {
         // The link being left counts too: a car first counted as it leaves an on-ramp link is using that ramp.
         let ahead = v.route.get(v.ridx as usize..).unwrap_or(&[]);
         let on = std::iter::once(&v.link).chain(ahead).map(|&l| self.link_on[l as usize]).find(|&r| r != 0).unwrap_or(0);
-        let off = v.off_ramp;
+        let c = &self.cold[vid as usize];
+        let off = c.off_ramp;
         for (k, r) in self.intent_rules.iter().enumerate() {
             let hit = match *r {
-                IntentRule::Od => v.intent == k as u16,
+                IntentRule::Od => c.intent == k as u16,
                 IntentRule::OnRamp(i) => on == i + 1,
                 IntentRule::OnOther => on != 0 && !self.on_listed[on as usize - 1],
                 IntentRule::OffRamp(i) => off == i + 1,
@@ -1213,10 +1067,7 @@ impl Simulation {
 
     /// A car has just made its stage's movement: the next stage's movement, when the route holds one, becomes the pending one.
     fn advance_via(&mut self, vid: u32) {
-        let (plan, link) = {
-            let v = &self.vehs[vid as usize];
-            (v.vplan, v.link)
-        };
+        let (plan, link) = (self.cold[vid as usize].vplan, self.vehs[vid as usize].link);
         if plan == NO_PLAN {
             return;
         }
@@ -1226,7 +1077,7 @@ impl Simulation {
         }
         let v = &self.vehs[vid as usize];
         let found = Self::first_move_in(&self.via_plans[next as usize].moves, link, &v.route[(v.ridx as usize).min(v.route.len())..]);
-        let veh = &mut self.vehs[vid as usize];
+        let veh = &mut self.cold[vid as usize];
         veh.vplan = next;
         veh.via = found;
     }
@@ -1353,8 +1204,8 @@ impl Simulation {
         for a in self.awsc.iter_mut() {
             a.clear();
         }
-        for v in self.vehs.iter_mut() {
-            v.registered = false;
+        for (v, c) in self.vehs.iter_mut().zip(self.cold.iter_mut()) {
+            c.registered = false;
             v.stop_t = 0.0;
         }
         // Links that lost their signal must not keep the old phase state.
@@ -1420,10 +1271,10 @@ impl Simulation {
     /// Stride 6: x, y, heading (rad, atan2(dy, dx)), speed (m/s), kind (0 car, 2 bicycle, 3 pedestrian; 1 is retired), flags (bit0 = through trip).
     pub fn vehicles(&self) -> Vec<f32> {
         let mut out = Vec::with_capacity(self.n_vehicles() * 6);
-        for v in self.vehs.iter().filter(|v| v.alive) {
+        for (v, c) in self.vehs.iter().zip(&self.cold).filter(|(v, _)| v.alive) {
             let (p, h) = if v.in_transit {
-                let m = &self.topo.mvs[v.tr_mv as usize];
-                let u = v.tr_frac as f64;
+                let m = &self.topo.mvs[c.tr_mv as usize];
+                let u = c.tr_frac as f64;
                 let w0 = (1.0 - u) * (1.0 - u);
                 let w1 = 2.0 * u * (1.0 - u);
                 let w2 = u * u;
@@ -1671,7 +1522,7 @@ impl Simulation {
                         let r: Vec<String> = (0..self.topo.nmain[b as usize]).map(|k| format!("{:.1}", self.lane_room_ahead(b, k, NODE_CROSS_S))).collect();
                         format!(" hint {:?} rooms [{}] after {:?}", hint, r.join(" "), v.route.get(v.ridx as usize + 1))
                     });
-                    format!("next {:?} {kind} d {:.0} v {:.1} go {} space {} wait {:.0} ped {ped}{}{}", v.next(), self.topo.stop_pos[l] - v.pos, v.v, v.go, v.blocked_space, v.wait_t, held.unwrap_or_default(), rooms.unwrap_or_default())
+                    format!("next {:?} {kind} d {:.0} v {:.1} go {} space {} wait {:.0} ped {ped}{}{}", v.next(), self.topo.stop_pos[l] - v.pos, v.v, v.go, self.cold[id as usize].blocked_space, v.wait_t, held.unwrap_or_default(), rooms.unwrap_or_default())
                 });
                 let xw = if self.ped_on { self.ped_debug_xw(l) } else { String::new() };
                 out.push(format!("link {l} lane {k} sig {} n {} standing {} {xw} head {}", self.sig_state[l], q.len(), standing, head.unwrap_or_default()));
@@ -1712,7 +1563,7 @@ impl Simulation {
                         out.push(format!(
                             "link {l} ({} -> {}) len {:.0} lanes {} ctrl {:?} sig {} wait {:.0} next {:?} room {:?} blocked_space {} go {} stop_t {:.1} nq {}",
                             self.topo.link_from[l], node, self.topo.length[l], self.net.links[l].lanes, self.eff.ctrl[node],
-                            self.sig_state[l], v.wait_t, nxt, nxt_room, v.blocked_space, v.go, v.stop_t,
+                            self.sig_state[l], v.wait_t, nxt, nxt_room, self.cold[id as usize].blocked_space, v.go, v.stop_t,
                             self.lanes[self.topo.lane_base[l] as usize + k].len()
                         ));
                     }
@@ -1761,8 +1612,9 @@ impl Simulation {
                 if !v.alive || !v.in_transit {
                     return Err(format!("node {n}: transit record of vehicle {} that is not crossing (alive {}, in transit {})", tr.veh, v.alive, v.in_transit));
                 }
-                if m.node as usize != n || m.b != tr.to_link || m.a != v.link || v.tr_mv != tr.mv {
-                    return Err(format!("node {n}: vehicle {} crosses movement {}>{} at node {} but records link {}, exit {}, movement {}", tr.veh, m.a, m.b, m.node, v.link, tr.to_link, v.tr_mv));
+                let tr_mv = self.cold[tr.veh as usize].tr_mv;
+                if m.node as usize != n || m.b != tr.to_link || m.a != v.link || tr_mv != tr.mv {
+                    return Err(format!("node {n}: vehicle {} crosses movement {}>{} at node {} but records link {}, exit {}, movement {}", tr.veh, m.a, m.b, m.node, v.link, tr.to_link, tr_mv));
                 }
                 if !(tr.t_total > 0.0) || tr.t_left > tr.t_total {
                     return Err(format!("node {n}: vehicle {} has crossing time {} with {} left", tr.veh, tr.t_total, tr.t_left));
@@ -2263,6 +2115,7 @@ impl Simulation {
             id
         } else {
             self.vehs.push(Veh::blank());
+            self.cold.push(VehCold::blank());
             (self.vehs.len() - 1) as u32
         }
     }
@@ -2282,9 +2135,9 @@ impl Simulation {
             v.route.clear();
             node = self.topo.link_to[v.link as usize] as usize;
         }
-        if self.vehs[id as usize].registered {
+        if self.cold[id as usize].registered {
             self.awsc[node].retain(|&x| x != id);
-            self.vehs[id as usize].registered = false;
+            self.cold[id as usize].registered = false;
         }
         self.free.push(id);
         if bike {
@@ -2516,8 +2369,6 @@ impl Simulation {
                 let mut old = std::mem::replace(&mut veh.route, route);
                 old.clear();
                 self.scratch = old;
-                let mut trail = std::mem::take(&mut veh.trail);
-                trail.clear();
                 *veh = Veh {
                     alive: true,
                     uid: trip.uid,
@@ -2525,28 +2376,30 @@ impl Simulation {
                     lane: lane as u8,
                     pos: pos_ins,
                     v: v_ins,
-                    mid_start: at.is_some(),
-                    ff_from: pos_ins,
                     end_pos: end.unwrap_or(f32::NAN),
                     end_link: end.map(|_| last),
+                    drv: trip.drv,
+                    through: trip.through,
+                    route: std::mem::take(&mut veh.route),
+                    ..Veh::blank()
+                };
+                self.cold[id as usize].reset(VehCold {
+                    mid_start: at.is_some(),
+                    ff_from: pos_ins,
                     t_ins: self.t,
                     entry_pos: pos_ins,
-                    drv: trip.drv,
                     origin: trip.origin,
                     dest: trip.dest,
-                    through: trip.through,
                     intent: trip.intent,
                     via,
                     vplan,
                     noise_seed: trip.noise_seed,
-                    route: std::mem::take(&mut veh.route),
-                    trail,
                     guided,
                     last_switch_t: self.t,
                     t_depart: trip.t_arr,
                     t_enter: self.t,
-                    ..Veh::blank()
-                };
+                    ..VehCold::blank()
+                });
                 let idx = self.topo.lane_base[b as usize] as usize + lane;
                 match at {
                     Some(i) => self.lanes[idx].insert(i, id),
@@ -2590,10 +2443,11 @@ impl Simulation {
         if d > DECISION_HORIZON {
             let veh = &mut self.vehs[vid as usize];
             veh.go = true;
-            veh.go_rec = 0;
             veh.stop_t = 0.0;
             veh.wait_t = 0.0;
-            veh.blocked_space = false;
+            let c = &mut self.cold[vid as usize];
+            c.go_rec = 0;
+            c.blocked_space = false;
             return;
         }
         let node = self.topo.link_to[l] as usize;
@@ -2617,12 +2471,12 @@ impl Simulation {
                 veh.wait_t = 0.0;
             }
         }
-        if ctrl == Control::AllWayStop && stopped && !self.vehs[vid as usize].registered {
-            self.vehs[vid as usize].registered = true;
+        if ctrl == Control::AllWayStop && stopped && !self.cold[vid as usize].registered {
+            self.cold[vid as usize].registered = true;
             self.awsc[node].push(vid);
         }
         let (go, blocked, rec) = self.permission(vid, l, d, v, ctrl);
-        self.vehs[vid as usize].go_rec = if go { rec } else { 0 };
+        self.cold[vid as usize].go_rec = if go { rec } else { 0 };
         if rec != 0 && self.t >= 0.0 {
             for (i, a) in self.st.rec.iter_mut().enumerate() {
                 if rec & (1 << i) != 0 {
@@ -2633,8 +2487,8 @@ impl Simulation {
                 }
             }
         }
-        if self.ped_on && !go && self.vehs[vid as usize].ped_held == ped::NONE_XW {
-            self.vehs[vid as usize].ped_held = self.ped_hold_xw(vid, l, ctrl);
+        if self.ped_on && !go && self.cold[vid as usize].ped_held == ped::NONE_XW {
+            self.cold[vid as usize].ped_held = self.ped_hold_xw(vid, l, ctrl);
         }
         if waiting && !go {
             self.d_node_wait[node] += DT as f32;
@@ -2643,9 +2497,9 @@ impl Simulation {
             }
         }
         let remove = {
+            self.cold[vid as usize].blocked_space = blocked;
             let veh = &mut self.vehs[vid as usize];
             veh.go = go;
-            veh.blocked_space = blocked;
             blocked && veh.wait_t > GRIDLOCK_REMOVE_S
         } && !self.waits_on_motorway(vid, l);
         if remove {
@@ -2698,7 +2552,7 @@ impl Simulation {
         }
         let Some(b) = veh.next() else { return (true, false, 0) };
         let Some(mv) = self.topo.find_mv(l as u32, b) else { return (false, false, 0) };
-        if !self.mv_allowed(veh.kind, mv) && !veh.replan {
+        if !self.mv_allowed(veh.kind, mv) && !self.cold[vid as usize].replan {
             // Banned/closed after the plan was made; will be re-planned. Hold.
             return (false, false, 0);
         }
@@ -2890,7 +2744,7 @@ impl Simulation {
                     break;
                 }
                 let wv = &self.vehs[w as usize];
-                if wv.blocked_space && wv.v < 0.2 {
+                if self.cold[w as usize].blocked_space && wv.v < 0.2 {
                     continue;
                 }
                 if let Some(wb) = wv.next() {
@@ -2925,7 +2779,7 @@ impl Simulation {
             for k in 0..nlanes + self.bike_on as usize {
                 let q = &self.lanes[self.topo.qidx(e as usize, k)];
                 // A lane whose head stands at the line with no room to leave is not coming: nobody waits for it.
-                if q.front().map_or(false, |&h| self.vehs[h as usize].blocked_space && self.vehs[h as usize].v < 0.2) {
+                if q.front().map_or(false, |&h| self.cold[h as usize].blocked_space && self.vehs[h as usize].v < 0.2) {
                     continue;
                 }
                 for &x in q.iter().take(4) {
@@ -2958,7 +2812,7 @@ impl Simulation {
 
     fn compute_accels(&mut self, occupied: &[usize]) {
         let lane_w = self.cfg.lane_width_m.unwrap_or(LANE_WIDTH_M) as f32;
-        let Simulation { lanes, vehs, eff, topo, st, net, world, vuln, ped_on, bike_on, .. } = self;
+        let Simulation { lanes, vehs, cold, eff, topo, st, net, world, vuln, ped_on, bike_on, .. } = self;
         let mut ttc_new = 0u64;
         for &l in occupied {
             let nlanes = topo.nlanes(l);
@@ -2977,7 +2831,7 @@ impl Simulation {
                 for (i, &vid) in q.iter().enumerate() {
                     let (lead_s, lead_v, lead_uid) = leader;
                     let ex = if has_bikes || has_crossing {
-                        Ctx { topo, eff, net, lanes, vehs, world, ped_on: has_crossing, bike_on: has_bikes, lane_w }.extras(vid, l, k)
+                        Ctx { topo, eff, net, lanes, vehs, cold, world, ped_on: has_crossing, bike_on: has_bikes, lane_w }.extras(vid, l, k)
                     } else {
                         Extra { end_pass: vehs[vid as usize].passing != NONE_UID, ..Extra::default() }
                     };
@@ -2989,18 +2843,21 @@ impl Simulation {
                         continue;
                     }
                     leader = (veh.pos - veh.drv.len, veh.v, veh.uid);
-                    if let (Some(xw), ped::NONE_XW) = (ex.ped_held, veh.ped_held) {
-                        veh.ped_held = xw;
+                    if let Some(xw) = ex.ped_held {
+                        let c = &mut cold[vid as usize];
+                        if c.ped_held == ped::NONE_XW {
+                            c.ped_held = xw;
+                        }
                     }
                     if let Some((uid, close)) = ex.begin_pass {
                         veh.passing = uid;
-                        veh.pass_close = close;
-                        veh.pass_scored = false;
+                        cold[vid as usize].pass_close = close;
+                        cold[vid as usize].pass_scored = false;
                     }
                     if let Some((dv, speed)) = ex.score_pass {
-                        veh.pass_scored = true;
+                        cold[vid as usize].pass_scored = true;
                         // params::CLOSE_PASS_CLEAR_M is the 3 ft legal minimum [CVC21760]; the speed-difference threshold is an ASSUMPTION.
-                        let close = veh.pass_close || dv > CLOSE_PASS_DV;
+                        let close = cold[vid as usize].pass_close || dv > CLOSE_PASS_DV;
                         vuln.bike_pass(speed, close);
                     }
                     if ex.end_pass {
@@ -3008,7 +2865,7 @@ impl Simulation {
                     }
                     let kind = veh.kind;
                     let d = &veh.drv;
-                    let mut v0 = if kind == KIND_BIKE { veh.v0_abs.min(limit.max(2.0)) } else { (limit * d.fcomp).max(1.0) };
+                    let mut v0 = if kind == KIND_BIKE { cold[vid as usize].v0_abs.min(limit.max(2.0)) } else { (limit * d.fcomp).max(1.0) };
                     let mut a_req = f32::INFINITY; // kinematic braking needed to meet a speed constraint ahead
                     // Speed humps slow cars, not cyclists.
                     let humps: &[f32] = if kind == KIND_BIKE { &[] } else { humps };
@@ -3137,7 +2994,7 @@ impl Simulation {
                             self.account_motion(vid, l, d, v, w);
                             self.vehs[vid as usize].pos = ex;
                             self.vehs[vid as usize].v = v;
-                            self.vehs[vid as usize].mid_start = true;
+                            self.cold[vid as usize].mid_start = true;
                             self.finish_trip(vid, qi, ex);
                             continue;
                         }
@@ -3217,9 +3074,10 @@ impl Simulation {
         self.d_link_exits[l] += 1;
         self.count_link_detector(vid, l as u32, LinkDetector::BlockUse);
 
-        let veh = &mut self.vehs[vid as usize];
+        let through = self.vehs[vid as usize].through;
+        let veh = &mut self.cold[vid as usize];
         let mut newly = false;
-        if veh.through && self.topo.is_local[l] {
+        if through && self.topo.is_local[l] {
             self.bin_ct[bi] += 1.0;
             if self.t >= 0.0 {
                 self.cum[l][1] += 1.0;
@@ -3236,7 +3094,7 @@ impl Simulation {
             self.tt_sum[l] += (self.t - veh.t_enter) as f32;
             self.tt_n[l] += 1;
         }
-        if self.t >= 0.0 && self.vehs[vid as usize].ct_counted {
+        if self.t >= 0.0 && self.cold[vid as usize].ct_counted {
             self.tally_intent(vid, l, newly);
         }
     }
@@ -3244,17 +3102,17 @@ impl Simulation {
     /// Through car `vid` leaves link `l`. The first time it is counted (the moment `ct_vehicles` counts it) its intent gets one vehicle and
     /// every link it has entered so far; each later exit adds that link.
     fn tally_intent(&mut self, vid: u32, l: usize, newly: bool) {
-        if self.vehs[vid as usize].intent == NO_INTENT {
+        if self.cold[vid as usize].intent == NO_INTENT {
             return;
         }
         if newly {
             let (slot, on) = self.classify_intent(vid);
-            let veh = &mut self.vehs[vid as usize];
+            let veh = &mut self.cold[vid as usize];
             veh.intent = slot;
             veh.on_ramp = on;
             *self.st.intent_trips.entry((slot, veh.origin, veh.dest)).or_insert(0.0) += 1.0;
         }
-        let i = self.vehs[vid as usize].intent;
+        let i = self.cold[vid as usize].intent;
         let (slots, nl) = (self.demand.intents.len() + 1, self.topo.n_links);
         if self.st.intent_veh.is_empty() {
             self.st.intent_veh = vec![0; slots];
@@ -3263,8 +3121,8 @@ impl Simulation {
         let base = i as usize * nl;
         if newly {
             self.st.intent_veh[i as usize] += 1;
-            let trail = &self.vehs[vid as usize].trail;
-            for &k in &trail[(self.vehs[vid as usize].trail_from as usize).min(trail.len())..] {
+            let trail = &self.cold[vid as usize].trail;
+            for &k in &trail[(self.cold[vid as usize].trail_from as usize).min(trail.len())..] {
                 self.st.intent_link[base + k as usize] += 1.0;
             }
             if trail.last() != Some(&(l as u32)) {
@@ -3302,9 +3160,9 @@ impl Simulation {
     fn finish_trip(&mut self, vid: u32, qi: usize, end: f32) {
         let l = self.vehs[vid as usize].link as usize;
         if self.vehs[vid as usize].kind == KIND_BIKE {
-            let tt = self.t - self.vehs[vid as usize].t_depart;
+            let tt = self.t - self.cold[vid as usize].t_depart;
             self.st.bike_completed += 1;
-            if !self.vehs[vid as usize].preplaced {
+            if !self.cold[vid as usize].preplaced {
                 self.st.bike_timed += 1;
                 self.st.bike_tt_sum += tt;
             }
@@ -3315,9 +3173,9 @@ impl Simulation {
         self.record_link_exit(vid, l);
         let ff = {
             let v = &self.vehs[vid as usize];
-            self.link_ff_part(l, v.drv.fcomp, v.ff_from, end)
+            self.link_ff_part(l, v.drv.fcomp, self.cold[vid as usize].ff_from, end)
         };
-        let veh = &mut self.vehs[vid as usize];
+        let veh = &mut self.cold[vid as usize];
         if veh.on_ramp != 0 {
             self.st.on_ramp_checked += 1;
             if !veh.trail.iter().any(|&k| self.link_on[k as usize] == veh.on_ramp) {
@@ -3348,25 +3206,25 @@ impl Simulation {
             }
         }
         if self.cfg.record_trips && !pre {
-            let v = &self.vehs[vid as usize];
-            self.trips.push(TripRecord { uid: v.uid, origin: v.origin, dest: v.dest, trail: v.trail.clone(), switches: v.switches, guided: v.guided });
+            let (v, c) = (&self.vehs[vid as usize], &self.cold[vid as usize]);
+            self.trips.push(TripRecord { uid: v.uid, origin: c.origin, dest: c.dest, trail: c.trail.clone(), switches: c.switches, guided: c.guided });
             self.timings.push(TripTiming {
                 uid: v.uid,
-                origin: v.origin,
-                dest: v.dest,
-                t_arr: v.t_depart,
-                t_ins: v.t_ins,
+                origin: c.origin,
+                dest: c.dest,
+                t_arr: c.t_depart,
+                t_ins: c.t_ins,
                 t_done: self.t,
-                entry_link: v.trail.first().copied().unwrap_or(v.link),
-                entry_pos: v.entry_pos,
+                entry_link: c.trail.first().copied().unwrap_or(v.link),
+                entry_pos: c.entry_pos,
                 exit_link: l as u32,
                 exit_pos: end.min(self.topo.stop_pos[l]),
                 dist_m: v.dist_m,
-                ff_s: v.ff_sum,
+                ff_s: c.ff_sum,
             });
         }
         if self.sl.is_some() {
-            if let Some(r) = self.sl_record(&self.vehs[vid as usize], true) {
+            if let Some(r) = self.sl_record(vid as usize, true) {
                 self.sl.as_mut().unwrap().records.push(r);
             }
         }
@@ -3393,16 +3251,16 @@ impl Simulation {
 
     /// Start crossing the node for the front vehicle of lane `qi` on link `l`. False if conflicts or no space.
     fn begin_crossing(&mut self, vid: u32, l: usize, qi: usize) -> bool {
-        let veh = &self.vehs[vid as usize];
+        let (veh, c) = (&self.vehs[vid as usize], &self.cold[vid as usize]);
         let Some(b) = veh.next() else { return false };
         let Some(mv) = self.topo.find_mv(l as u32, b) else { return false };
-        if !self.mv_allowed(veh.kind, mv) && !veh.replan {
+        if !self.mv_allowed(veh.kind, mv) && !c.replan {
             return false;
         }
         let kind = veh.kind;
         let node = self.topo.link_to[l] as usize;
         let ctrl = self.eff.ctrl[node];
-        let mut rec = veh.go_rec;
+        let mut rec = c.go_rec;
         let (m_len, v_exit, t_total) = self.cross_profile(veh, l, mv, ctrl);
         if self.node_occupied(mv, ctrl, t_total) {
             if veh.wait_t < CONFLICT_FALLBACK_S || self.cfg.junction_recovery != JunctionRecovery::Historical {
@@ -3420,8 +3278,8 @@ impl Simulation {
             self.st.red_entries += 1;
         }
         let (v, fcomp) = (veh.v, veh.drv.fcomp);
-        let veh_t_enter = veh.t_enter;
-        let mid_started = veh.mid_start;
+        let veh_t_enter = c.t_enter;
+        let mid_started = c.mid_start;
         if kind == KIND_CAR {
             self.record_stop_line(vid, l);
         }
@@ -3430,29 +3288,30 @@ impl Simulation {
             self.mv_tt_sum[mv as usize] += (self.t - veh_t_enter) as f32;
             self.mv_tt_n[mv as usize] += 1;
         }
-        let ff = self.link_ff_part(l, fcomp, self.vehs[vid as usize].ff_from, self.topo.length[l]) + self.mv_ff_for(mv, fcomp);
+        let ff = self.link_ff_part(l, fcomp, self.cold[vid as usize].ff_from, self.topo.length[l]) + self.mv_ff_for(mv, fcomp);
         self.lanes[qi].pop_front();
         {
+            let c = &mut self.cold[vid as usize];
+            c.ff_sum += ff;
+            c.tr_mv = mv;
+            c.tr_frac = 0.0;
             let veh = &mut self.vehs[vid as usize];
-            veh.ff_sum += ff;
             veh.ridx += 1;
             veh.in_transit = true;
-            veh.tr_mv = mv;
-            veh.tr_frac = 0.0;
             veh.v = v_exit;
             veh.stop_t = 0.0;
             veh.wait_t = 0.0;
             veh.ttc_leader = NONE_UID;
         }
-        if self.vehs[vid as usize].registered {
+        if self.cold[vid as usize].registered {
             self.awsc[node].retain(|&x| x != vid);
-            self.vehs[vid as usize].registered = false;
+            self.cold[vid as usize].registered = false;
         }
         if kind != KIND_BIKE {
             self.st.veh_m += m_len as f64;
         }
         self.vehs[vid as usize].dist_m += m_len;
-        self.vehs[vid as usize].go_rec = 0;
+        self.cold[vid as usize].go_rec = 0;
         let measured = self.t >= 0.0;
         if measured {
             self.st.crossings += 1;
@@ -3543,7 +3402,7 @@ impl Simulation {
                 tr.t_left -= dt;
                 let vid = tr.veh;
                 if tr.t_left > 0.0 {
-                    self.vehs[vid as usize].tr_frac = 1.0 - tr.t_left / tr.t_total;
+                    self.cold[vid as usize].tr_frac = 1.0 - tr.t_left / tr.t_total;
                     self.transit[n][i] = tr;
                     i += 1;
                     continue;
@@ -3585,17 +3444,18 @@ impl Simulation {
                 let made;
                 {
                     let veh = &mut self.vehs[vid as usize];
+                    let c = &mut self.cold[vid as usize];
                     veh.in_transit = false;
                     veh.link = tr.to_link;
-                    made = veh.via.map_or(false, |(_, b)| b == tr.to_link);
+                    made = c.via.map_or(false, |(_, b)| b == tr.to_link);
                     if made {
-                        veh.via = None;
+                        c.via = None;
                     }
                     veh.lane = tr.lane;
                     veh.pos = self.topo.emerge_pos[tr.to_link as usize];
-                    veh.ff_from = veh.pos;
+                    c.ff_from = veh.pos;
                     veh.v = tr.v_exit;
-                    veh.t_enter = self.t;
+                    c.t_enter = self.t;
                     veh.queued = false;
                     veh.go = true;
                 }
@@ -3611,8 +3471,8 @@ impl Simulation {
                     self.advance_via(vid);
                 }
                 self.sl_enter(vid, tr.to_link);
-                if self.vehs[vid as usize].replan {
-                    self.vehs[vid as usize].replan = false;
+                if self.cold[vid as usize].replan {
+                    self.cold[vid as usize].replan = false;
                     if self.vehs[vid as usize].kind == KIND_BIKE || self.route_blocked(vid) {
                         self.replan_vehicle(vid, true);
                     }
@@ -3872,8 +3732,8 @@ impl Simulation {
             _ => {}
         }
         let (l, dest, seed, via, vplan) = {
-            let v = &self.vehs[vid as usize];
-            (v.link, v.end_link.map_or(Goal::Dest(v.dest), Goal::Link), v.noise_seed, v.via, v.vplan)
+            let (v, c) = (&self.vehs[vid as usize], &self.cold[vid as usize]);
+            (v.link, v.end_link.map_or(Goal::Dest(c.dest), Goal::Link), c.noise_seed, c.via, c.vplan)
         };
         let mut route = std::mem::take(&mut self.scratch);
         route.clear();
@@ -3910,10 +3770,11 @@ impl Simulation {
         }
         if ok {
             let veh = &mut self.vehs[vid as usize];
-            veh.via = chosen;
+            let c = &mut self.cold[vid as usize];
+            c.via = chosen;
             if veh.route.get(veh.ridx as usize..) != Some(route.as_slice()) {
-                veh.switches = veh.switches.saturating_add(1);
-                veh.last_switch_t = self.t;
+                c.switches = c.switches.saturating_add(1);
+                c.last_switch_t = self.t;
             }
             let mut old = std::mem::replace(&mut veh.route, route);
             veh.ridx = 0;
@@ -3943,9 +3804,10 @@ impl Simulation {
         let (l, dest, seed, blocked) = {
             let v = &self.vehs[vid as usize];
             let Some(nx) = v.next() else { return };
-            (v.link, v.end_link.map_or(Goal::Dest(v.dest), Goal::Link), v.noise_seed, nx)
+            let c = &self.cold[vid as usize];
+            (v.link, v.end_link.map_or(Goal::Dest(c.dest), Goal::Link), c.noise_seed, nx)
         };
-        let driven: Vec<u32> = self.vehs[vid as usize].trail.iter().map(|&x| self.topo.link_to[x as usize]).collect();
+        let driven: Vec<u32> = self.cold[vid as usize].trail.iter().map(|&x| self.topo.link_to[x as usize]).collect();
         let back = self.topo.link_from[l as usize];
         let ms = self.topo.lm_start[l as usize];
         let banned: Vec<u32> = (ms..ms + self.topo.lm_cnt[l as usize]).map(|m| self.topo.mvs[m as usize].b).filter(|&b| b == blocked || self.topo.link_to[b as usize] == back).collect();
@@ -3958,17 +3820,18 @@ impl Simulation {
             self.scratch = route;
             return;
         }
-        let veh = &mut self.vehs[vid as usize];
-        if let Some((a, m)) = veh.via {
+        let c = &mut self.cold[vid as usize];
+        if let Some((a, m)) = c.via {
             let makes = (l == a && route.first() == Some(&m)) || route.windows(2).any(|w| w[0] == a && w[1] == m);
             if !makes {
-                veh.via = None;
+                c.via = None;
             }
         }
+        c.switches = c.switches.saturating_add(1);
+        c.last_switch_t = self.t;
+        let veh = &mut self.vehs[vid as usize];
         let mut old = std::mem::replace(&mut veh.route, route);
         veh.ridx = 0;
-        veh.switches = veh.switches.saturating_add(1);
-        veh.last_switch_t = self.t;
         old.clear();
         self.scratch = old;
     }
@@ -3999,13 +3862,13 @@ impl Simulation {
     fn epoch_update(&mut self) {
         self.update_costs();
         for vid in 0..self.vehs.len() as u32 {
-            let v = &self.vehs[vid as usize];
+            let (v, c) = (&self.vehs[vid as usize], &self.cold[vid as usize]);
             if !v.alive || v.in_transit || v.kind != KIND_CAR {
                 continue;
             }
-            if v.blocked_space && v.wait_t > BLOCKED_REROUTE_S {
+            if c.blocked_space && v.wait_t > BLOCKED_REROUTE_S {
                 self.replan_around_blocked(vid);
-            } else if v.guided {
+            } else if c.guided {
                 self.consider_reroute(vid);
             }
         }
@@ -4023,7 +3886,7 @@ impl Simulation {
                 let mut age = 0.0f32;
                 for k in 0..nlanes {
                     if let Some(&f) = self.lanes[self.topo.lane_base[l] as usize + k].front() {
-                        age = age.max((self.t - self.vehs[f as usize].t_enter) as f32);
+                        age = age.max((self.t - self.cold[f as usize].t_enter) as f32);
                     }
                 }
                 if age > self.ema[l] {
@@ -4043,7 +3906,7 @@ impl Simulation {
                 let Some(&f) = self.lanes[self.topo.lane_base[l] as usize + k].front() else { continue };
                 let veh = &self.vehs[f as usize];
                 if let Some(m) = veh.next().and_then(|b| self.topo.find_mv(l as u32, b)) {
-                    head_age[m as usize] = head_age[m as usize].max((self.t - veh.t_enter) as f32);
+                    head_age[m as usize] = head_age[m as usize].max((self.t - self.cold[f as usize].t_enter) as f32);
                 }
             }
         }
@@ -4108,7 +3971,7 @@ impl Simulation {
     fn reroute_if_blocked(&mut self, vid: u32) {
         if self.vehs[vid as usize].kind == KIND_BIKE || self.route_blocked(vid) {
             if self.vehs[vid as usize].in_transit {
-                self.vehs[vid as usize].replan = true;
+                self.cold[vid as usize].replan = true;
             } else {
                 self.replan_vehicle(vid, true);
             }
@@ -4121,16 +3984,16 @@ impl Simulation {
     /// apart. A blocked route is handled by `replan_vehicle` instead.
     fn consider_reroute(&mut self, vid: u32) {
         let (dest, seed, switches, last, route_len) = {
-            let v = &self.vehs[vid as usize];
-            (v.end_link.map_or(Goal::Dest(v.dest), Goal::Link), v.noise_seed, v.switches, v.last_switch_t, v.route.len())
+            let (v, c) = (&self.vehs[vid as usize], &self.cold[vid as usize]);
+            (v.end_link.map_or(Goal::Dest(c.dest), Goal::Link), c.noise_seed, c.switches, c.last_switch_t, v.route.len())
         };
-        if switches >= MAX_SWITCHES || self.t - last < MIN_SWITCH_GAP_S || (self.vehs[vid as usize].ridx as usize) >= route_len || self.vehs[vid as usize].via.is_some() {
+        if switches >= MAX_SWITCHES || self.t - last < MIN_SWITCH_GAP_S || (self.vehs[vid as usize].ridx as usize) >= route_len || self.cold[vid as usize].via.is_some() {
             return;
         }
         let v = &self.vehs[vid as usize];
         let cur_cost = self.path_cost(v.link, &v.route[v.ridx as usize..], seed);
         let band = self.cfg.switch_band.map_or(SWITCH_BAND, |b| b.max(0.0) as f32);
-        let required_gain = (band * (cur_cost - (self.t - v.t_enter) as f32).max(0.0)).max(SWITCH_MIN_GAIN_S);
+        let required_gain = (band * (cur_cost - (self.t - self.cold[vid as usize].t_enter) as f32).max(0.0)).max(SWITCH_MIN_GAIN_S);
         // No route with a higher perceived cost can meet this driver's switching threshold.
         let limit = if cur_cost.is_finite() { cur_cost - required_gain } else { INF };
         if limit <= 0.0 || (cur_cost.is_finite() && self.route_forced(vid, dest)) { return; }
@@ -4142,8 +4005,9 @@ impl Simulation {
             let veh = &mut self.vehs[vid as usize];
             let mut old = std::mem::replace(&mut veh.route, alt);
             veh.ridx = 0;
-            veh.switches += 1;
-            veh.last_switch_t = self.t;
+            let c = &mut self.cold[vid as usize];
+            c.switches += 1;
+            c.last_switch_t = self.t;
             old.clear();
             self.scratch = old;
         } else {
@@ -4166,12 +4030,12 @@ impl Simulation {
     }
 
     fn accept_switch(&mut self, vid: u32, alt: &[u32], cur_cost: f32, required_gain: f32, alt_cost: Option<f32>) -> bool {
-        let v = &self.vehs[vid as usize];
+        let (v, c) = (&self.vehs[vid as usize], &self.cold[vid as usize]);
         let cur = &v.route[(v.ridx as usize).min(v.route.len())..];
         if cur == alt {
             return false;
         }
-        let alt_cost = alt_cost.unwrap_or_else(|| self.path_cost(v.link, alt, v.noise_seed));
+        let alt_cost = alt_cost.unwrap_or_else(|| self.path_cost(v.link, alt, c.noise_seed));
         if !alt_cost.is_finite() || (cur_cost.is_finite() && cur_cost - alt_cost <= required_gain) {
             return false;
         }
@@ -4182,10 +4046,10 @@ impl Simulation {
         }
         self.stamp_gen = self.stamp_gen.wrapping_add(1).max(1);
         let g = self.stamp_gen;
-        if let Some(&f) = v.trail.first() {
+        if let Some(&f) = c.trail.first() {
             stamp[self.topo.link_from[f as usize] as usize] = g;
         }
-        for &t in &v.trail {
+        for &t in &c.trail {
             stamp[self.topo.link_to[t as usize] as usize] = g;
         }
         let back = alt.iter().any(|&b| stamp[self.topo.link_to[b as usize] as usize] == g);
@@ -4210,7 +4074,7 @@ impl Simulation {
         let x = &mut self.vehs[id as usize];
         x.ridx += 1;
         x.in_transit = true;
-        x.tr_mv = mv;
+        self.cold[id as usize].tr_mv = mv;
         let node = self.topo.link_to[l as usize] as usize;
         self.transit[node].push(Transit { veh: id, mv, from_q: u32::MAX, to_link: b, lane: 0, t_left, t_total, v_exit: v.max(0.5) });
         set_bit(&mut self.node_active, node);
@@ -4246,7 +4110,7 @@ impl Simulation {
     /// `begin_crossing` for head vehicle `id`, with its permission evaluated first as `eval_head` would.
     pub(crate) fn test_begin_crossing(&mut self, id: u32) -> bool {
         let (go, _, rec) = self.test_permission(id);
-        self.vehs[id as usize].go_rec = if go { rec } else { 0 };
+        self.cold[id as usize].go_rec = if go { rec } else { 0 };
         let x = &self.vehs[id as usize];
         let l = x.link as usize;
         let qi = self.topo.qidx(l, x.lane as usize);
@@ -4295,13 +4159,16 @@ impl Simulation {
             pos,
             v,
             frozen,
-            dest,
-            origin: self.topo.link_from[link as usize],
             route,
-            t_depart: self.t,
-            t_enter: self.t,
             ..Veh::blank()
         };
+        self.cold[id as usize].reset(VehCold {
+            dest,
+            origin: self.topo.link_from[link as usize],
+            t_depart: self.t,
+            t_enter: self.t,
+            ..VehCold::blank()
+        });
         let qi = self.topo.lane_base[link as usize] as usize + lane;
         self.lanes[qi].push_back(id);
         set_bit(&mut self.link_active, link as usize);
@@ -4320,11 +4187,11 @@ impl Simulation {
     }
 
     pub(crate) fn test_set_via(&mut self, id: u32, via: Option<(u32, u32)>) {
-        self.vehs[id as usize].via = via;
+        self.cold[id as usize].via = via;
     }
 
     pub(crate) fn test_via_of(&self, id: u32) -> Option<(u32, u32)> {
-        self.vehs[id as usize].via
+        self.cold[id as usize].via
     }
 
     pub(crate) fn test_replan_around_blocked(&mut self, id: u32) {
@@ -4332,11 +4199,11 @@ impl Simulation {
     }
 
     pub(crate) fn test_set_guided(&mut self, id: u32, guided: bool) {
-        self.vehs[id as usize].guided = guided;
+        self.cold[id as usize].guided = guided;
     }
 
     pub(crate) fn test_set_trail(&mut self, id: u32, trail: &[u32]) {
-        self.vehs[id as usize].trail = trail.to_vec();
+        self.cold[id as usize].trail = trail.to_vec();
     }
 
     pub(crate) fn test_route_of(&self, id: u32) -> Vec<u32> {
@@ -4345,7 +4212,7 @@ impl Simulation {
     }
 
     pub(crate) fn test_switches(&self, id: u32) -> u16 {
-        self.vehs[id as usize].switches
+        self.cold[id as usize].switches
     }
 
     pub(crate) fn test_consider(&mut self, id: u32) {
@@ -4450,7 +4317,7 @@ impl Simulation {
         let mut out = Vec::new();
         for k in 0..self.topo.nlanes(link as usize) {
             for &id in &self.lanes[self.topo.lane_base[link as usize] as usize + k] {
-                out.push((self.vehs[id as usize].via, self.test_route_of(id)));
+                out.push((self.cold[id as usize].via, self.test_route_of(id)));
             }
         }
         out
@@ -4467,7 +4334,7 @@ impl Simulation {
     }
 
     pub(crate) fn test_dest_of_uid(&self, uid: u32) -> Option<u32> {
-        self.vehs.iter().find(|v| v.alive && v.uid == uid).map(|v| v.dest)
+        self.vehs.iter().position(|v| v.alive && v.uid == uid).map(|i| self.cold[i].dest)
     }
 
     pub(crate) fn test_stats(&self) -> (u64, u64) {
@@ -4529,20 +4396,23 @@ impl Simulation {
         self.vehs[id as usize] = Veh {
             alive: true,
             kind: KIND_BIKE,
-            v0_abs: 4.5,
             uid,
             link,
             lane: self.topo.nlanes(link as usize) as u8,
             pos,
             v,
             drv,
-            dest,
-            origin: self.topo.link_from[link as usize],
             route,
-            t_depart: self.t,
-            t_enter: self.t,
             ..Veh::blank()
         };
+        self.cold[id as usize].reset(VehCold {
+            v0_abs: 4.5,
+            dest,
+            origin: self.topo.link_from[link as usize],
+            t_depart: self.t,
+            t_enter: self.t,
+            ..VehCold::blank()
+        });
         let qi = self.topo.qidx(link as usize, self.topo.nlanes(link as usize));
         self.lanes[qi].push_back(id);
         set_bit(&mut self.link_active, link as usize);

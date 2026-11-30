@@ -59,7 +59,7 @@ impl Simulation {
 
     pub(super) fn count_link_detector(&mut self, vid: u32, link: u32, detector: LinkDetector) {
         if let Some(trips) = self.corridors.detectors.get_mut(&(link, detector)) {
-            let v = &self.vehs[vid as usize];
+            let v = &self.cold[vid as usize];
             *trips.entry((v.origin, v.dest)).or_default() += 1;
         }
     }
@@ -106,7 +106,7 @@ impl Simulation {
 
     pub(super) fn count_paths(&mut self, vid: u32, link: u32, end: LinkDetector) {
         let Some(ids) = self.corridors.ends.get(&(link, end)) else { return };
-        let v = &self.vehs[vid as usize];
+        let (uid, v) = (self.vehs[vid as usize].uid, &self.cold[vid as usize]);
         for &i in ids {
             let c = &mut self.corridors.counters[i];
             if self.t < c.since {
@@ -124,7 +124,7 @@ impl Simulation {
             if !matched {
                 continue;
             }
-            if c.seen.insert(v.uid) {
+            if c.seen.insert(uid) {
                 *c.trips.entry((v.origin, v.dest)).or_default() += 1;
             }
         }

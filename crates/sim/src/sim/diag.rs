@@ -17,7 +17,8 @@ impl Simulation {
         let id = self.alloc_veh();
         let uid = self.uid_next;
         self.uid_next += 1;
-        self.vehs[id as usize] = Veh { alive: true, uid, link, lane: lane as u8, pos, frozen: true, dest, origin: self.topo.link_from[link as usize], route: vec![next], t_depart: self.t, t_enter: self.t, ..Veh::blank() };
+        self.vehs[id as usize] = Veh { alive: true, uid, link, lane: lane as u8, pos, frozen: true, route: vec![next], ..Veh::blank() };
+        self.cold[id as usize].reset(VehCold { dest, origin: self.topo.link_from[link as usize], t_depart: self.t, t_enter: self.t, ..VehCold::blank() });
         self.lanes[self.topo.qidx(link as usize, lane)].push_back(id);
         set_bit(&mut self.link_active, link as usize);
         uid

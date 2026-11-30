@@ -973,9 +973,9 @@ impl Simulation {
         for i in 0..self.world.mid[l].len() {
             let (xp, xw) = self.world.mid[l][i];
             if x0 < xp && x >= xp {
-                let held = self.vehs[vid as usize].ped_held == xw;
+                let held = self.cold[vid as usize].ped_held == xw;
                 if held {
-                    self.vehs[vid as usize].ped_held = NONE_XW;
+                    self.cold[vid as usize].ped_held = NONE_XW;
                 }
                 self.xw_vehicle_pass(xw, uid, v, held);
             }

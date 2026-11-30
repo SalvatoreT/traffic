@@ -98,9 +98,9 @@ impl Simulation {
         if let Some(sl) = self.sl.as_mut() {
             sl.records.clear();
         }
-        for v in self.vehs.iter_mut().filter(|v| v.alive) {
-            v.sl_hits.clear();
-            v.trail_from = if v.in_transit { v.trail.len() } else { v.trail.len().saturating_sub(1) } as u32;
+        for (v, c) in self.vehs.iter().zip(self.cold.iter_mut()).filter(|(v, _)| v.alive) {
+            c.sl_hits.clear();
+            c.trail_from = if v.in_transit { c.trail.len() } else { c.trail.len().saturating_sub(1) } as u32;
         }
         self.vuln = Vuln::default();
         self.world.reset_stats();
@@ -355,37 +355,40 @@ impl Simulation {
         self.vehs[id as usize] = Veh {
             alive: true,
             kind: if c.bike { KIND_BIKE } else { KIND_CAR },
-            v0_abs: c.v0_abs,
             uid: c.uid,
             link: c.link,
             lane: c.lane as u8,
             pos,
             v,
             drv: c.drv,
+            through: c.through,
+            route: rest,
+            end_pos: c.end_pos,
+            end_link: c.end_pos.is_finite().then(|| *c.route.last().unwrap()),
+            ..Veh::blank()
+        };
+        self.cold[id as usize].reset(VehCold {
+            v0_abs: c.v0_abs,
             origin: c.origin,
             dest: c.dest,
-            through: c.through,
             intent: c.intent,
             via: c.via,
             vplan: c.vplan,
             noise_seed: c.noise_seed,
-            route: rest,
             guided,
             last_switch_t: self.t - MIN_SWITCH_GAP_S,
             t_depart: self.t,
             t_enter: self.t,
             preplaced: true,
             ff_from: pos,
-            end_pos: c.end_pos,
-            end_link: c.end_pos.is_finite().then(|| *c.route.last().unwrap()),
             t_ins: self.t,
             entry_pos: pos,
             mid_start: true,
-            ..Veh::blank()
-        };
+            ..VehCold::blank()
+        });
         if !c.bike {
             let off = c.route[..=c.at].iter().map(|&l| self.link_off[l as usize]).find(|&r| r != 0).unwrap_or(0);
-            self.vehs[id as usize].off_ramp = off;
+            self.cold[id as usize].off_ramp = off;
         }
         let (q, link, bike) = (c.q, c.link, c.bike);
         let (flow, uid, origin, dest, drv, noise_seed) = (c.flow, c.uid, c.origin, c.dest, c.drv, c.noise_seed);

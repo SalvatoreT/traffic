@@ -218,8 +218,8 @@ impl Simulation {
             veh.stop_t = 0.0;
             veh.wait_t = 0.0;
         }
-        if veh.registered {
-            veh.registered = false;
+        if self.cold[vid as usize].registered {
+            self.cold[vid as usize].registered = false;
             let node = self.topo.link_to[l] as usize;
             self.awsc[node].retain(|&x| x != vid);
         }
