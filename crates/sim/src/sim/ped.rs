@@ -13,6 +13,18 @@ use std::collections::{BTreeMap, BinaryHeap};
 
 pub(super) const NONE_XW: u32 = u32::MAX;
 
+/// A crosswalk a vehicle is on: its front has reached the crosswalk and its tail has not yet cleared the far edge.
+#[derive(Clone, Copy)]
+pub(super) struct XwOn {
+    pub xw: u32,
+    /// Distance (m) the front still travels until the tail clears the far edge.
+    pub left: f32,
+    /// Speed of the vehicle when its front reached the crosswalk.
+    pub v: f32,
+}
+
+pub(super) const XW_OFF: XwOn = XwOn { xw: NONE_XW, left: 0.0, v: 0.0 };
+
 /// Walking speed (m/s) from the normal fit in `params::PED_V_MEAN` ([Fitzpatrick2006]); the clip bounds are ASSUMPTION.
 pub(super) fn sample_speed(rng: &mut Rng) -> f32 {
     (PED_V_MEAN + PED_V_SD * rng.normal()).clamp(PED_V_MIN, PED_V_MAX) as f32
@@ -37,7 +49,10 @@ pub(super) struct Xw {
     completed_crossings: u64,
     walk_phase: Option<usize>,
     pub waiting: u32,
+    /// Vehicles on the crosswalk (`XwOn`): nobody steps off while one is.
+    pub on: u32,
     pub last_clear_t: f64,
+    /// When the last car's tail cleared the crosswalk.
     pub last_pass_t: f64,
     pub last_pass_uid: u32,
     pub last_pass_v: f32,
@@ -265,6 +280,7 @@ impl PedWorld {
                     completed_crossings: 0,
                     walk_phase: None,
                     waiting: 0,
+                    on: 0,
                     last_clear_t: f64::NEG_INFINITY,
                     last_pass_t: f64::NEG_INFINITY,
                     last_pass_uid: NONE_UID,
@@ -315,6 +331,7 @@ impl PedWorld {
                 completed_crossings: 0,
                 walk_phase: None,
                 waiting: 0,
+                on: 0,
                 last_clear_t: f64::NEG_INFINITY,
                 last_pass_t: f64::NEG_INFINITY,
                 last_pass_uid: NONE_UID,
@@ -743,8 +760,10 @@ impl Simulation {
             (xw, p.v, p.gap_f)
         };
         let node = self.world.xws[xw as usize].node;
-        let ok = if let Some(ph) = self.world.xws[xw as usize].walk_phase {
-            // At a signal: cross with the phase of the parallel street, in its walk interval, when no vehicle is in the crosswalk.
+        let ok = if self.world.xws[xw as usize].on > 0 {
+            false
+        } else if let Some(ph) = self.world.xws[xw as usize].walk_phase {
+            // At a signal: cross with the phase of the parallel street, in its walk interval, when no vehicle is in the crosswalk or bound over it.
             self.ped_walk_interval(node, xw, ph) && !self.transit_over_xw(node, xw)
         } else {
             let width = self.world.xws[xw as usize].width;
@@ -843,19 +862,17 @@ impl Simulation {
         rel < PED_WALK_MIN_S || g - rel >= self.world.xws[xw as usize].width / PED_CLEAR_V
     }
 
-    /// A vehicle crossing the node is bound over this crosswalk (it enters or leaves over it).
+    /// A vehicle crossing the node is bound over this crosswalk: it leaves the node over it. One that entered the node over it is on it until
+    /// its tail clears it (`Xw::on`).
     fn transit_over_xw(&self, node: u32, xw: u32) -> bool {
         let x = &self.world.xws[xw as usize];
-        self.transit[node as usize].iter().any(|t| {
-            let m = &self.topo.mvs[t.mv as usize];
-            x.in_links.contains(&m.a) || x.out_links.contains(&m.b)
-        })
+        self.transit[node as usize].iter().any(|t| x.out_links.contains(&self.topo.mvs[t.mv as usize].b))
     }
 
-    /// Can the pedestrian step off? Yielding drivers will stop; the others must be at least `t_crit` s away.
+    /// Can the pedestrian step off? Nobody is on the crosswalk, yielding drivers will stop, and the others must be at least `t_crit` s away.
     fn ped_gap_ok(&self, xw: u32, t_crit: f32) -> bool {
         let x = &self.world.xws[xw as usize];
-        if x.in_links.iter().any(|&l| !self.approach_gap_ok(l, xw, t_crit)) {
+        if x.on > 0 || x.in_links.iter().any(|&l| !self.approach_gap_ok(l, xw, t_crit)) {
             return false;
         }
         if x.node != NONE_XW {
@@ -929,7 +946,8 @@ impl Simulation {
         NONE_XW
     }
 
-    /// The front of vehicle `uid` passes crosswalk `xw` at `speed`; `held` when that crosswalk is where it stopped or slowed for a pedestrian.
+    /// The front of vehicle `uid` reaches crosswalk `xw` at `speed`; `held` when that crosswalk is where it stopped or slowed for a pedestrian.
+    /// Scores a pedestrian who used the crosswalk before it ([Mahmud2017]).
     pub(super) fn xw_vehicle_pass(&mut self, xw: u32, uid: u32, speed: f32, held: bool) {
         let t = self.t;
         let x = &mut self.world.xws[xw as usize];
@@ -950,26 +968,92 @@ impl Simulation {
                 }
             }
         }
-        let x = &mut self.world.xws[xw as usize];
-        x.last_pass_t = t;
-        x.last_pass_uid = uid;
-        x.last_pass_v = speed;
     }
 
-    /// The front of vehicle `vid` moved from `x0` to `x` on link `l`: score any mid-block crosswalk it crossed.
-    pub(super) fn mid_block_passes(&mut self, vid: u32, l: usize, x0: f32, x: f32, v: f32) {
-        if self.vehs[vid as usize].kind == KIND_BIKE {
-            return;
+    /// The front of vehicle `vid` reached crosswalk `xw` at `speed` and has since moved `beyond` m: the vehicle is on the crosswalk until its tail
+    /// clears the far edge, `XW_DEPTH_M` beyond where the front reached it (ASSUMPTION: the crosswalk's place along the street is not mapped).
+    pub(super) fn xw_enter(&mut self, vid: u32, xw: u32, speed: f32, beyond: f32) {
+        let slots = self.vehs[vid as usize].xw_on;
+        if slots.iter().all(|s| s.xw != NONE_XW) {
+            // On a third crosswalk at once (very short blocks): the one it reached first counts as cleared now.
+            self.xw_leave(vid, if slots[0].left <= slots[1].left { 0 } else { 1 });
         }
-        let uid = self.vehs[vid as usize].uid;
+        let v = &mut self.vehs[vid as usize];
+        let i = if v.xw_on[0].xw == NONE_XW { 0 } else { 1 };
+        let left = XW_DEPTH_M + v.drv.len - beyond;
+        v.xw_on[i] = XwOn { xw, left, v: speed };
+        self.world.xws[xw as usize].on += 1;
+        if left <= 0.0 {
+            self.xw_leave(vid, i);
+        }
+    }
+
+    /// The front of vehicle `vid` moved `d` m: a tail that clears a crosswalk ends the vehicle's pass of it.
+    pub(super) fn xw_advance(&mut self, vid: u32, d: f32) {
+        for i in 0..2 {
+            let s = &mut self.vehs[vid as usize].xw_on[i];
+            if s.xw != NONE_XW {
+                s.left -= d;
+                if s.left <= 0.0 {
+                    self.xw_leave(vid, i);
+                }
+            }
+        }
+    }
+
+    /// The tail of vehicle `vid` cleared the crosswalk of slot `i`. A pedestrian who steps off after a car is timed from this moment.
+    fn xw_leave(&mut self, vid: u32, i: usize) {
+        let t = self.t;
+        let v = &mut self.vehs[vid as usize];
+        let s = std::mem::replace(&mut v.xw_on[i], XW_OFF);
+        let (uid, car) = (v.uid, v.kind != KIND_BIKE);
+        let x = &mut self.world.xws[s.xw as usize];
+        x.on -= 1;
+        if car {
+            x.last_pass_t = t;
+            x.last_pass_uid = uid;
+            x.last_pass_v = s.v;
+        }
+    }
+
+    /// Every crosswalk counts the live vehicles on it.
+    pub(super) fn check_crosswalk_occupancy(&self) -> Result<(), String> {
+        let mut on = vec![0u32; self.world.xws.len()];
+        for v in self.vehs.iter().filter(|v| v.alive) {
+            for s in v.xw_on.iter().filter(|s| s.xw != NONE_XW) {
+                on[s.xw as usize] += 1;
+            }
+        }
+        match self.world.xws.iter().zip(&on).position(|(x, &n)| x.on != n) {
+            Some(i) => Err(format!("crosswalk {i}: {} vehicles counted on it, {} on it", self.world.xws[i].on, on[i])),
+            None => Ok(()),
+        }
+    }
+
+    /// Vehicle `vid` leaves the simulation: it is off every crosswalk (not a pass).
+    pub(super) fn xw_drop(&mut self, vid: u32) {
+        for i in 0..2 {
+            let s = std::mem::replace(&mut self.vehs[vid as usize].xw_on[i], XW_OFF);
+            if s.xw != NONE_XW {
+                self.world.xws[s.xw as usize].on -= 1;
+            }
+        }
+    }
+
+    /// The front of vehicle `vid` moved from `x0` to `x` on link `l`: score any mid-block crosswalk it reached.
+    pub(super) fn mid_block_passes(&mut self, vid: u32, l: usize, x0: f32, x: f32, v: f32) {
+        let (uid, car) = (self.vehs[vid as usize].uid, self.vehs[vid as usize].kind != KIND_BIKE);
         for i in 0..self.world.mid[l].len() {
             let (xp, xw) = self.world.mid[l][i];
             if x0 < xp && x >= xp {
-                let held = self.vehs[vid as usize].ped_held == xw;
-                if held {
-                    self.vehs[vid as usize].ped_held = NONE_XW;
+                if car {
+                    let held = self.vehs[vid as usize].ped_held == xw;
+                    if held {
+                        self.vehs[vid as usize].ped_held = NONE_XW;
+                    }
+                    self.xw_vehicle_pass(xw, uid, v, held);
                 }
-                self.xw_vehicle_pass(xw, uid, v, held);
+                self.xw_enter(vid, xw, v, x - xp);
             }
         }
     }
@@ -987,6 +1071,24 @@ impl Simulation {
         let x = &mut self.world.xws[xw as usize];
         x.last_clear_t = self.t;
         x.last_ped = uid;
+    }
+
+    /// (vehicles on crosswalk `xw`, when the last car's tail cleared it).
+    pub(crate) fn test_xw_on(&self, xw: u32) -> (u32, f64) {
+        let x = &self.world.xws[xw as usize];
+        (x.on, x.last_pass_t)
+    }
+
+    /// A pedestrian at walking speed `v` waiting to cross the node crosswalk `xw`, whose walk ends on the far side.
+    pub(crate) fn test_ped_waiting_at(&mut self, xw: u32, v: f32) {
+        let uid = self.uid_next;
+        self.uid_next += 1;
+        let l = self.world.xws[xw as usize].in_links[0];
+        let steps = vec![Step::Cross { xw, a_link: l, a_pos: 0.0, b_link: l, b_pos: 0.0 }];
+        let id = self.world.peds.len();
+        self.world.peds.push(Ped { alive: true, uid, v, gap_f: 1.0, steps, si: 0, pos: 0.0, state: ST_WALK, prog: 0.0, t_depart: self.t, wait_t: 0.0, partial: false, skip_delay: false });
+        self.world.alive += 1;
+        self.ped_begin_step(id);
     }
 
     pub(super) fn spawn_ped_mid(&mut self, uid: u32, xw: u32, v: f32) {

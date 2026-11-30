@@ -31,14 +31,14 @@
   },
   {
    "id": "j8",
-   "reason": "All-way stop with 300 pedestrians/h on each crosswalk keeps 0.49 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Measured cause (audit triage, 2026-11-30): a car at the line is held while anyone is on the crosswalk, which spans the whole street (`ped_block`, `crossing > 0`). At 300 pedestrians/h that held cars for about 2,390 of 6,000 approach-seconds, against about 500 s held by drivers yielding to a waiting pedestrian. The yield rates for waiting pedestrians are the ones measured at uncontrolled crossings [OBrien2022], applied at stop signs too. The pedestrian gap check and the 45 s yield limit are not the cause: letting a pedestrian step off ahead of a car that must stop and still can (change fix-ped-bike-safety-audit) moved j8 from 0.494 to 0.486 and left j9 unchanged, and no yield lapsed at 45 s in the instrumented run.",
+   "reason": "All-way stop with 300 pedestrians/h on each crosswalk keeps 0.47 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Measured cause (audit triage, 2026-11-30): a car at the line is held while anyone is on the crosswalk, which spans the whole street (`ped_block`, `crossing > 0`). At 300 pedestrians/h that held cars for about 2,390 of 6,000 approach-seconds, against about 500 s held by drivers yielding to a waiting pedestrian. The yield rates for waiting pedestrians are the ones measured at uncontrolled crossings [OBrien2022], applied at stop signs too. The pedestrian gap check and the 45 s yield limit are not the cause: letting a pedestrian step off ahead of a car that must stop and still can (change fix-ped-bike-safety-audit) moved j8 from 0.494 to 0.486 and left j9 unchanged, and no yield lapsed at 45 s in the instrumented run.",
    "reviewed": true,
    "relevance": "The floor is not a published value. The study area's all-way stops (on Hillegass Ave, Colby St and the cross streets) are residential; crosswalk volumes near 300 an hour there are not expected, though the modeled crosswalk volumes were not checked in this round. If they were that high, the stops would slow side-street traffic, which works against cut-through routes.",
    "followUp": "Limit on use: no claim about all-way stops with heavy pedestrian volumes. Needs a verified pedestrian adjustment, and a source on how long drivers at a stop sign wait for a pedestrian on the far half of the crosswalk and how often they yield to one waiting."
   },
   {
    "id": "j9",
-   "reason": "All-way stop with 600 pedestrians/h on each crosswalk keeps 0.23 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Same cause as j8: cars at the line are held while anyone is on the whole-street crosswalk, with uncontrolled-crossing yield rates [OBrien2022] at the stop sign.",
+   "reason": "All-way stop with 600 pedestrians/h on each crosswalk keeps 0.25 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Same cause as j8: cars at the line are held while anyone is on the whole-street crosswalk, with uncontrolled-crossing yield rates [OBrien2022] at the stop sign.",
    "reviewed": true,
    "relevance": "As j8.",
    "followUp": "As j8."

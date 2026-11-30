@@ -18,8 +18,17 @@
 - [x] 3.2 Test `a_pedestrian_steps_off_ahead_of_a_car_that_must_stop_and_can` (fails before the change)
 - [x] 3.3 Rewrite the j8 and j9 notes in `data/calibration/validation.deviations.json`
 
-## 4. Checks
+## 4. A vehicle is on a crosswalk until its tail clears it (P2e, follow-up)
 
-- [x] 4.1 Validation suite: the same seven cases fail; only j8 changes (0.494 to 0.486)
-- [x] 4.2 `cargo test --workspace`, `npx vitest run`, `npx tsc --noEmit`
-- [ ] 4.3 Archive (the lead, after merging the audit changes)
+- [x] 4.1 Each vehicle keeps the crosswalks it is on and the distance until its tail clears them (`XW_DEPTH_M`, ASSUMPTION), advanced along links and through nodes; `Xw::on` counts them and `check_invariants` checks the count
+- [x] 4.2 Nobody steps off while a vehicle is on the crosswalk; a vehicle that entered a node over a crosswalk no longer holds it for its whole crossing
+- [x] 4.3 The last pass time of a crosswalk is set when a car's tail clears it
+- [x] 4.4 Tests `a_pedestrian_waits_for_the_tail_to_clear_the_far_side_crosswalk`, `a_pedestrian_steps_off_once_the_tail_clears_the_near_side_crosswalk`, `a_pedestrian_after_a_car_is_timed_from_its_tail_clearing_the_crosswalk` (all three fail when the pass ends at the front)
+- [x] 4.5 The 600 s PM-peak run before and after, with the conflicts broken down by crosswalk (design.md, P2e)
+
+## 5. Checks
+
+- [x] 5.1 Validation suite: the same seven cases fail; only j8 changes (0.494 to 0.486)
+- [x] 5.2 `cargo test --workspace`, `npx vitest run`, `npx tsc --noEmit`
+- [x] 5.3 Validation suite and tests again after P2e (the same nine cases fail; j2, j3, j7, j8 and j9 move; design.md, P2e)
+- [ ] 5.4 Archive (the lead, after merging the audit changes)

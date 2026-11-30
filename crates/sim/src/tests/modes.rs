@@ -876,6 +876,97 @@ fn the_far_side_crosswalk_is_scored_when_the_car_leaves_the_node() {
     assert_eq!(m.ped_conflicts, 0, "its post-encroachment time is 1.0 s plus the crossing, not 1.0 s");
 }
 
+/// A world where a pedestrian waits at the west or east crosswalk and no driver yields, with a car placed 20 m before the stop line of
+/// `approach(c, in-link of the waiting leg)` at 8 m/s, bound for the gate it names. Returns the simulation, the crosswalk and the car.
+fn car_past_a_waiting_pedestrian(approach: impl Fn(&Cross, u32) -> (u32, u32)) -> (Simulation, usize, u32) {
+    let (net, c) = ped_cross(Control::Uncontrolled, true);
+    let mut cf = cfg_empty(1, 1.0);
+    cf.ped_yield_marked = Some(0.0);
+    let mut sim = Simulation::from_parts(net, demand(&[]), cf).unwrap();
+    sim.test_enable_peds();
+    let (xw, leg_in, _) = waiting_crosswalk(&mut sim, &c);
+    let (from, to) = approach(&c, leg_in);
+    let stop = sim.test_topo_stop(from);
+    let car = sim.test_place(from, 0, stop - 20.0, 8.0, to, false);
+    sim.test_set_drv(car, 1.0);
+    (sim, xw, car)
+}
+
+#[test]
+fn a_pedestrian_waits_for_the_tail_to_clear_the_far_side_crosswalk() {
+    // The car comes from the opposite leg and drives straight on, so it leaves the node over the waiting pedestrian's crosswalk.
+    let (mut sim, xw, car) = car_past_a_waiting_pedestrian(|c, leg_in| if leg_in == c.w_in { (c.e_in, c.w) } else { (c.w_in, c.e) });
+    let out = sim.test_xw_out_links(xw)[0];
+    let (len, emerge) = (sim.test_veh_len(car), sim.test_topo().emerge_pos[out as usize]);
+    let mut step_off = None;
+    run(&mut sim, 30.0, |s| {
+        if step_off.is_none() && s.test_xws()[xw].2 > 0 {
+            step_off = Some((s.test_veh(car), s.test_in_transit(car)));
+        }
+    });
+    let ((link, pos, v, _), in_node) = step_off.expect("the pedestrian crossed");
+    assert!(link == out && !in_node, "the pedestrian let the car leave the node first");
+    let tail = pos - len - emerge;
+    assert!(tail >= XW_DEPTH_M, "nobody steps off while the car is on the crosswalk: its tail was {tail} m past the near edge");
+    assert!(tail < XW_DEPTH_M + 2.0 * v * DT as f32, "the pedestrian stepped off once the tail cleared: {tail} m");
+    let m = sim.metrics().vulnerable;
+    assert_eq!(m.pedestrian.encounters, 1);
+    assert_eq!(m.ped_conflicts, 1, "timed from the tail clearing the crosswalk, a step later");
+}
+
+#[test]
+fn a_pedestrian_steps_off_once_the_tail_clears_the_near_side_crosswalk() {
+    // The car drives straight on from the waiting pedestrian's leg: it enters the node over that crosswalk.
+    let (mut sim, xw, car) = car_past_a_waiting_pedestrian(|c, leg_in| (leg_in, if leg_in == c.w_in { c.e } else { c.w }));
+    let (mut entered, mut step_off) = (None, None);
+    run(&mut sim, 30.0, |s| {
+        if entered.is_none() && s.test_in_transit(car) {
+            entered = Some(s.time() - DT);
+        }
+        if step_off.is_none() && s.test_xws()[xw].2 > 0 {
+            step_off = Some((s.time() - DT, s.test_in_transit(car)));
+        }
+    });
+    let (t_off, in_node) = step_off.expect("the pedestrian crossed");
+    let tail = sim.test_xw_on(xw as u32).1;
+    assert!(in_node, "the crosswalk is free once the tail has cleared it, before the car leaves the node");
+    assert!(tail > entered.unwrap() && tail < t_off, "the pass ended between the car's entry ({:?}) and the step-off ({t_off}): {tail}", entered);
+}
+
+#[test]
+fn a_pedestrian_after_a_car_is_timed_from_its_tail_clearing_the_crosswalk() {
+    let (net, c) = ped_cross(Control::Uncontrolled, true);
+    let mut sim = Simulation::from_parts(net, demand(&[]), cfg_empty(1, 1.0)).unwrap();
+    sim.test_enable_peds();
+    let stop = sim.test_topo_stop(c.w_in);
+    let car = sim.test_place(c.w_in, 0, stop - 20.0, 8.0, c.e, false);
+    sim.test_set_drv(car, 1.0);
+    let far = sim.test_link_xws(c.e_out).1;
+    let mut front = None;
+    for _ in 0..(30.0 / DT) as usize {
+        sim.step(DT);
+        if front.is_none() && sim.test_veh(car).0 == c.e_out {
+            front = Some(sim.time() - DT);
+        }
+        if sim.test_xw_on(far).1.is_finite() {
+            break;
+        }
+    }
+    let (front, tail) = (front.expect("the car left the node"), sim.test_xw_on(far).1);
+    assert!(tail - front >= 0.5, "the pass of the far-side crosswalk ends when the tail clears it, after the front reached it at {front}: {tail}");
+    // Pedestrians reach the crosswalk 1.0 s and 1.6 s after the tail cleared it and step off at once.
+    for after in [1.0, PET_THRESHOLD as f64 + 0.1] {
+        while sim.time() < tail + after - 1e-6 {
+            sim.step(DT);
+        }
+        sim.test_ped_waiting_at(far, 1.3);
+    }
+    step_n(&mut sim, 10.0);
+    let m = sim.metrics().vulnerable;
+    assert_eq!(m.pedestrian.encounters, 2);
+    assert_eq!(m.ped_conflicts, 1, "only the pedestrian 1.0 s behind the tail is a conflict");
+}
+
 #[test]
 fn a_pedestrian_steps_off_ahead_of_a_car_that_must_stop_and_can() {
     let (net, c) = ped_cross(Control::AllWayStop, false);

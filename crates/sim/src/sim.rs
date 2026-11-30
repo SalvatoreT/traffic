@@ -255,6 +255,8 @@ struct Veh {
     /// The crosswalk where the driver stopped or slowed for a pedestrian, until it passes it (`ped::NONE_XW` for none): that pass is not
     /// scored as a conflict.
     ped_held: u32,
+    /// Crosswalks the vehicle is on (front reached, tail not yet clear), `ped::XW_OFF` for an empty slot.
+    xw_on: [ped::XwOn; 2],
     pass_close: bool,
     pass_scored: bool,
     /// Placed by initial loading: its trip started before time zero, so its trip time and delay are partial.
@@ -325,6 +327,7 @@ impl Veh {
             v0_abs: 0.0,
             passing: NONE_UID,
             ped_held: ped::NONE_XW,
+            xw_on: [ped::XW_OFF; 2],
             pass_close: false,
             pass_scored: false,
             preplaced: false,
@@ -1738,6 +1741,7 @@ impl Simulation {
                 return Err(format!("vehicle {id} (in transit {}) is held in {} lanes or nodes", v.in_transit, seen[id]));
             }
         }
+        self.check_crosswalk_occupancy()?;
         self.check_node_occupancy()
     }
 
@@ -2245,6 +2249,9 @@ impl Simulation {
         if self.vehs[id as usize].registered {
             self.awsc[node].retain(|&x| x != id);
             self.vehs[id as usize].registered = false;
+        }
+        if self.ped_on {
+            self.xw_drop(id);
         }
         self.free.push(id);
         if bike {
@@ -3091,6 +3098,8 @@ impl Simulation {
                             continue;
                         }
                     }
+                    // Distance already counted against the crosswalks the vehicle is on.
+                    let mut on_moved = 0.0;
                     if idx == 0 {
                         if self.vehs[vid as usize].go && x >= stop_pos - 0.3 {
                             let (d, w) = part(stop_pos);
@@ -3107,6 +3116,10 @@ impl Simulation {
                             }
                             self.vehs[vid as usize].pos = x;
                             self.vehs[vid as usize].v = v;
+                            if self.ped_on {
+                                self.xw_advance(vid, d);
+                                on_moved = d;
+                            }
                             if self.begin_crossing(vid, l, qi) {
                                 // Counted after the crossing starts, at the speed the vehicle reached the line with.
                                 self.account_motion(vid, l, d, v, w);
@@ -3127,6 +3140,9 @@ impl Simulation {
                         if idx > 0 && v < QUEUE_V {
                             veh.queued = true;
                         }
+                    }
+                    if self.ped_on {
+                        self.xw_advance(vid, dist - on_moved);
                     }
                     if has_midblock_crosswalk {
                         self.mid_block_passes(vid, l, x0, x, v);
@@ -3482,8 +3498,14 @@ impl Simulation {
                     i += 1;
                     continue;
                 }
+                let t_was = tr.t_left;
                 tr.t_left -= dt;
                 let vid = tr.veh;
+                if self.ped_on && t_was > 0.0 {
+                    // The front covers the path in proportion to time, as `transit_extent` places it.
+                    let frac = |t_left: f32| 1.0 - t_left.max(0.0) / tr.t_total;
+                    self.xw_advance(vid, (frac(tr.t_left) - frac(t_was)) * self.topo.mvs[tr.mv as usize].len.max(4.0));
+                }
                 if tr.t_left > 0.0 {
                     self.vehs[vid as usize].tr_frac = 1.0 - tr.t_left / tr.t_total;
                     self.transit[n][i] = tr;
@@ -4259,6 +4281,10 @@ impl Simulation {
         (v.link, v.pos, v.v, v.alive)
     }
 
+    pub(crate) fn test_veh_len(&self, id: u32) -> f32 {
+        self.vehs[id as usize].drv.len
+    }
+
     /// Feed measured approach flows (veh/h per link) to the signal adaptation at the current time.
     pub(crate) fn test_adapt_with(&mut self, flow: &[f32]) {
         self.eff.adapt_signals(&self.topo, &self.net, flow, self.t);
@@ -4452,6 +4478,10 @@ impl Simulation {
     /// Links whose vehicles approach crosswalk `i`.
     pub(crate) fn test_xw_in_links(&self, i: usize) -> Vec<u32> {
         self.world.xws[i].in_links.clone()
+    }
+
+    pub(crate) fn test_xw_out_links(&self, i: usize) -> Vec<u32> {
+        self.world.xws[i].out_links.clone()
     }
 
     pub(crate) fn test_mid_xws(&self) -> Vec<(u32, u32, f32)> {
