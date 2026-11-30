@@ -464,6 +464,7 @@ impl Simulation {
                 };
                 let idx = self.topo.qidx(b as usize, lane);
                 self.lanes[idx].push_back(id);
+                set_bit(&mut self.link_active, b as usize);
             }
         }
         origins.retain(|&n| !self.bike_backlog[n].is_empty());

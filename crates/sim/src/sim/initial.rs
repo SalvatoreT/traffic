@@ -390,6 +390,7 @@ impl Simulation {
         let (q, link, bike) = (c.q, c.link, c.bike);
         let (flow, uid, origin, dest, drv, noise_seed) = (c.flow, c.uid, c.origin, c.dest, c.drv, c.noise_seed);
         self.lanes[q].push_back(id);
+        set_bit(&mut self.link_active, link as usize);
         if !bike {
             self.sl_enter(id, link);
             self.trace_initial(flow, uid, origin, dest, &drv, noise_seed, link);

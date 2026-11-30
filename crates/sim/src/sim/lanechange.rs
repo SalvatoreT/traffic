@@ -208,6 +208,7 @@ impl Simulation {
         self.lanes[qi].remove(i);
         let tq = self.topo.qidx(l, t);
         self.lanes[tq].insert(j, vid);
+        set_bit(&mut self.link_active, l);
         let now = self.t;
         let veh = &mut self.vehs[vid as usize];
         veh.lane = t as u8;

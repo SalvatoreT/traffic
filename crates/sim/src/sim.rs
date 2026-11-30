@@ -11,6 +11,8 @@ use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
 use std::sync::{Arc, OnceLock};
 
+mod bits;
+use bits::*;
 mod curb;
 use curb::Curbs;
 mod corridor;
@@ -569,7 +571,10 @@ pub struct Simulation {
     n_alive: usize,
     lanes: Vec<VecDeque<u32>>,
     occupied_links: Vec<usize>,
+    /// Superset bitsets of the links with a vehicle in a lane and the nodes with a vehicle crossing them.
+    link_active: Vec<u64>,
     transit: Vec<Vec<Transit>>,
+    node_active: Vec<u64>,
     backlog: Vec<VecDeque<Trip>>,
     pending_origins: Vec<usize>,
     awsc: Vec<Vec<u32>>,
@@ -819,7 +824,9 @@ impl Simulation {
             n_alive: 0,
             lanes: (0..topo.n_lanes + nl).map(|_| VecDeque::new()).collect(),
             occupied_links: Vec::new(),
+            link_active: vec![0; nl.div_ceil(64)],
             transit: (0..nn).map(|_| Vec::new()).collect(),
+            node_active: vec![0; nn.div_ceil(64)],
             backlog: (0..nn).map(|_| VecDeque::new()).collect(),
             pending_origins: Vec::new(),
             awsc: vec![Vec::new(); nn],
@@ -1828,12 +1835,15 @@ impl Simulation {
         // a different one only when update_transit runs. Preserve ordered link visits.
         let mut occupied = std::mem::take(&mut self.occupied_links);
         occupied.clear();
-        for l in 0..self.topo.n_links {
-            let base = self.topo.lane_base[l] as usize;
-            if (self.bike_on && !self.lanes[self.topo.n_lanes + l].is_empty())
-                || self.lanes[base..base + self.topo.nlanes(l)].iter().any(|q| !q.is_empty())
-            {
-                occupied.push(l);
+        let mut l = 0;
+        while let Some(i) = next_bit(&self.link_active, l) {
+            l = i + 1;
+            let base = self.topo.lane_base[i] as usize;
+            let bike = !self.lanes[self.topo.n_lanes + i].is_empty();
+            if (self.bike_on && bike) || self.lanes[base..base + self.topo.nlanes(i)].iter().any(|q| !q.is_empty()) {
+                occupied.push(i);
+            } else if !bike {
+                clear_bit(&mut self.link_active, i);
             }
         }
         self.change_lanes(&occupied);
@@ -2542,6 +2552,7 @@ impl Simulation {
                     Some(i) => self.lanes[idx].insert(i, id),
                     None => self.lanes[idx].push_back(id),
                 }
+                set_bit(&mut self.link_active, b as usize);
                 self.st.spawned += 1;
                 if at.is_none() {
                     self.record_link_start(id, b);
@@ -3462,6 +3473,7 @@ impl Simulation {
             self.on_node_cross(vid, node, mv, t_total, ctrl == Control::TrafficCircle && !self.eff.ring_node[node], v, v_exit);
         }
         self.transit[node].push(Transit { veh: vid, mv, from_q: qi as u32, to_link: b, lane: lane as u8, t_left: t_total, t_total, v_exit });
+        set_bit(&mut self.node_active, node);
         true
     }
 
@@ -3514,7 +3526,13 @@ impl Simulation {
 
     fn update_transit(&mut self) {
         let dt = DT as f32;
-        for n in 0..self.topo.n_nodes {
+        let mut next = 0;
+        while let Some(n) = next_bit(&self.node_active, next) {
+            next = n + 1;
+            if self.transit[n].is_empty() {
+                clear_bit(&mut self.node_active, n);
+                continue;
+            }
             let mut i = 0;
             while i < self.transit[n].len() {
                 let mut tr = self.transit[n][i];
@@ -3582,6 +3600,7 @@ impl Simulation {
                     veh.go = true;
                 }
                 self.lanes[qi].push_back(vid);
+                set_bit(&mut self.link_active, tr.to_link as usize);
                 if self.ped_on {
                     self.on_node_exit(vid, tr.to_link, tr.v_exit);
                 }
@@ -4192,7 +4211,9 @@ impl Simulation {
         x.ridx += 1;
         x.in_transit = true;
         x.tr_mv = mv;
-        self.transit[self.topo.link_to[l as usize] as usize].push(Transit { veh: id, mv, from_q: u32::MAX, to_link: b, lane: 0, t_left, t_total, v_exit: v.max(0.5) });
+        let node = self.topo.link_to[l as usize] as usize;
+        self.transit[node].push(Transit { veh: id, mv, from_q: u32::MAX, to_link: b, lane: 0, t_left, t_total, v_exit: v.max(0.5) });
+        set_bit(&mut self.node_active, node);
         mv
     }
 
@@ -4247,6 +4268,7 @@ impl Simulation {
     /// Pushes a raw transit record (for invariant tests).
     pub(crate) fn test_push_transit(&mut self, node: usize, id: u32, mv: u32, to_link: u32) {
         self.transit[node].push(Transit { veh: id, mv, from_q: u32::MAX, to_link, lane: 0, t_left: 1.0, t_total: 2.0, v_exit: 1.0 });
+        set_bit(&mut self.node_active, node);
     }
 
     pub(crate) fn test_set_in_transit_flag(&mut self, id: u32, on: bool) {
@@ -4282,6 +4304,7 @@ impl Simulation {
         };
         let qi = self.topo.lane_base[link as usize] as usize + lane;
         self.lanes[qi].push_back(id);
+        set_bit(&mut self.link_active, link as usize);
         self.st.spawned += 1;
         id
     }
@@ -4522,6 +4545,7 @@ impl Simulation {
         };
         let qi = self.topo.qidx(link as usize, self.topo.nlanes(link as usize));
         self.lanes[qi].push_back(id);
+        set_bit(&mut self.link_active, link as usize);
         id
     }
 
