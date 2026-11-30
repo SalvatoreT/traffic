@@ -24,6 +24,8 @@ pub struct LinkGeo {
     pub pts: Vec<[f64; 2]>,
     pub cum: Vec<f64>,
     pub scale: f64, // link.length / geometric length
+    /// Heading of each segment (atan2(dy, dx)) and its sine and cosine.
+    pub seg_h: Vec<[f64; 3]>,
 }
 
 #[derive(Clone, Debug)]
@@ -124,7 +126,14 @@ impl Topo {
             let glen = (*cum.last().unwrap()).max(1e-6);
             let len = if l.length > 1.0 { l.length } else { glen.max(5.0) };
             length.push(len as f32);
-            geo.push(LinkGeo { pts, cum, scale: len / glen });
+            let seg_h = pts
+                .windows(2)
+                .map(|w| {
+                    let h = libm::atan2(w[1][1] - w[0][1], w[1][0] - w[0][0]);
+                    [h, libm::sin(h), libm::cos(h)]
+                })
+                .collect();
+            geo.push(LinkGeo { pts, cum, scale: len / glen, seg_h });
         }
         let mut ins = vec![Vec::new(); n_nodes];
         let mut outs = vec![Vec::new(); n_nodes];
@@ -286,9 +295,9 @@ impl Topo {
         let u = ((gs - g.cum[i]) / seg).clamp(0.0, 1.0);
         let dx = p1[0] - p0[0];
         let dy = p1[1] - p0[1];
-        let h = libm::atan2(dy, dx);
-        let x = p0[0] + dx * u + off * libm::sin(h);
-        let y = p0[1] + dy * u - off * libm::cos(h);
+        let [h, sin_h, cos_h] = g.seg_h[i];
+        let x = p0[0] + dx * u + off * sin_h;
+        let y = p0[1] + dy * u - off * cos_h;
         ([x, y], h)
     }
 
