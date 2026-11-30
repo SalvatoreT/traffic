@@ -49,7 +49,9 @@ pub(super) struct TraceReq {
 
 pub(super) struct Trace {
     reqs: Vec<TraceReq>,
-    by_uid: HashMap<u32, u32>,
+    /// Request index by uid (`u32::MAX` for none): requested trips by uid, initial placements by uid - `INITIAL_UID_BASE`.
+    by_req_uid: Vec<u32>,
+    by_init_uid: Vec<u32>,
     /// Arrivals so far per runtime flow, and per source flow for initial placements.
     ord: Vec<u32>,
     ord_init: HashMap<u32, u32>,
@@ -62,6 +64,14 @@ pub(super) struct Trace {
     pub(super) reason: u8,
 }
 
+fn uid_key(uid: u32) -> (bool, usize) {
+    if uid >= initial::INITIAL_UID_BASE {
+        (true, (uid - initial::INITIAL_UID_BASE) as usize)
+    } else {
+        (false, uid as usize)
+    }
+}
+
 /// Hash of what makes two requests the same driver: the driver's parameters and route-noise seed.
 fn attr_hash(d: &Drv, noise_seed: u32) -> u32 {
     [d.len, d.fcomp, d.a, d.b, d.t_hw, d.s0, d.gap_f].iter().fold(noise_seed, |h, x| hash32(h, x.to_bits()))
@@ -69,12 +79,22 @@ fn attr_hash(d: &Drv, noise_seed: u32) -> u32 {
 
 impl Trace {
     pub(super) fn new(n_flows: usize, n_links: usize, max: u64) -> Trace {
-        Trace { reqs: Vec::new(), by_uid: HashMap::new(), ord: vec![0; n_flows], ord_init: HashMap::new(), ev: Vec::new(), max, exits: vec![[0; 2]; n_links], events_skipped: 0, reason: ST_REMOVED }
+        Trace { reqs: Vec::new(), by_req_uid: Vec::new(), by_init_uid: Vec::new(), ord: vec![0; n_flows], ord_init: HashMap::new(), ev: Vec::new(), max, exits: vec![[0; 2]; n_links], events_skipped: 0, reason: ST_REMOVED }
     }
 
     fn push(&mut self, r: TraceReq) {
-        self.by_uid.insert(r.uid, self.reqs.len() as u32);
+        let (init, k) = uid_key(r.uid);
+        let map = if init { &mut self.by_init_uid } else { &mut self.by_req_uid };
+        if map.len() <= k {
+            map.resize(k + 1, u32::MAX);
+        }
+        map[k] = self.reqs.len() as u32;
         self.reqs.push(r);
+    }
+
+    fn index(&self, uid: u32) -> Option<u32> {
+        let (init, k) = uid_key(uid);
+        (if init { &self.by_init_uid } else { &self.by_req_uid }).get(k).copied().filter(|&i| i != u32::MAX)
     }
 
     fn detail_open(&self) -> bool {
@@ -111,7 +131,7 @@ impl Simulation {
     pub(super) fn trace_enter(&mut self, uid: u32, link: u32) {
         let t = self.t;
         let Some(tr) = self.trace.as_deref_mut() else { return };
-        if let Some(&i) = tr.by_uid.get(&uid) {
+        if let Some(i) = tr.index(uid) {
             let r = &mut tr.reqs[i as usize];
             r.t_ins = t;
             r.state = ST_ACTIVE;
@@ -123,7 +143,7 @@ impl Simulation {
     pub(super) fn trace_end(&mut self, uid: u32, state: u8) {
         let t = self.t;
         let Some(tr) = self.trace.as_deref_mut() else { return };
-        if let Some(&i) = tr.by_uid.get(&uid) {
+        if let Some(i) = tr.index(uid) {
             let r = &mut tr.reqs[i as usize];
             if r.state == ST_PENDING || r.state == ST_ACTIVE {
                 r.t_end = t;
@@ -149,7 +169,7 @@ impl Simulation {
     pub(super) fn trace_exit(&mut self, uid: u32, l: usize) {
         let t = self.t;
         let Some(tr) = self.trace.as_deref_mut() else { return };
-        let Some(&i) = tr.by_uid.get(&uid) else { return };
+        let Some(i) = tr.index(uid) else { return };
         let r = &tr.reqs[i as usize];
         if t >= 0.0 {
             tr.exits[l][(r.stratum == STRAT_INITIAL) as usize] += 1;
