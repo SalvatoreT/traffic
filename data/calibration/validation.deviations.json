@@ -59,7 +59,7 @@
   },
   {
    "id": "j9",
-   "reason": "All-way stop with 600 pedestrians/h on each crosswalk keeps 0.25 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Same cause as j8: cars at the line are held while anyone is on the whole-street crosswalk, with uncontrolled-crossing yield rates [OBrien2022] at the stop sign.",
+   "reason": "All-way stop with 600 pedestrians/h on each crosswalk keeps 0.23 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Same cause as j8: cars at the line are held while anyone is on the whole-street crosswalk, with uncontrolled-crossing yield rates [OBrien2022] at the stop sign.",
    "reviewed": true,
    "relevance": "As j8.",
    "followUp": "As j8."

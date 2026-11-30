@@ -506,21 +506,24 @@ impl Simulation {
 
     // ------------------------------------------------------------------ safety hooks
 
-    /// A vehicle starts crossing a node on movement `mv` at speed `speed`, to leave it at `v_exit` after `t_total` s: score its pass of the
-    /// near-side crosswalk and its encounters with cyclists. The far-side crosswalk is scored when it leaves the node (`on_node_exit`).
+    /// A vehicle starts crossing a node on movement `mv` at speed `speed`, to leave it at `v_exit` after `t_total` s: its front reaches the
+    /// near-side crosswalk, where its pass is scored, and it meets cyclists. The far-side crosswalk is reached when it leaves the node
+    /// (`on_node_exit`).
     pub(super) fn on_node_cross(&mut self, vid: u32, node: usize, mv: u32, t_total: f32, circle: bool, speed: f32, v_exit: f32) {
         let kind = self.vehs[vid as usize].kind;
-        if self.ped_on && kind != KIND_BIKE {
+        if self.ped_on {
             let a = self.topo.mvs[mv as usize].a;
             let b = self.topo.mvs[mv as usize].b;
             let (xa, xb) = (self.world.link_xw_in[a as usize], self.world.link_xw_out[b as usize]);
-            let uid = self.vehs[vid as usize].uid;
-            let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
-            if xa != ped::NONE_XW {
-                self.xw_vehicle_pass(xa, uid, speed, held == xa);
+            let mut held = ped::NONE_XW;
+            if kind != KIND_BIKE {
+                held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
+                if held == xb && xb != xa {
+                    self.vehs[vid as usize].ped_held = held;
+                }
             }
-            if held == xb && xb != xa {
-                self.vehs[vid as usize].ped_held = held;
+            if xa != ped::NONE_XW {
+                self.xw_enter(vid, xa, speed, 0.0, held == xa);
             }
         }
         if self.bike_on {
@@ -556,13 +559,13 @@ impl Simulation {
         }
     }
 
-    /// A vehicle left a node onto link `to` at speed `v`: score its pass of the far-side crosswalk, where its front now is.
+    /// A vehicle left a node onto link `to` at speed `v`: its front reaches the far-side crosswalk, where its pass is scored.
     pub(super) fn on_node_exit(&mut self, vid: u32, to: u32, v: f32) {
         let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
         let xb = self.world.link_xw_out[to as usize];
-        if self.vehs[vid as usize].kind != KIND_BIKE && xb != ped::NONE_XW {
-            let uid = self.vehs[vid as usize].uid;
-            self.xw_vehicle_pass(xb, uid, v, held == xb);
+        if xb != ped::NONE_XW {
+            let car = self.vehs[vid as usize].kind != KIND_BIKE;
+            self.xw_enter(vid, xb, v, 0.0, car && held == xb);
         }
     }
 
