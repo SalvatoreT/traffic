@@ -36,6 +36,20 @@ From an origin node, `try_via_move` and `try_bypass` searched to the movement's 
 
 The audit suggested skipping arcs into links whose cost-to-go to the goal is infinite, using the router's table only when it is already cached. Measured on the PM run, about 10% of perceived searches find a cached table, and about 12% of links are dead ends for that goal. Most of those end at the boundary and stop after one relaxation. The gain is under 1% of search time. Keeping the output identical would also depend on the time-binned queue being independent of pop order, which the code relies on but does not test, so the pruning was not added.
 
+## Measurements
+
+Release `parity` binary in a 4-core Linux cloud container, best of three sequential runs. Each run simulates the period twice: plain, then traced. The profile on this host puts route planning at about 29% of the run before the change (20% of the run in the perceived search's `relax`), well under the audit's 53%.
+
+| Build | PM peak, 3,600 s, seed 1 | AM peak, 1,800 s, seed 2 |
+| --- | --- | --- |
+| Starting commit `03815ff` | 44.7 s | 18.2 s |
+| Stamped labels, hoisted noise | 42.9 s | 17.8 s |
+| + reused reroute cost | 42.5 s | 18.0 s |
+| + forced-route skip | 41.3 s | 18.1 s |
+| + reused first leg | 41.4 s | 17.4 s |
+
+The steps after the first are within run-to-run noise, about 0.5 s. Altogether the change saves 7% on the PM run and 4% on the AM run. Parity output, the calibration report (timing lines aside) and five runs with interventions (proposals p1, p4 and p6, and the twelve busiest counted movements banned in two periods) are byte-identical to the starting commit, and `check:wasm` passes.
+
 ## Risks / Trade-offs
 
 - [The reused cost assumes the perceived arc cache matches current costs] → every cost write is followed by an invalidation today. A future cost write without one would make the reused value differ from `path_cost`, and the search would already be running on stale costs.
