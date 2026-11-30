@@ -147,8 +147,8 @@ fn cyclists_ride_at_their_own_speeds_and_arrive() {
     assert!(sim.vehicles().chunks(6).all(|c| c[4] == 2.0));
 }
 
-/// Cyclist at 100 m on the single-lane street; a car approaches from behind.
-fn shared_street_setup(oncoming_x: Option<f32>, lanes: u32, limit: f64) -> (Simulation, u32, u32) {
+/// Cyclist at 100 m on the street; a car approaches from behind in lane `car_lane` (the curb lane is the last).
+fn shared_street_setup(oncoming_x: Option<f32>, lanes: u32, limit: f64, car_lane: usize) -> (Simulation, u32, u32) {
     let mut sim = empty_sim(street(600.0, lanes, limit));
     sim.test_place_bike(0, 100.0, 4.5, 2);
     let bike_uid = sim.test_kind(2)[0].0;
@@ -160,7 +160,7 @@ fn shared_street_setup(oncoming_x: Option<f32>, lanes: u32, limit: f64) -> (Simu
             x += 30.0;
         }
     }
-    let car = sim.test_place(0, 0, 60.0, 4.5, 2, false);
+    let car = sim.test_place(0, car_lane, 60.0, 4.5, 2, false);
     sim.test_set_drv(car, 1.0);
     (sim, car, bike_uid)
 }
@@ -168,7 +168,7 @@ fn shared_street_setup(oncoming_x: Option<f32>, lanes: u32, limit: f64) -> (Simu
 #[test]
 fn car_follows_a_cyclist_until_oncoming_traffic_allows_a_pass() {
     // Oncoming vehicle 35 m beyond the car's decision point: blocked.
-    let (mut sim, car, _) = shared_street_setup(Some(96.0), 1, 11.2);
+    let (mut sim, car, _) = shared_street_setup(Some(96.0), 1, 11.2, 0);
     let mut min_gap_ok = true;
     run(&mut sim, 14.0, |s| {
         let c = s.test_veh(car);
@@ -182,7 +182,7 @@ fn car_follows_a_cyclist_until_oncoming_traffic_allows_a_pass() {
     assert!(min_gap_ok, "no overtaking while the opposing lane is occupied");
     assert_eq!(sim.metrics().vulnerable.close_passes, 0);
     // Without oncoming traffic the car passes.
-    let (mut sim, car, _) = shared_street_setup(None, 1, 11.2);
+    let (mut sim, car, _) = shared_street_setup(None, 1, 11.2, 0);
     let mut passed = false;
     run(&mut sim, 20.0, |s| {
         if let Some(b) = s.test_kind(2).first() {
@@ -200,18 +200,51 @@ fn car_follows_a_cyclist_until_oncoming_traffic_allows_a_pass() {
 
 #[test]
 fn passing_is_free_when_the_link_has_two_lanes() {
-    // Same oncoming blockage as the single-lane case, but a second lane in the car's direction.
-    let (mut sim, car, _) = shared_street_setup(Some(96.0), 2, 11.2);
-    let (mut passed, mut max_v) = (false, 0.0f32);
-    run(&mut sim, 15.0, |s| {
-        let c = s.test_veh(car);
-        max_v = max_v.max(c.2);
-        if let Some(b) = s.test_kind(2).first() {
-            passed |= c.0 == b.1 && c.1 > b.2 + 2.0;
-        }
-    });
-    assert!(passed, "the car passes in the adjacent lane");
-    assert!(max_v > 9.0, "without slowing to the cyclist's speed: {max_v}");
+    // Same oncoming blockage as the single-lane case, but a second lane in the car's direction, empty beside the cyclist. A car in the
+    // curb lane (1) passes in the next lane; one in lane 0 never meets the cyclist.
+    for lane in [1, 0] {
+        let (mut sim, car, _) = shared_street_setup(Some(96.0), 2, 11.2, lane);
+        let (mut passed, mut max_v) = (false, 0.0f32);
+        run(&mut sim, 15.0, |s| {
+            let c = s.test_veh(car);
+            max_v = max_v.max(c.2);
+            if let Some(b) = s.test_kind(2).first() {
+                passed |= c.0 == b.1 && c.1 > b.2 + 2.0;
+            }
+        });
+        assert!(passed, "lane {lane}: the car passes the cyclist");
+        assert!(max_v > 9.0, "lane {lane}: without slowing to the cyclist's speed: {max_v}");
+        assert_eq!(sim.metrics().vulnerable.close_passes, 0, "lane {lane}");
+        assert_eq!(sim.metrics().vulnerable.cyclist.passes.count, if lane == 1 { 1 } else { 0 }, "lane {lane}: only a curb-lane car passes the cyclist");
+    }
+}
+
+#[test]
+fn a_curb_lane_car_passes_within_its_lane_when_the_next_lane_is_taken_beside_the_cyclist() {
+    let run_with = |width: f64| {
+        let mut c = cfg_empty(1, 1.0);
+        c.lane_width_m = Some(width);
+        let mut sim = Simulation::from_parts(street(600.0, 2, 11.2), demand(&[]), c).unwrap();
+        sim.test_place_bike(0, 100.0, 4.5, 2);
+        // Car B rides in lane 0 level with the cyclist and at its speed.
+        let b = sim.test_place(0, 0, 100.0, 4.5, 2, false);
+        sim.test_set_drv(b, 0.4);
+        let a = sim.test_place(0, 1, 60.0, 11.0, 2, false);
+        sim.test_set_drv(a, 1.0);
+        let (mut min_v, mut passed) = (f32::MAX, false);
+        run(&mut sim, 20.0, |s| {
+            let c = s.test_veh(a);
+            min_v = min_v.min(c.2);
+            if let Some(b) = s.test_kind(2).first() {
+                passed |= c.0 == b.1 && c.1 > b.2 + 2.0;
+            }
+        });
+        (sim.metrics().vulnerable.close_passes, min_v, passed)
+    };
+    let (close, _, passed) = run_with(3.3);
+    assert!(passed && close == 1, "3.3 m lanes leave room to pass within the lane, closer than three feet: {close} close passes");
+    let (close, min_v, passed) = run_with(2.8);
+    assert!(!passed && close == 0 && min_v <= 5.5, "too narrow to pass within the lane: follows at the cyclist's speed ({min_v})");
 }
 
 #[test]
@@ -841,6 +874,34 @@ fn the_far_side_crosswalk_is_scored_when_the_car_leaves_the_node() {
     let m = sim.metrics().vulnerable;
     assert_eq!(m.pedestrian.encounters, 1, "the pass of the far-side crosswalk is an encounter");
     assert_eq!(m.ped_conflicts, 0, "its post-encroachment time is 1.0 s plus the crossing, not 1.0 s");
+}
+
+#[test]
+fn a_pedestrian_steps_off_ahead_of_a_car_that_must_stop_and_can() {
+    let (net, c) = ped_cross(Control::AllWayStop, false);
+    let mut cf = cfg_empty(1, 1.0);
+    cf.ped_yield_unmarked = Some(0.0);
+    let mut sim = Simulation::from_parts(net, demand(&[]), cf).unwrap();
+    sim.test_enable_peds();
+    let (xw, approach, dest) = waiting_crosswalk(&mut sim, &c);
+    let stop = sim.test_topo_stop(approach);
+    let car = sim.test_place(approach, 0, stop - 60.0, 11.0, dest, false);
+    sim.test_set_drv(car, 1.0);
+    let (mut v_step_off, mut entered_while_crossing, mut went) = (None, false, false);
+    run(&mut sim, 40.0, |s| {
+        let crossing = s.test_xws()[xw].2 > 0;
+        let v = s.test_veh(car);
+        let in_node = s.test_in_transit(car) || !v.3 || v.0 != approach;
+        if crossing && v_step_off.is_none() {
+            v_step_off = Some(v.2);
+        }
+        entered_while_crossing |= crossing && in_node;
+        went |= in_node;
+    });
+    let v = v_step_off.expect("the pedestrian crossed");
+    assert!(v > PED_STANDING_V, "the pedestrian stepped off while the car was still slowing for its stop: {v} m/s");
+    assert!(!entered_while_crossing, "the car stood at the line until the crosswalk was clear");
+    assert!(went, "and then crossed the node");
 }
 
 // ------------------------------------------------------------------------------------------------ all modes

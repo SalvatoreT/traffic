@@ -272,6 +272,34 @@ impl Ctx<'_> {
         true
     }
 
+    /// Is lane `t` of link `l` clear beside cyclist `b` for driver `veh` to pass in it? The safety criterion of a lane change along the link
+    /// (`lanechange`, [Kesting2007] eq. 4, with `LC_MIN_GAP_M`) applied with the driver's front level with the cyclist's front: room to the
+    /// leader and the follower in that lane, and the follower not made to brake harder than `LC_B_SAFE`. ASSUMPTION: checked once, when the
+    /// driver decides to pass, with the speeds of that moment.
+    fn lane_clear_beside(&self, l: usize, t: usize, veh: &Veh, b: &Veh) -> bool {
+        let x = b.pos;
+        let q = &self.lanes[self.topo.qidx(l, t)];
+        let j = q.partition_point(|&o| self.vehs[o as usize].pos > x);
+        if j > 0 {
+            let ld = &self.vehs[q[j - 1] as usize];
+            if ld.pos - ld.drv.len - x < LC_MIN_GAP_M {
+                return false;
+            }
+        }
+        if let Some(&f) = q.get(j) {
+            let fv = &self.vehs[f as usize];
+            let s = x - veh.drv.len - fv.pos;
+            if s < LC_MIN_GAP_M {
+                return false;
+            }
+            let v0 = (self.eff.limit[l] * fv.drv.fcomp).max(1.0);
+            if idm(fv.v, v0, s, fv.v - veh.v, &fv.drv) < -LC_B_SAFE {
+                return false;
+            }
+        }
+        true
+    }
+
     pub fn extras(&self, vid: u32, l: usize, k: usize) -> Extra {
         let veh = &self.vehs[vid as usize];
         let mut ex = Extra::default();
@@ -323,9 +351,11 @@ impl Ctx<'_> {
                     let wants = v0 > b.v + PASS_MIN_DV;
                     let mut pass = None;
                     if wants {
-                        if nmain >= 2 {
+                        // With more lanes the driver passes in the next one when it is clear beside the cyclist, otherwise within its own lane
+                        // as on a one-way street. Passes with less than three feet of room are close passes [CVC21760].
+                        if nmain >= 2 && self.lane_clear_beside(l, k - 1, veh, b) {
                             pass = Some(false);
-                        } else if one_way {
+                        } else if nmain >= 2 || one_way {
                             let clearance = self.lane_w - CAR_WIDTH_M - BIKE_WIDTH_M;
                             if clearance >= PASS_MIN_LATERAL_M {
                                 pass = Some(clearance < CLOSE_PASS_CLEAR_M);

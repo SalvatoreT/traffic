@@ -703,19 +703,23 @@ impl Simulation {
     /// Check the first vehicle in each lane that has yet to reach this crosswalk.
     fn approach_gap_ok(&self, l: u32, xw: u32, t_crit: f32) -> bool {
         let lu = l as usize;
-        let (target, limit) = match self.world.mid[lu].iter().find(|m| m.1 == xw) {
+        let (target, limit, at_node) = match self.world.mid[lu].iter().find(|m| m.1 == xw) {
             Some(&(xp, _)) => {
                 let target = xp - XW_STOP_M;
-                (target, target + XW_STOP_M - 0.3)
+                (target, target + XW_STOP_M - 0.3, false)
             }
-            None => (self.topo.stop_pos[lu], self.topo.stop_pos[lu] + 0.01),
+            None => (self.topo.stop_pos[lu], self.topo.stop_pos[lu] + 0.01, true),
         };
         for k in 0..self.topo.nlanes(lu) + self.bike_on as usize {
             for &v in &self.lanes[self.topo.qidx(lu, k)] {
                 let veh = &self.vehs[v as usize];
                 if veh.pos <= limit {
                     let d = target - veh.pos;
-                    if !self.world.xws[xw as usize].yields(xw, veh.uid, veh.v, d) && veh.v >= PED_STANDING_V && d / veh.v < t_crit {
+                    if !self.world.xws[xw as usize].yields(xw, veh.uid, veh.v, d)
+                        && veh.v >= PED_STANDING_V
+                        && d / veh.v < t_crit
+                        && !(at_node && self.stops_first(lu, veh, d))
+                    {
                         return false;
                     }
                     break;
@@ -723,6 +727,13 @@ impl Simulation {
             }
         }
         true
+    }
+
+    /// Will vehicle `veh`, `d` m before the stop line of link `l`, stop there first? It will when the approach must stop, the vehicle has
+    /// neither completed its stop nor been released, and it can still stop at the line. A pedestrian does not wait for such a vehicle
+    /// (ASSUMPTION: drivers obey the stop sign and pedestrians expect them to; no source on pedestrian gap acceptance at stop signs was read).
+    fn stops_first(&self, l: usize, veh: &Veh, d: f32) -> bool {
+        self.eff.must_stop[l] && !veh.go && veh.stop_t < STOP_DWELL && veh.v * veh.v / (2.0 * PED_EMERGENCY_B) <= d.max(0.0) + 0.5
     }
 
     fn ped_try_start(&mut self, id: usize) {
@@ -861,7 +872,7 @@ impl Simulation {
                         let fv = &self.vehs[f as usize];
                         if fv.next().map_or(false, |b| x.out_links.contains(&b)) && fv.v >= PED_STANDING_V {
                             let d = (self.topo.stop_pos[e as usize] - fv.pos).max(0.0);
-                            if d / fv.v < t_crit {
+                            if d / fv.v < t_crit && !self.stops_first(e as usize, fv, d) {
                                 return false;
                             }
                         }
