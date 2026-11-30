@@ -181,9 +181,11 @@ export function buildGraph(nodes: ANode[], links: ALink[], bans: ATurnBan[], per
   return { nLinks: nl, length, to: Int32Array.from(links.map((l) => l.to)), from: Int32Array.from(links.map((l) => l.from)), cost, mvStart, mvTo: Int32Array.from(mvTo), mvCost: Float64Array.from(mvCost), mvFrom: Int32Array.from(mvFrom), outLinks, inLinks, banned: nBanned, minor, curbBlock, gates };
 }
 
-class MinHeap {
+export class MinHeap {
   k: number[] = []; v: number[] = [];
   get size() { return this.k.length; }
+  /** Smallest key; only when not empty. */
+  get minKey() { return this.k[0]; }
   push(key: number, val: number) {
     const { k, v } = this;
     let i = k.length; k.push(key); v.push(val);

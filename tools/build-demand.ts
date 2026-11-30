@@ -687,12 +687,19 @@ for (const p of cfg.periods as { id: string; label: string }[]) {
     }
   }
   // Cap local gate usage at maxLocalShareOfGate of each gate target (leaves room for through trips).
+  const fromGate = new Map<Gate, typeof rawLocal>(), toGate = new Map<Gate, typeof rawLocal>();
+  for (const r of rawLocal) {
+    if (r.gateO) (fromGate.get(r.gateO) ?? fromGate.set(r.gateO, []).get(r.gateO)!).push(r);
+    if (r.gateD) (toGate.get(r.gateD) ?? toGate.set(r.gateD, []).get(r.gateD)!).push(r);
+  }
   for (const g of gates) {
-    const inSum = rawLocal.filter((r) => r.gateO === g).reduce((a, r) => a + r.v, 0);
-    const outSum = rawLocal.filter((r) => r.gateD === g).reduce((a, r) => a + r.v, 0);
+    const ins = fromGate.get(g) ?? [], outs = toGate.get(g) ?? [];
+    const inSum = ins.reduce((a, r) => a + r.v, 0);
+    const outSum = outs.reduce((a, r) => a + r.v, 0);
     const fi = inSum > g.inT[p.id] * lo.maxLocalShareOfGate ? (g.inT[p.id] * lo.maxLocalShareOfGate) / inSum : 1;
     const fo = outSum > g.outT[p.id] * lo.maxLocalShareOfGate ? (g.outT[p.id] * lo.maxLocalShareOfGate) / outSum : 1;
-    for (const r of rawLocal) { if (r.gateO === g) r.v *= fi; if (r.gateD === g) r.v *= fo; }
+    for (const r of ins) r.v *= fi;
+    for (const r of outs) r.v *= fo;
   }
   for (const r of rawLocal) { add(r.o, r.d, r.v); if (r.gateO) r.gateO.locIn[p.id] += r.v; if (r.gateD) r.gateD.locOut[p.id] += r.v; }
 

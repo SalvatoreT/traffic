@@ -64,12 +64,13 @@ export function polylineLength(g: [number, number][]): number {
 
 /**
  * Nearest directed link to a point (local meters) within tolerance. Where a street has two directions the
- * link on whose right-hand side the point lies wins (links are drawn offset to the right).
+ * link on whose right-hand side the point lies wins (links are drawn offset to the right). `among`: link indexes to look at, ascending
+ * (from `nearIndexes`), all when null.
  */
-export function pickLink(net: Network, x: number, y: number, tol: number): NetLink | null {
+export function pickLink(net: Network, x: number, y: number, tol: number, among: number[] | null = null): NetLink | null {
   let best: NetLink | null = null;
   let bestScore = Infinity;
-  for (const l of net.links) {
+  for (const l of among ? among.map((i) => net.links[i]) : net.links) {
     // A polyline is at least as long as the distance from its start to any of its points, so far-off links are skipped cheaply.
     if (Math.hypot(x - l.geometry[0][0], y - l.geometry[0][1]) > l.length * 1.1 + 5 + tol) continue;
     const h = nearestOnPolyline(l.geometry, x, y);

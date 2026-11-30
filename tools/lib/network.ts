@@ -1,5 +1,6 @@
 import { applySignalObservations } from './signal-obs';
 import { straightenLink } from '../../src/lib/junctionends';
+import { MinHeap } from './assign';
 import {
   cumulative,
   distToRing,
@@ -951,19 +952,19 @@ export function buildNetwork(cfg: AreaConfig, osm: Overpass): { network: Network
   for (const c of circle) special.add(c);
 
   const sig = (l: Link) => `${l.cls}|${l.name}|${l.lanes}|${l.speed.toFixed(2)}`;
+  // Live links leaving and entering each node, in the order of `links`.
   const outOf = new Map<number, Link[]>();
   const inTo = new Map<number, Link[]>();
-  const index = () => {
-    outOf.clear();
-    inTo.clear();
-    for (const l of links) {
-      if (!l.alive) continue;
-      if (!outOf.has(l.from)) outOf.set(l.from, []);
-      if (!inTo.has(l.to)) inTo.set(l.to, []);
-      outOf.get(l.from)!.push(l);
-      inTo.get(l.to)!.push(l);
-    }
+  const attach = (l: Link) => {
+    (outOf.get(l.from) ?? outOf.set(l.from, []).get(l.from)!).push(l);
+    (inTo.get(l.to) ?? inTo.set(l.to, []).get(l.to)!).push(l);
   };
+  const detach = (l: Link) => {
+    const o = outOf.get(l.from)!, i = inTo.get(l.to)!;
+    o.splice(o.indexOf(l), 1);
+    i.splice(i.indexOf(l), 1);
+  };
+  for (const l of links) if (l.alive) attach(l);
   // Merging keeps the topology (and so every id) unchanged: attributes of the merged link are length-weighted.
   const join = (a: Link, b: Link): Link => {
     const la = polylineLength(a.geometry);
@@ -985,43 +986,52 @@ export function buildNetwork(cfg: AreaConfig, osm: Overpass): { network: Network
       alive: true,
     };
   };
-  let changed = true;
-  while (changed) {
-    changed = false;
-    index();
-    for (const id of graph) {
-      if (special.has(id)) continue;
-      const ins = (inTo.get(id) ?? []).filter((l) => l.alive);
-      const outs = (outOf.get(id) ?? []).filter((l) => l.alive);
-      if (ins.length === 1 && outs.length === 1) {
-        const [a] = ins;
-        const [b] = outs;
-        if (a.rev || b.rev || a === b || a.from === b.to || sig(a) !== sig(b)) continue;
-        const m = join(a, b);
-        a.alive = b.alive = false;
-        links.push(m);
-        stats.merged++;
-        changed = true;
-        break;
-      }
-      if (ins.length === 2 && outs.length === 2 && ins.every((l) => l.rev) && outs.every((l) => l.rev)) {
-        const a = ins[0];
-        const b = outs.find((l) => l !== a.rev)!;
-        const bRev = b.rev!;
-        const aRev = a.rev!;
-        if (!b || bRev === a || a.from === b.to || sig(a) !== sig(b) || sig(aRev) !== sig(bRev)) continue;
-        const m = join(a, b);
-        const mr = join(bRev, aRev);
-        m.rev = mr;
-        mr.rev = m;
-        a.alive = b.alive = aRev.alive = bRev.alive = false;
-        links.push(m, mr);
-        stats.merged++;
-        changed = true;
-        break;
-      }
+  // Always merges at the first node of `graph` that can merge, as a rescan from the start after every merge would. A merge changes only
+  // which links touch its two outer nodes, so only they are queued again.
+  const rank = new Map<number, number>();
+  const scan = [...graph];
+  scan.forEach((id, k) => rank.set(id, k));
+  const queue = new MinHeap();
+  const requeue = (id: number) => { const k = rank.get(id); if (k !== undefined) queue.push(k, k); };
+  scan.forEach((_, k) => queue.push(k, k));
+  const mergeAt = (id: number): boolean => {
+    if (special.has(id)) return false;
+    const ins = inTo.get(id) ?? [];
+    const outs = outOf.get(id) ?? [];
+    if (ins.length === 1 && outs.length === 1) {
+      const [a] = ins;
+      const [b] = outs;
+      if (a.rev || b.rev || a === b || a.from === b.to || sig(a) !== sig(b)) return false;
+      const m = join(a, b);
+      a.alive = b.alive = false;
+      detach(a); detach(b);
+      links.push(m);
+      attach(m);
+      stats.merged++;
+      requeue(a.from); requeue(b.to);
+      return true;
     }
-  }
+    if (ins.length === 2 && outs.length === 2 && ins.every((l) => l.rev) && outs.every((l) => l.rev)) {
+      const a = ins[0];
+      const b = outs.find((l) => l !== a.rev)!;
+      const bRev = b.rev!;
+      const aRev = a.rev!;
+      if (!b || bRev === a || a.from === b.to || sig(a) !== sig(b) || sig(aRev) !== sig(bRev)) return false;
+      const m = join(a, b);
+      const mr = join(bRev, aRev);
+      m.rev = mr;
+      mr.rev = m;
+      a.alive = b.alive = aRev.alive = bRev.alive = false;
+      for (const l of [a, b, aRev, bRev]) detach(l);
+      links.push(m, mr);
+      attach(m); attach(mr);
+      stats.merged++;
+      requeue(a.from); requeue(b.to);
+      return true;
+    }
+    return false;
+  };
+  while (queue.size) mergeAt(scan[queue.pop()[1]]);
   const live = links.filter((l) => l.alive);
 
   const degOf = () => {

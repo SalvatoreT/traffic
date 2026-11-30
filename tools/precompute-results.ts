@@ -1,9 +1,10 @@
 // Precomputes the finished hour of every published proposal, for each demand period, so a shared link opens already at the end of the run.
-//   npm run data:results [-- --area rockridge] [--periods pm_peak,am_peak,midday] [--only <proposal id or key>] [--baselines-only] [--force] [--jobs 2]
+//   npm run data:results [-- --area rockridge] [--periods pm_peak,am_peak,midday] [--only <proposal id or key>] [--baselines-only] [--force] [--jobs N]
 // `--baselines-only` runs just today's traffic per period for baseline-intents.json and leaves the proposals' results and index.json alone.
 // Needs the WASM build (`npm run wasm`): the runs use the same simulator code the app runs. Writes public/data/results/<area>/<key>.json
 // and an index.json beside them, and baseline-intents.json (today's traffic by reason, for the Assumptions tab). A file is reused when its network hash, demand hash and simulator fingerprint match the current ones.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { resolve, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
@@ -25,29 +26,31 @@ const root = resolve(import.meta.dirname, '..');
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; };
 const flag = (k: string) => process.argv.includes(k);
 
-interface Job { key: string | null; period: string; interventions: Intervention[]; /** A traced run of today's traffic for the corridor table. */ trace?: boolean }
-interface Payload { network: string; demand: string; jobs: Job[] }
+interface Job { key: string | null; period: string; interventions: Intervention[]; /** A traced run of today's traffic for the corridor table; it also gives the baseline's figures. */ trace?: boolean }
+interface Payload { network: string; demand: string }
 
 if (!isMainThread) {
-  const { network, demand, jobs } = workerData as Payload;
+  const { network, demand } = workerData as Payload;
   const e = await loadEngine();
   const links = (JSON.parse(network) as Network).links;
-  for (const j of jobs) {
+  parentPort!.on('message', (j: Job | null) => {
+    if (!j) process.exit(0);
     const t0 = Date.now();
     if (j.trace) {
       const traced = traceThroughHour(e, network, demand, j.period, (l) => isLocalLink(links[l]));
-      parentPort!.postMessage({ job: j, traced, ms: Date.now() - t0 });
-      continue;
+      parentPort!.postMessage({ job: j, traced, stats: traced.stats, ms: Date.now() - t0 });
+      return;
     }
     const s = runHour(e, network, demand, j.period, j.interventions);
     const stats = { metrics: s.metrics, linkStats: s.linkStats, intentLinks: s.intentLinks, intentTrips: s.intentTrips };
     parentPort!.postMessage({ job: j, stats, ms: Date.now() - t0 });
-  }
-  process.exit(0);
+  });
+  parentPort!.postMessage(null);
+  await new Promise(() => {});
 }
 
 const area = arg('--area', 'rockridge');
-const jobsN = Math.max(1, Number(arg('--jobs', '2')));
+const jobsN = Math.max(1, Number(arg('--jobs', String(availableParallelism() - 1))));
 const only = process.argv.includes('--only') ? arg('--only', '') : null;
 const force = flag('--force');
 const baselinesOnly = flag('--baselines-only');
@@ -111,9 +114,10 @@ const haveCorridors = (p: string) => sameInputs(oldBaselines) && !!oldBaselines!
 const todo = baselinesOnly ? [] : [...wants.values()].filter((w) => force || !current(readResult(w.key)));
 const basePeriods = [...new Set([...todo.map((w) => w.period), ...(only ? [] : periods.filter((p) => force || !haveBaseline(p)))])];
 const corridorPeriods = corridorCfg && !only ? periods.filter((p) => force || !haveCorridors(p)) : [];
+// A traced run gives the same figures as an untraced one, so a period that needs both runs once, traced.
 const jobs: Job[] = [
-  ...basePeriods.map((period) => ({ key: null, period, interventions: [] as Intervention[] })),
   ...corridorPeriods.map((period) => ({ key: null, period, interventions: [] as Intervention[], trace: true })),
+  ...basePeriods.filter((p) => !corridorPeriods.includes(p)).map((period) => ({ key: null, period, interventions: [] as Intervention[] })),
   ...todo.map((w) => ({ key: w.key, period: w.period, interventions: w.interventions })),
 ];
 console.log(`${wants.size} results wanted, ${wants.size - todo.length} already current, ${todo.length} to run (${jobs.length} simulations, ${jobsN} at a time)`);
@@ -123,14 +127,16 @@ const done = new Map<string, HourStats>(); // key or `base:<period>`
 const traced = new Map<string, TracedHour>();
 const t0 = Date.now();
 await new Promise<void>((resolveAll, reject) => {
-  const queues: Job[][] = Array.from({ length: Math.min(jobsN, Math.max(1, jobs.length)) }, () => []);
-  jobs.forEach((j, i) => queues[i % queues.length].push(j));
-  let live = queues.length, finished = 0;
-  for (const q of queues) {
-    const w = new Worker(new URL(import.meta.url), { workerData: { network: simNetwork, demand: demandText, jobs: q } as Payload, execArgv: process.execArgv });
-    w.on('message', (m: { job: Job; stats?: HourStats; traced?: TracedHour; ms: number }) => {
-      if (m.traced) traced.set(m.job.period, m.traced); else done.set(m.job.key ?? `base:${m.job.period}`, m.stats!);
-      console.log(`  ${++finished}/${jobs.length} ${m.job.trace ? 'traced baseline' : m.job.key ?? 'baseline'} ${m.job.period} (${(m.ms / 1000).toFixed(0)} s)`);
+  let next = 0, live = Math.min(jobsN, Math.max(1, jobs.length)), finished = 0;
+  for (let k = live; k > 0; k--) {
+    const w = new Worker(new URL(import.meta.url), { workerData: { network: simNetwork, demand: demandText } as Payload, execArgv: process.execArgv });
+    w.on('message', (m: { job: Job; stats?: HourStats; traced?: TracedHour; ms: number } | null) => {
+      if (m) {
+        if (m.traced) traced.set(m.job.period, m.traced);
+        if (m.stats) done.set(m.job.key ?? `base:${m.job.period}`, m.stats);
+        console.log(`  ${++finished}/${jobs.length} ${m.job.trace ? 'traced baseline' : m.job.key ?? 'baseline'} ${m.job.period} (${(m.ms / 1000).toFixed(0)} s)`);
+      }
+      w.postMessage(next < jobs.length ? jobs[next++] : null);
     });
     w.on('error', reject);
     w.on('exit', () => { if (--live === 0) resolveAll(); });
