@@ -18,6 +18,8 @@ import { derivedGroupProblems, SOURCE_CALTRANS_AADT, trainingStationsPath } from
 import { corridorThroughCounts, membershipEvidenceMismatches, sameMembershipEvidence, staleMembershipMessage, throughTargetId } from './lib/through-membership';
 import { checkManifest, freezeSplit, heldStationIds, isHeldGroup, manifestSha256, manifestText, overrideObservation, tmcObservation, withheldDigest, withheldObservations, withheldStationIds, DEFAULT_RULE, type SplitManifest, type SplitStation } from './lib/lineage';
 import { createHash } from 'node:crypto';
+import { Worker } from 'node:worker_threads';
+import type { FitPeriodArgs } from './lib/fit-period-worker';
 import type { FlowType } from './lib/fit-counts';
 import { applyRecency, yearLabel, type RecencyConfig } from './lib/recency';
 import { offRampLinks, splitByRamp } from './lib/ramp-choice';
@@ -1132,16 +1134,31 @@ if (fc?.enabled) {
     }
     stationNotes.push(`assumed movement flows: ${assumedReports.map((r) => `${r.id} ${r.period} ${r.flows} flows, ${r.throughVeh.toFixed(0)} through and ${r.localVeh.toFixed(0)} local veh/h`).join('; ')}`);
   }
-  for (const per of outPeriods) {
+  const prepared = outPeriods.map((per) => {
     let cars = per.flows.filter((q) => !q.mode);
     let types = cars.map((q) => typeOf(q.origin, q.destination));
     // Round 53 D8 (off unless countFit.endAlong.seedPairs): pairs that end along a counted street are seeded before the fit, in the shipped view and only where the period has block pairs.
     const seedSwitch = fitCfg.through?.simulated?.endAlong;
     const seeded = seedSwitch?.seedPairs ? seedEndAlong(per.id, cars, types, net.nodes as never, net.links as NetLinkIn[], net.turnBans ?? [], fitCfg, typeOf) : undefined;
     if (seeded) { cars = seeded.flows as typeof cars; types = seeded.types; seedSwitch!.seeded![per.id] = seeded.keys; }
-    // The shipped fit uses every count. The cross-validation demand is the training view (a build of its own), not a first fit on the same preprocessed trips.
-    for (const q of stations) q.held = !!q.outOfFit;
-    const r = fitPeriod(per.id, cars, types, stations, net.nodes as never, net.links as NetLinkIn[], net.turnBans ?? [], fitCfg);
+    return { cars, types, seeded };
+  });
+  // The shipped fit uses every count. The cross-validation demand is the training view (a build of its own), not a first fit on the same preprocessed trips.
+  for (const q of stations) q.held = !!q.outOfFit;
+  // Each period is fitted in a worker thread of its own (FIT_WORKERS=0: one after another in this thread); the periods share no state.
+  const fitted = await Promise.all(outPeriods.map((per, i) => {
+    const fa: FitPeriodArgs = [per.id, prepared[i].cars, prepared[i].types, stations, net.nodes as never, net.links as NetLinkIn[], net.turnBans ?? [], fitCfg];
+    if (process.env.FIT_WORKERS === '0') return fitPeriod(...fa);
+    return new Promise<PeriodResult>((done, fail) => {
+      const w = new Worker(new URL('./lib/fit-period-worker.ts', import.meta.url), { workerData: fa, execArgv: ['--import', 'tsx'] });
+      w.once('message', done);
+      w.once('error', fail);
+      w.once('exit', (code) => { if (code !== 0) fail(new Error(`the ${per.id} fit worker exited with code ${code}`)); });
+    });
+  }));
+  for (const [i, per] of outPeriods.entries()) {
+    const { cars, types, seeded } = prepared[i];
+    const r = fitted[i];
     if (seeded) r.endSeed = seeded.rows;
     fitResults.push(r);
     // Debug aid: every ceiling station of the period (node, direction, pre-fit total, ceiling, final total) as JSON, one file per view and period.
