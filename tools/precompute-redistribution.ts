@@ -27,25 +27,42 @@ const log = (s: string) => process.stderr.write(`${s}\n`);
 
 interface Task { key: string; config: Record<string, unknown> }
 
-async function pool(files: AreaFiles, jobs: number, seconds: number, tasks: Task[], done: (key: string, run: TraceRun) => void): Promise<void> {
-  if (tasks.length === 0) return;
-  let next = 0, n = 0;
-  const t0 = Date.now();
-  const workers = Array.from({ length: Math.min(jobs, tasks.length) }, () => new Worker(new URL('./lib/redistribution-worker.ts', import.meta.url), { workerData: { network: files.simNetwork, demand: files.demandText }, execArgv: ['--import', 'tsx'] }));
-  await new Promise<void>((resolve, reject) => {
-    const feed = (w: Worker) => { if (next >= tasks.length) { w.postMessage(null); return; } const id = next++; w.postMessage({ id, config: tasks[id].config, seconds }); };
-    for (const w of workers) {
-      w.on('message', (m: { id: number; error?: string; requests: Float64Array; events: Uint32Array; summary: string; metrics: string }) => {
-        if (m.error) { reject(new Error(m.error)); return; }
-        done(tasks[m.id].key, { requests: m.requests, events: m.events, summary: JSON.parse(m.summary) as TraceSummary, metrics: JSON.parse(m.metrics) as Record<string, unknown> });
-        log(`  ${++n}/${tasks.length} runs, ${Math.round((Date.now() - t0) / 1000)} s`);
-        if (n === tasks.length) resolve(); else feed(w);
+interface Pool { run(seconds: number, tasks: Task[], done: (key: string, run: TraceRun) => void): Promise<void>; close(): Promise<void> }
+
+/** Worker threads kept for the whole run: each loads the engine and the inputs once. */
+function makePool(files: AreaFiles, jobs: number): Pool {
+  type Reply = { id: number; error?: string; requests: Float64Array; events: Uint32Array; summary: string; metrics: string };
+  const workers: Worker[] = [];
+  let onReply: ((w: Worker, m: Reply) => void) | null = null;
+  let onError: ((e: Error) => void) | null = null;
+  const spawn = () => {
+    const w = new Worker(new URL('./lib/redistribution-worker.ts', import.meta.url), { workerData: { network: files.simNetwork, demand: files.demandText }, execArgv: ['--import', 'tsx'] });
+    w.on('message', (m: Reply) => onReply?.(w, m));
+    w.on('error', (e) => onError?.(e));
+    workers.push(w);
+  };
+  return {
+    async run(seconds, tasks, done) {
+      if (tasks.length === 0) return;
+      while (workers.length < Math.min(jobs, tasks.length)) spawn();
+      let next = 0, n = 0;
+      const t0 = Date.now();
+      await new Promise<void>((resolve, reject) => {
+        const feed = (w: Worker) => { if (next >= tasks.length) return; const id = next++; w.postMessage({ id, config: tasks[id].config, seconds }); };
+        onError = reject;
+        onReply = (w, m) => {
+          if (m.error) { reject(new Error(m.error)); return; }
+          done(tasks[m.id].key, { requests: m.requests, events: m.events, summary: JSON.parse(m.summary) as TraceSummary, metrics: JSON.parse(m.metrics) as Record<string, unknown> });
+          log(`  ${++n}/${tasks.length} runs, ${Math.round((Date.now() - t0) / 1000)} s`);
+          if (n === tasks.length) resolve(); else feed(w);
+        };
+        for (const w of workers) feed(w);
       });
-      w.on('error', reject);
-      feed(w);
-    }
-  });
-  await Promise.all(workers.map((w) => w.terminate()));
+      onReply = null;
+      onError = null;
+    },
+    close: async () => { await Promise.all(workers.map((w) => w.terminate())); },
+  };
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
@@ -98,7 +115,8 @@ async function main() {
   const seconds = todo[0].seconds;
   if (todo.some((w) => w.seconds !== seconds)) throw new Error('Proposals with different run lengths cannot share baselines.');
   log(`Today's traffic: ${baseKeys.length} runs`);
-  await pool(files, jobs, seconds, baseKeys.map((k) => { const [period, seed] = k.split(':'); return { key: k, config: { seed: Number(seed), period, interventions: [] } }; }), (k, r) => byPeriodSeed.set(k, r));
+  const pool = makePool(files, jobs);
+  await pool.run(seconds, baseKeys.map((k) => { const [period, seed] = k.split(':'); return { key: k, config: { seed: Number(seed), period, interventions: [] } }; }), (k, r) => byPeriodSeed.set(k, r));
 
   for (const w of todo) {
     log(`${w.g.id}/${w.p.id}: ${w.ivs.length} interventions, ${w.seeds.length} seeds`);
@@ -112,7 +130,7 @@ async function main() {
         return [{ iv, i, centers, selector }];
       });
     const acc = traced.map(() => ({ used: 0, side: 0, arterial: 0, removed: 0, unroutable: 0, waiting: 0, unmatched: 0, routes: new Map<string, number>(), samples: new Map<number, Map<string, number[]>>(), blocks: new Map<number, number>() }));
-    await pool(files, jobs, seconds, w.seeds.map((seed) => ({ key: String(seed), config: { seed, period: w.period, interventions: w.ivs } })), (k, run) => {
+    await pool.run(seconds, w.seeds.map((seed) => ({ key: String(seed), config: { seed, period: w.period, interventions: w.ivs } })), (k, run) => {
       const base = byPeriodSeed.get(`${w.period}:${k}`)!;
       traced.forEach((t, j) => {
         const d = displacement({ baseline: base, scenario: run, selector: t.selector, seconds, geo, centers: t.centers, isLocal, blockOf: index.blockOfLink });
@@ -148,6 +166,7 @@ async function main() {
     await writeFileAtomic(w.path, `${JSON.stringify(out)}\n`);
     log(`  wrote ${redistributionUrl(area, w.g.id, w.p.id)} (${items.length} items), ${Math.round((Date.now() - t0) / 1000)} s so far`);
   }
+  await pool.close();
   log(`Done in ${Math.round((Date.now() - t0) / 1000)} s`);
 }
 
