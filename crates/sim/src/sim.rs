@@ -451,6 +451,7 @@ pub struct Simulation {
     epoch: u32,
     next_epoch_t: f64,
     st: Stats,
+    /// Rolling per-link bins (`bin_*`), bin-major: index `bin * n_links + link`.
     bin_flow: Vec<f32>,
     /// Per-link totals since t = 0 (not rolling): exits, cut-through exits, vehicle seconds, speed-weighted vehicle seconds.
     cum: Vec<[f32; 4]>,
@@ -1312,10 +1313,11 @@ impl Simulation {
         for l in 0..nl {
             let (mut f, mut c, mut vt, mut vs) = (0.0, 0.0, 0.0, 0.0);
             for b in 0..NBINS {
-                f += self.bin_flow[l * NBINS + b];
-                c += self.bin_ct[l * NBINS + b];
-                vt += self.bin_vt[l * NBINS + b];
-                vs += self.bin_vs[l * NBINS + b];
+                let i = b * nl + l;
+                f += self.bin_flow[i];
+                c += self.bin_ct[i];
+                vt += self.bin_vt[i];
+                vs += self.bin_vs[i];
             }
             let nlanes = self.topo.nlanes(l);
             let mut count = 0usize;
@@ -1709,12 +1711,9 @@ impl Simulation {
         let b = ((self.t / BIN_S) as usize) % NBINS;
         if b != self.cur_bin {
             self.cur_bin = b;
-            for l in 0..self.topo.n_links {
-                let i = l * NBINS + b;
-                self.bin_flow[i] = 0.0;
-                self.bin_ct[i] = 0.0;
-                self.bin_vt[i] = 0.0;
-                self.bin_vs[i] = 0.0;
+            let row = b * self.topo.n_links..(b + 1) * self.topo.n_links;
+            for bins in [&mut self.bin_flow, &mut self.bin_ct, &mut self.bin_vt, &mut self.bin_vs] {
+                bins[row.clone()].fill(0.0);
             }
         }
         if self.t >= self.next_epoch_t {
@@ -2227,7 +2226,7 @@ impl Simulation {
             return;
         }
         let wf = w as f32;
-        let bi = l * NBINS + self.cur_bin;
+        let bi = self.cur_bin * self.topo.n_links + l;
         if v < 1.0 {
             self.d_link_stopped[l] += wf;
         }
@@ -3066,7 +3065,7 @@ impl Simulation {
         if self.trace.is_some() {
             self.trace_exit(self.vehs[vid as usize].uid, l);
         }
-        let bi = l * NBINS + self.cur_bin;
+        let bi = self.cur_bin * self.topo.n_links + l;
         self.bin_flow[bi] += 1.0;
         if self.t >= 0.0 {
             self.cum[l][0] += 1.0;
