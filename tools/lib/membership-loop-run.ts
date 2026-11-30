@@ -15,7 +15,7 @@ export type View = 'shipped' | 'training';
 export interface LoopOptions { root: string; area: string; views: View[]; periods: string[]; seeds: number[]; iterations: number; jobs: number; dir: string; configPath: string; resume: boolean; /** Stations to follow pass by pass (report only). */ watch?: WatchFile }
 export interface CalibrateJob { period: string; seed: number; demand: string; out: string }
 export interface Runner {
-  build(view: View, logFile: string): void;
+  build(view: View, logFile: string): void | Promise<void>;
   calibrate(jobs: CalibrateJob[], concurrency: number, logDir: string): Promise<void>;
 }
 export interface LoopPaths { config: string; demand: Record<View, string>; report: Record<View, string>; stations: string; membership: Record<View, string>; membershipConfig: Record<View, string>; split: string; network: string; /** Round 51 sub-switches of the simulatedMembership entry. */ blocks: BlockSwitches; /** Round 52 sub-switch routeWeightPerBlock. */ routeWeight?: boolean; /** Round 53 sub-switch endAlong. */ endAlong?: boolean; /** Round 53 D8 countFit.endAlong.seedPairs. */ seedPairs?: boolean }
@@ -104,23 +104,31 @@ export async function runLoop(o: LoopOptions, r: Runner, log: (s: string) => voi
     }
     return res;
   };
-  const build = async (id: string, view: View, k: number, final: boolean) => {
-    await once(id, () => {
-      r.build(view, join(o.dir, 'logs', `${id}.log`));
-      if (hashFile(p.config) !== configSha) throw new Error('the demand config changed during the loop; membership evidence is tied to its hash');
-      const s = hashFile(p.stations);
-      if (state.stationsSha && s !== state.stationsSha) throw new Error('the stations file changed between builds; membership evidence is tied to its hash');
-      if (view === 'shipped') state.stationsSha = s;
-      verify(view, k, k === 0 && !final ? 'first' : 'pooled', final);
-      const rp = p.report[view], stem = basename(rp, '.md'), dst = join(o.dir, 'fits', id);
-      mkdirSync(dst, { recursive: true });
-      for (const f of readdirSync(dirname(rp))) if (f === basename(rp) || (f.startsWith(`${stem}.stations-`) && f.endsWith('.md'))) copyFileSync(join(dirname(rp), f), join(dst, f));
-    });
+  const runBuild = (id: string, view: View) => r.build(view, join(o.dir, 'logs', `${id}.log`));
+  const checkBuild = (id: string, view: View, k: number, final: boolean) => {
+    if (hashFile(p.config) !== configSha) throw new Error('the demand config changed during the loop; membership evidence is tied to its hash');
+    const s = hashFile(p.stations);
+    if (state.stationsSha && s !== state.stationsSha) throw new Error('the stations file changed between builds; membership evidence is tied to its hash');
+    if (view === 'shipped') state.stationsSha = s;
+    verify(view, k, k === 0 && !final ? 'first' : 'pooled', final);
+    const rp = p.report[view], stem = basename(rp, '.md'), dst = join(o.dir, 'fits', id);
+    mkdirSync(dst, { recursive: true });
+    for (const f of readdirSync(dirname(rp))) if (f === basename(rp) || (f.startsWith(`${stem}.stations-`) && f.endsWith('.md'))) copyFileSync(join(dirname(rp), f), join(dst, f));
+  };
+  const build = (id: string, view: View, k: number, final: boolean) => once(id, async () => { await runBuild(id, view); checkBuild(id, view, k, final); });
+  // From pass 1 on the stations file the shipped build writes is the one pass 0 wrote (checkBuild stops the loop otherwise), so the views build side by side; the checks run in view order.
+  const buildViews = async (k: number) => {
+    const ids = o.views.map((v) => `i${k}-${v}-build`);
+    if (k < 1 || o.views.length < 2 || ids.some((id) => state.done.includes(id))) return;
+    for (const id of ids) log(`start ${id}`);
+    await Promise.all(o.views.map((v, i) => runBuild(ids[i], v)));
+    for (const [i, v] of o.views.entries()) { checkBuild(ids[i], v, k, false); state.done.push(ids[i]); save(); }
   };
 
   for (let k = 0; k < o.iterations; k++) {
+    await buildViews(k);
     for (const v of o.views) {
-      await build(`i${k}-${v}-build`, v, k, false);
+      if (k < 1 || o.views.length < 2 || !state.done.includes(`i${k}-${v}-build`)) await build(`i${k}-${v}-build`, v, k, false);
       mkdirSync(bin(v, k), { recursive: true });
       if (!existsSync(join(bin(v, k), 'demand.json'))) copyFileSync(p.demand[v], join(bin(v, k), 'demand.json'));
       await once(`i${k}-${v}-runs`, async () => {

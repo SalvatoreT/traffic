@@ -63,14 +63,18 @@ if (argv.includes('--dry-run')) {
 loopPaths(root, opts.configPath, cfg);
 const bin = process.env.CALIBRATE_BIN ? resolve(process.env.CALIBRATE_BIN) : resolve(root, 'target/release/calibrate');
 if (!existsSync(bin)) { console.error(`${bin} is not built (cargo build --release -p traffic-sim --bin calibrate)`); process.exit(1); }
+// The builds run fingerprint and pedestrian_routes from target/release, so they are built here once instead of through `cargo run` in every build.
+if (spawnSync('cargo', ['build', '--quiet', '--release', '-p', 'traffic-sim', '--bin', 'fingerprint', '--bin', 'pedestrian_routes'], { cwd: root, stdio: 'inherit' }).status !== 0) { console.error('cargo build of fingerprint and pedestrian_routes failed'); process.exit(1); }
 
 const runner: Runner = {
-  build(view, logFile) {
+  async build(view, logFile) {
     mkdirSync(resolve(logFile, '..'), { recursive: true });
     const fd = openSync(logFile, 'w');
-    const r = spawnSync('npx', ['tsx', 'tools/build-demand.ts', ...(view === 'training' ? ['--view', 'training'] : [])], { cwd: root, stdio: ['ignore', fd, fd] });
+    const code = await new Promise<number | null>((done) => {
+      spawn('npx', ['tsx', 'tools/build-demand.ts', ...(view === 'training' ? ['--view', 'training'] : [])], { cwd: root, stdio: ['ignore', fd, fd], env: { ...process.env, TRAFFIC_SIM_BIN_DIR: resolve(root, 'target/release') } }).on('close', done);
+    });
     closeSync(fd);
-    if (r.status !== 0) throw new Error(`demand build (${view}) failed; see ${logFile}`);
+    if (code !== 0) throw new Error(`demand build (${view}) failed; see ${logFile}`);
   },
   // `--seeds` hands every child the same --select-od path, so each seed is its own process.
   async calibrate(jobs: CalibrateJob[], concurrency: number, logDir: string) {

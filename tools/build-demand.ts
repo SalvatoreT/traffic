@@ -38,6 +38,10 @@ import { countDirectionForInflow, reverseCountDirection, type CountDirection } f
 // frozen split's held groups (and the aggregate counts that overlap held blocks) are removed from every count-derived step, preprocessing included, and the result goes to
 // `countFit.validation.demandOutput`. `--freeze-split` writes the split manifest from structure and stops. `--out-root DIR` redirects every output file under DIR.
 const cliArgs = process.argv.slice(2);
+// A simulator binary: run from TRAFFIC_SIM_BIN_DIR when the caller built it already (tools/membership-loop.ts), else through cargo, which builds it first.
+const simBin = (name: string, args: string[], opt: { input?: string; maxBuffer?: number } = {}): string => (process.env.TRAFFIC_SIM_BIN_DIR
+  ? execFileSync(join(process.env.TRAFFIC_SIM_BIN_DIR, name), args, { ...opt, encoding: 'utf8' })
+  : execFileSync('cargo', ['run', '--quiet', '--release', '--bin', name, ...(args.length ? ['--', ...args] : [])], { ...opt, encoding: 'utf8' }));
 const sha = (path: string): string | null => (existsSync(path) ? createHash('sha256').update(readFileSync(path)).digest('hex') : null);
 const cliOpt = (k: string) => { const i = cliArgs.indexOf(k); return i >= 0 ? cliArgs[i + 1] : undefined; };
 const cfgPath = cliArgs.find((a, i) => !a.startsWith('--') && !['--view', '--split', '--out-root'].includes(cliArgs[i - 1] ?? '')) ?? 'data/demand/rockridge.config.json';
@@ -81,7 +85,7 @@ const periodIds: string[] = cfg.periods.map((p: { id: string }) => p.id);
 // Measured control delay per approach (round 44): the file of this view, used only when its network, view and simulator match this build; a file that does not match is reported, never used silently.
 const cdCfg = cfg.countFit?.enabled ? cfg.countFit.assignment?.controlDelays as { file: string; trainingFile: string } | undefined : undefined;
 const cdPath = cdCfg ? (training ? cdCfg.trainingFile : cdCfg.file) : undefined;
-const cdLoad = readControlDelays(cdPath, { area: cfg.area, view, network: createHash('sha256').update(readFileSync(cfg.network)).digest('hex'), simulator: cdPath && existsSync(cdPath) ? execFileSync('cargo', ['run', '--quiet', '--release', '--bin', 'fingerprint'], { encoding: 'utf8' }).trim() : '' });
+const cdLoad = readControlDelays(cdPath, { area: cfg.area, view, network: createHash('sha256').update(readFileSync(cfg.network)).digest('hex'), simulator: cdPath && existsSync(cdPath) ? simBin('fingerprint', []).trim() : '' });
 if (cdLoad.used === false && cdLoad.reason) console.warn(`control delays: ${cdLoad.reason}`);
 const controlDelays: ControlDelayFile | undefined = cdLoad.used ? cdLoad.file : undefined;
 const lastPeriod = 'pm_peak';
@@ -953,7 +957,7 @@ function loadThrough(fc: { stationsOutput?: string; endAlong?: { weight: number;
     const evidence = {
       view, network: sha(cfg.network) ?? '', split: manifestHash ?? '', config: sha(cfgPath) ?? '', stations: stationPath ? sha(stationPath) ?? '' : '',
       targets: sha(tt.targets) ?? '', countFile: vc?.enabled ? sha(vc.file) ?? '' : '', stationCountVersion: 2, ...(training && manifest ? { withheld: withheldDigest(manifest) } : {}),
-      simulator: j.evidence?.stationCountVersion === 2 ? execFileSync('cargo', ['run', '--quiet', '--release', '--bin', 'fingerprint'], { encoding: 'utf8' }).trim() : '',
+      simulator: j.evidence?.stationCountVersion === 2 ? simBin('fingerprint', []).trim() : '',
     };
     if (j.network === net.id && sameMembershipEvidence(j.evidence, evidence)) { measured = j.periods; notes.push(`Simulated membership from ${membershipFile} (${view} view)`); }
     else if (sm) { console.error(staleMembershipMessage(membershipFile, j.network === net.id ? [] : ['network id'], membershipEvidenceMismatches(j.evidence, evidence), j.evidence, evidence)); process.exit(1); }
@@ -1218,9 +1222,7 @@ if (cfg.active) {
     pedestrianRoutes: (pairs, station) => {
       if (!pairs.length) return [];
       const input = JSON.stringify({ pairs, station });
-      const result = execFileSync('cargo', ['run', '--quiet', '--release', '--bin', 'pedestrian_routes', '--', cfg.network], {
-        input, encoding: 'utf8', maxBuffer: 1024 * 1024 + pairs.length * 12,
-      });
+      const result = simBin('pedestrian_routes', [cfg.network], { input, maxBuffer: 1024 * 1024 + pairs.length * 12 });
       return JSON.parse(result);
     },
     cfg: cfg.active, count: countNode && counts.length ? { node: countNode.id, pedestrian: mean('pedestrian'), bicycle: mean('bicycle') } : null,
