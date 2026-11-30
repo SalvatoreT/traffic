@@ -200,6 +200,8 @@ interface CountView {
   stations: CountStation[];
   report: CountReport;
   routeDiagrams: NonNullable<CountFile['routeDiagrams']>;
+  /** Whole-street routes the training view withholds, with the entry and exit links whose block counts bound their through volume (`tripEnds`). Empty in the shipped view. */
+  withheldRoutes: { id: string; first: number; last: number }[];
 }
 
 /** `withheld`: station ids the training view leaves out (held blocks and the aggregates that overlap them). Structure, mapping and the held flags are computed on the whole file first, so the same blocks are held in both views. */
@@ -308,6 +310,7 @@ export function countStations(file: CountFile, net: CNet, cfg: CountConfig, peri
   }
   for (const o of ov) { const e = routeRows.get(`${o.street}|${o.direction}`); if (e) { if (o.am !== undefined) e.am = o.am; if (o.pm !== undefined) e.pm = o.pm; notes.push(`full route ${o.street} ${o.direction}: ${o.reason}`); } }
   const trainingRoutes = new Set<string>();
+  const withheldRoutes: CountView['withheldRoutes'] = [];
   for (const [key, e] of routeRows) {
     const route = resolveBlock(net.links, nodes, e.street, e.direction, [endA, endB]);
     if (!route.links.length || route.note.startsWith('FALLBACK')) {
@@ -317,7 +320,7 @@ export function countStations(file: CountFile, net: CNet, cfg: CountConfig, peri
     const links = route.links.map((i) => net.links[i].id);
     const first = links[0], last = links[links.length - 1];
     const id = `count route ${first}>${last}`;
-    if (!withheld?.has(id)) trainingRoutes.add(key);
+    if (!withheld?.has(id)) trainingRoutes.add(key); else withheldRoutes.push({ id, first, last });
     const target: Record<string, number> = {};
     if (e.am) target[per('am')] = e.am;
     if (e.pm) target[per('pm')] = e.pm;
@@ -339,8 +342,10 @@ export function countStations(file: CountFile, net: CNet, cfg: CountConfig, peri
     const link = cands.length === 1 ? cands[0].id : null;
     if (link === null) { notes.push(`entry ${a.at.join(' / ')}: ${cands.length ? 'several' : 'no'} link(s) of ${st} start at ${art}`); continue; }
     const hit = rep.entries.find((x) => x.link === link);
-    const blk = withheld?.has(blockObservation(link)) ? undefined : byLink.get(link);
-    const counted: Record<string, number | null> = { [per(a.period)]: a.in ?? (a.period === 'pm' ? blk?.pm?.vehicles ?? null : blk?.am?.vehicles ?? null) };
+    const entryWithheld = !!withheld?.has(blockObservation(link));
+    const blk = entryWithheld ? undefined : byLink.get(link);
+    // The access-point count of an entry whose block the training view withholds is not used either: it is the same traffic.
+    const counted: Record<string, number | null> = { [per(a.period)]: (entryWithheld ? null : a.in) ?? (a.period === 'pm' ? blk?.pm?.vehicles ?? null : blk?.am?.vehicles ?? null) };
     if (hit) { Object.assign(hit.counted, counted); continue; }
     rep.entries.push({ side: a.side, label: `${a.at.join(' / ')}`, link, counted, source: a.inSource ?? (a.in == null && blk ? 'block count of the entry block' : '') });
   }
@@ -349,7 +354,7 @@ export function countStations(file: CountFile, net: CNet, cfg: CountConfig, peri
   // For training, use only diagrams whose route has verified support in the split.
   const routeDiagrams = withheld ? diagrams.filter((d) => trainingRoutes.has(`${d.street}|${d.direction}`)) : diagrams;
   if (withheld) notes.push(`Trip-end estimates use ${routeDiagrams.length} of ${diagrams.length} route diagrams with eligible route observations in the training view.`);
-  return { stations: withheld ? stations.filter((s) => !withheld.has(s.id)) : stations, report: rep, routeDiagrams };
+  return { stations: withheld ? stations.filter((s) => !withheld.has(s.id)) : stations, report: rep, routeDiagrams, withheldRoutes };
 }
 
 /** Whether a movement or route station covers a held-out block. */
@@ -413,13 +418,18 @@ export function tripEnds(res: CountView, net: CNet, periods: PeriodMap, cfg?: Pi
     const id = periods[p];
     const entries = inF.values.reduce((a, v) => a + v[p], 0), exits = outF.values.reduce((a, v) => a + v[p], 0);
     const filled = [...inF.filled.filter((q) => q.period === p).map((q) => `${ents[q.index].label} entering`), ...outF.filled.filter((q) => q.period === p).map((q) => `${ents[q.index].label} leaving`)];
-    const counted = res.stations.filter((s) => s.family === 'route').reduce((a, s) => a + (s.target[id] ?? 0), 0);
+    // A whole-street route the training view withholds still carries cars: its through volume lies in [0, min(entry block, exit block)]. ASSUMPTION: the midpoint of that
+    // interval, from the two end blocks the split never holds. Zero would turn every cut-through car into a local trip end.
+    const bounds = res.withheldRoutes.flatMap((r) => { const e = blk.get(r.first)?.target[id], x = blk.get(r.last)?.target[id]; return e != null && x != null ? [{ entry: e, through: 0.5 * Math.min(e, x) }] : []; });
+    const counted = res.stations.filter((s) => s.family === 'route').reduce((a, s) => a + (s.target[id] ?? 0), 0) + bounds.reduce((a, b) => a + b.through, 0);
     let extra = 0;
     const ot = cfg?.otherThrough;
     if (ot && ot.scale > 0) {
       const rows = res.routeDiagrams.filter((r) => r.period === p && r.tableTotals.drivingEntireRoute > 0);
       const enter = rows.reduce((a, r) => a + r.tableTotals.enteringAtStart, 0);
-      const share = enter > 0 ? rows.reduce((a, r) => a + r.tableTotals.drivingEntireRoute, 0) / enter : 0;
+      // With no eligible diagram (the training view), the same midpoint estimate gives the share: estimated through over the entry-block volume of the withheld routes (ASSUMPTION).
+      const entryVol = bounds.reduce((a, b) => a + b.entry, 0);
+      const share = enter > 0 ? rows.reduce((a, r) => a + r.tableTotals.drivingEntireRoute, 0) / enter : rows.length === 0 && entryVol > 0 ? bounds.reduce((a, b) => a + b.through, 0) / entryVol : 0;
       let base = 0;
       ents.forEach((e, i) => { if (ot.entries.some((k) => e.label.includes(k))) base += inF.values[i][p]; });
       extra = share * ot.scale * base;

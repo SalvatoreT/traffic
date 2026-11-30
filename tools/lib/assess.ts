@@ -196,16 +196,22 @@ export function scoreStations(runs: SeedRun[], file: StationFile, period: string
  * The derived targets of a period in a table of their own (change derived-targets-not-judged): the target as an hourly equivalent, the simulator's mean on the shipped demand and on
  * the cross-validation demand (both fit them), and GEH. Nothing here is judged. Gate stations have no link and are counted in a closing sentence.
  */
-export function derivedTargetLines(sc: StationScore, scCv: StationScore | null, file: StationFile, period: string): string[] {
+export function derivedTargetLines(sc: StationScore, scCv: StationScore | null, file: StationFile, period: string, cvFile: StationFile | null = null): string[] {
   const rows = sc.cases.filter((c) => c.dailyTotal).sort((a, b) => b.counted - a.counted || a.label.localeCompare(b.label));
   const gates = file.stations.filter((q) => isDerivedTarget(q) && !q.links.length && q.target[period] > 0).length;
   if (!rows.length && !gates) return [];
-  const cv = new Map((scCv?.cases ?? []).map((c) => [c.stationId, c]));
+  const cvTarget = new Map((cvFile?.stations ?? []).map((q) => [q.id, q.target[period]]));
+  // The training build makes its own target for a station whose sibling it splits off (the ramp remainder); the cross-validation demand is scored against that one.
+  const cv = new Map((scCv?.cases ?? []).map((c) => {
+    const t = cvTarget.get(c.stationId);
+    return [c.stationId, t !== undefined && Number.isFinite(t) ? { ...c, ...evaluateCases([{ id: c.stationId, modeled: c.modeled, counted: t, held: false }])[0] } : c] as const;
+  }));
   const f1 = (x: number) => (Number.isFinite(x) ? x.toFixed(1) : '-');
-  const out = ['', `Targets ${DERIVED_TARGET_PHRASE}. Each is a Caltrans AADT or ramp ADT times an assumed peak-hour factor and directional split (ASSUMPTION), so the figure below is an hourly equivalent and not a count. The station is in the demand fit in both views and is never held out. GEH is shown for information. [FHWA-TMG2022] [CaltransAADT]`, '', '| Station | Source and count year | Target, hourly equivalent (veh/h) | Simulated, shipped demand | GEH | Simulated, cross-validation demand | GEH | Status |', '| --- | --- | --- | --- | --- | --- | --- | --- |'];
+  const out = ['', `Targets ${DERIVED_TARGET_PHRASE}. Each is a Caltrans AADT or ramp ADT times an assumed peak-hour factor and directional split (ASSUMPTION), so the figure below is an hourly equivalent and not a count. The station is in the demand fit in both views and is never held out. GEH is shown for information; the cross-validation column is scored against the target the training build fitted, printed beside the shipped one when they differ. [FHWA-TMG2022] [CaltransAADT]`, '', '| Station | Source and count year | Target, hourly equivalent (veh/h) | Simulated, shipped demand | GEH | Simulated, cross-validation demand | GEH | Status |', '| --- | --- | --- | --- | --- | --- | --- | --- |'];
   for (const c of rows) {
     const o = cv.get(c.stationId);
-    out.push(`| ${c.label} | ${c.source ?? '-'} ${c.year ?? ''} | ${Math.round(c.counted)} | ${Math.round(c.modeled)} | ${f1(c.geh)} | ${o ? Math.round(o.modeled) : '-'} | ${o ? f1(o.geh) : '-'} | ${DERIVED_TARGET_PHRASE} |`);
+    const tc = o && Math.round(o.counted) !== Math.round(c.counted) ? ` (training target ${Math.round(o.counted)})` : '';
+    out.push(`| ${c.label} | ${c.source ?? '-'} ${c.year ?? ''} | ${Math.round(c.counted)}${tc} | ${Math.round(c.modeled)} | ${f1(c.geh)} | ${o ? Math.round(o.modeled) : '-'} | ${o ? f1(o.geh) : '-'} | ${DERIVED_TARGET_PHRASE} |`);
   }
   const ok = (r: { gehOk: boolean }[]) => r.filter((c) => c.gehOk).length;
   const cvRows = rows.map((c) => cv.get(c.stationId)).filter((c): c is NonNullable<typeof c> => !!c);

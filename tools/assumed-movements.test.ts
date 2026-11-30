@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assignMsa, buildGraph, type ALink, type ANode } from './lib/assign';
-import { assumedMovementFlows, belowMinReport, withAlternatives, type IntentCfg } from './lib/assumed-movements';
+import { assumedMovementFlows, belowMinReport, prepareAssumedMovement, withAlternatives, type IntentCfg } from './lib/assumed-movements';
 import { fitToCounts, type Constraint, type FlowType } from './lib/fit-counts';
 
 // Two ways from O (0) to D (1): the direct arterial (links 0 and 1 through X) and a slightly longer way over Y (links 2 and 3, the movement 2 -> 3).
@@ -119,6 +119,40 @@ describe('assumed movement flows', () => {
       const none = assumedMovementFlows({ ...base, intents }, 2, 3, 60, 'pm', seed, g2, () => false, grp, 1, 99);
       expect(none.flows).toHaveLength(0);
       expect(none.report.intents![0].note).toMatch(/whole street/);
+    });
+    describe('training view: shares derived from a withheld whole-street count', () => {
+      const wholeIntents = (n: number, s: number) => [{ id: 'a', label: 'north', fromGroup: 'north', toGroup: 'fw', share: s, basis: 't', wholeStreet: true }, { id: 'b', label: 'south', fromGroup: 'south', toGroup: 'fw', share: n, basis: 't', wholeStreet: true }];
+      const mvOf = (s1: number, s2: number) => ({ ...base, id: 'colby', wholeStreet: 'Pine Street NB', sharesFrom: ['count route 0>6'], intents: wholeIntents(s2, s1) });
+      const firstOf = (ws: string) => (ws === 'Pine Street NB' ? 4 : undefined);
+      const flowsOf = (mv: ReturnType<typeof mvOf>, training: boolean, withheld: string[]) => {
+        const p = prepareAssumedMovement(mv, { training, withheld: new Set(withheld), firstOf });
+        return { p, r: assumedMovementFlows(p.mv, 2, 3, 60, 'pm', seed, g2, () => false, grp, 1, p.first) };
+      };
+      it('resolves the first link from the topology, so a withheld route does not drop the movement', () => {
+        const { p } = flowsOf(mvOf(0.5, 0.3), true, ['count route 0>6']);
+        expect(p.first).toBe(4);
+        expect(() => prepareAssumedMovement(mvOf(0.5, 0.3), { training: true, withheld: new Set(), firstOf: () => undefined })).toThrow(/no directed street path/);
+      });
+      it('replaces the configured intents by one neutral intent over the union of their groups', () => {
+        const { p } = flowsOf(mvOf(0.5, 0.3), true, ['count route 0>6']);
+        expect(p.mv.intents).toHaveLength(1);
+        expect(p.mv.intents[0]).toMatchObject({ share: 1, wholeStreet: false, fromGroup: ['north', 'south'], toGroup: ['fw'] });
+        expect(p.note).toMatch(/neutral/);
+      });
+      it('lets the configured shares have no effect on the training flows', () => {
+        const a = flowsOf(mvOf(0.5, 0.3), true, ['count route 0>6']).r.flows, b = flowsOf(mvOf(0.1, 0.8), true, ['count route 0>6']).r.flows;
+        expect(a).toEqual(b);
+        expect(a.reduce((s, f) => s + f.vehPerHour, 0)).toBeCloseTo(60, 2);
+        // the shipped view keeps the configured shares
+        const s1 = flowsOf(mvOf(0.5, 0.3), false, ['count route 0>6']), s2 = flowsOf(mvOf(0.1, 0.8), false, ['count route 0>6']);
+        expect(s1.r.flows).not.toEqual(s2.r.flows);
+        expect(s1.p.mv.intents).toHaveLength(2);
+      });
+      it('keeps the configured shares when the declared source is not withheld, and for a movement that declares none', () => {
+        expect(flowsOf(mvOf(0.5, 0.3), true, ['count route 9>9']).p.mv.intents).toHaveLength(2);
+        const { sharesFrom: _, ...none } = mvOf(0.5, 0.3);
+        expect(prepareAssumedMovement(none, { training: true, withheld: new Set(['count route 0>6']), firstOf }).mv.intents).toHaveLength(2);
+      });
     });
     it('scales a volume given in veh/h with the movement count of the period, and reports an intent with no candidate flow', () => {
       const intents = [{ id: 'a', label: 'a', fromGroup: 'north', toGroup: 'fw', vehPerHour: 20, basis: 't' }, { id: 'b', label: 'b', fromGroup: 'south', toGroup: 'west', share: 0.1, basis: 't' }];

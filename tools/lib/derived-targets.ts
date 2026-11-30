@@ -15,6 +15,9 @@ export const DERIVED_TARGET_PHRASE = 'derived from a daily total, not judged';
 /** True for a station whose target is derived from a daily total. */
 export const isDerivedTarget = (s: { source?: string | null }): boolean => DAILY_TOTAL_SOURCES.has(s.source ?? '');
 
+/** Where the training build writes its own station targets, beside the cross-validation demand (`<area>.demand.json` -> `<area>.stations.json`). */
+export const trainingStationsPath = (demandOutput: string | undefined): string | null => (demandOutput ? demandOutput.replace(/\.demand\.json$/, '') + '.stations.json' : null);
+
 /** The rule in one paragraph, shared by the reports. */
 export const DERIVED_TARGET_RULE = 'A target computed from a daily total (a Caltrans AADT or ramp ADT) times an assumed peak-hour factor and directional split is not an hourly count. It stays in the demand fit as an input, in every view, and it is never held out. It is reported in its own table and is not counted in the fitted or held-out pass rates, which are judged on hourly counts only.';
 

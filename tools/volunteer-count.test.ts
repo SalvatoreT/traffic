@@ -124,13 +124,39 @@ describe('count stations', () => {
     const held = new Set(['count route 0>6']);
     const run = (withheld?: Set<string>) => tripEnds(countStations(f, net, options, periods, volumes, withheld), net, periods, options).pm;
     const training = run(held);
-    expect(training.through).toBe(20 + 100 * 20 / 50);
+    expect(training.through).toBe(20 + 50 + 100 * 20 / 50);
     const shipped = run();
     expect(shipped.through).toBe(60 + 100 * 70 / 160);
     f.fullRoute!.rows[0].vehicles = 90;
     f.routeDiagrams[0].tableTotals = { enteringAtStart: 120, drivingEntireRoute: 90 };
     expect(run(held)).toEqual(training);
     expect(run()).not.toEqual(shipped);
+  });
+  it('estimates through for withheld routes as half the smaller end block, from nothing a held count can move', () => {
+    const f = file();
+    const periods = { am: 'am', pm: 'pm' };
+    const volumes = { am: 0.85, pm: 1 };
+    const options = { ...cfg, otherThrough: { entries: ['Ridge Road'], scale: 1 } };
+    f.accessPoints = [{ at: ['Ridge Road', 'Pine Street'], side: 'south', period: 'pm', in: 100 }];
+    f.routeDiagrams = [{ street: 'Pine Street', direction: 'NB', period: 'pm', tableTotals: { enteringAtStart: 100, drivingEntireRoute: 40 } }];
+    const all = new Set(['count route 0>6', 'count route 7>1']);
+    const run = (ff: CountFile) => tripEnds(countStations(ff, net, options, periods, volumes, all), net, periods, options).pm;
+    const base = run(f);
+    // NB: entry block 100, exit block 130; SB: entry 50, exit 80. No diagram is eligible, so the other-through share is the same estimate over the entry volume.
+    const counted = 0.5 * 100 + 0.5 * 50;
+    expect(counted).toBeGreaterThan(0);
+    expect(base.through).toBeCloseTo(counted + (counted / (100 + 50)) * 100, 9);
+    f.fullRoute!.rows[0].vehicles = 400;
+    f.routeDiagrams[0].tableTotals = { enteringAtStart: 100, drivingEntireRoute: 99 };
+    expect(run(f)).toEqual(base);
+  });
+  it('does not use the access-point count of an entry whose block is withheld', () => {
+    const f = file();
+    const periods = { am: 'am', pm: 'pm' };
+    f.accessPoints = [{ at: ['Ridge Road', 'Pine Street'], side: 'south', period: 'pm', in: 500 }, { at: ['Summit Road', 'Pine Street'], side: 'north', period: 'pm', in: 60 }];
+    const entries = (w?: Set<string>) => countStations(f, net, cfg, periods, { am: 0.85, pm: 1 }, w).report.entries;
+    expect(entries().find((e) => e.link === 0)!.counted.pm).toBe(500);
+    expect(entries(new Set(['count block 0'])).find((e) => e.link === 0)!.counted.pm).toBeNull();
   });
 
 });
