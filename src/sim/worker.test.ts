@@ -75,12 +75,12 @@ d('live worker', () => {
         .sort((x, y) => x.t - y.t);
       for (const m of mine) {
         at(scen, m.t);
-        if ('f' in m && m.f) {
+        if ('f' in m) {
           expect(bits(m.f.vehicles)).toEqual(bits(scen.vehicles()));
           expect(Array.from(m.f.signals)).toEqual(Array.from(scen.signals()));
           continue;
         }
-        const s = m.s!;
+        const s = m.s;
         expect(s.comparing).toBe(lists[e].length > 0);
         expect(s.scenario.metrics).toEqual(JSON.parse(scen.metrics()));
         expect(bits(s.scenario.linkStats)).toEqual(bits(scen.linkStats()));
