@@ -7,11 +7,48 @@ use super::*;
 /// One recent node crossing, for bicycle-vehicle post-encroachment time.
 #[derive(Clone, Copy)]
 pub(super) struct LogEnt {
-    pub t_out: f64,
+    /// When the user entered the node, and how long its crossing takes (s).
+    pub t_in: f64,
+    pub t_total: f32,
     pub mv: u32,
     pub bike: bool,
-    /// Speed of the vehicle when it entered the node.
+    /// Length of the user (m): its tail clears a point that long after its front.
+    pub len: f32,
+    /// Speed of the user when it entered and when it leaves the node.
     pub speed: f32,
+    pub v_exit: f32,
+}
+
+impl LogEnt {
+    fn t_out(&self) -> f64 {
+        self.t_in + self.t_total as f64
+    }
+}
+
+/// One user's passage of a conflict point in a node: it entered at `t_in`, takes `t_total` s to cross, reaches the point at fraction `pos` of
+/// its path and clears it at `pos + tail`.
+#[derive(Clone, Copy)]
+pub struct Passage {
+    pub t_in: f64,
+    pub t_total: f32,
+    pub pos: f32,
+    pub tail: f32,
+}
+
+/// Post-encroachment time at the conflict point of two node crossings: the time from the first user's tail clearing the point to the
+/// second user's front reaching it ([FHWA-SSAM2008], [Mahmud2017]), with each passage timed along its crossing as in `Simulation::transit_blocks`. Whichever
+/// user reaches the point first is the first user; passages that overlap give 0.
+pub fn conflict_pet(a: Passage, b: Passage) -> f32 {
+    let at = |p: &Passage, f: f32| p.t_in + (f * p.t_total) as f64;
+    let ab = at(&b, b.pos) - at(&a, a.pos + a.tail);
+    let ba = at(&a, a.pos) - at(&b, b.pos + b.tail);
+    ab.max(ba).max(0.0) as f32
+}
+
+/// Speed at fraction `pos` of a node crossing that starts at `v_in` and ends at `v_exit`: linear in the fraction of the path (ASSUMPTION; the
+/// crossing is modeled by its two end speeds only).
+fn speed_at(v_in: f32, v_exit: f32, pos: f32) -> f32 {
+    v_in + (v_exit - v_in) * pos.clamp(0.0, 1.0)
 }
 
 #[derive(Default)]
@@ -190,8 +227,8 @@ pub(super) struct Extra {
     /// The vehicle's front reached the rear of the cyclist it is passing: score the pass (speed difference, speed).
     pub score_pass: Option<(f32, f32)>,
     pub end_pass: bool,
-    /// The vehicle is being held by a pedestrian at a mid-block crosswalk.
-    pub ped_held: bool,
+    /// The mid-block crosswalk where a pedestrian holds the vehicle (the nearest, when several do).
+    pub ped_held: Option<u32>,
 }
 
 pub(super) struct Ctx<'a> {
@@ -235,6 +272,34 @@ impl Ctx<'_> {
         true
     }
 
+    /// Is lane `t` of link `l` clear beside cyclist `b` for driver `veh` to pass in it? The safety criterion of a lane change along the link
+    /// (`lanechange`, [Kesting2007] eq. 4, with `LC_MIN_GAP_M`) applied with the driver's front level with the cyclist's front: room to the
+    /// leader and the follower in that lane, and the follower not made to brake harder than `LC_B_SAFE`. ASSUMPTION: checked once, when the
+    /// driver decides to pass, with the speeds of that moment.
+    fn lane_clear_beside(&self, l: usize, t: usize, veh: &Veh, b: &Veh) -> bool {
+        let x = b.pos;
+        let q = &self.lanes[self.topo.qidx(l, t)];
+        let j = q.partition_point(|&o| self.vehs[o as usize].pos > x);
+        if j > 0 {
+            let ld = &self.vehs[q[j - 1] as usize];
+            if ld.pos - ld.drv.len - x < LC_MIN_GAP_M {
+                return false;
+            }
+        }
+        if let Some(&f) = q.get(j) {
+            let fv = &self.vehs[f as usize];
+            let s = x - veh.drv.len - fv.pos;
+            if s < LC_MIN_GAP_M {
+                return false;
+            }
+            let v0 = (self.eff.limit[l] * fv.drv.fcomp).max(1.0);
+            if idm(fv.v, v0, s, fv.v - veh.v, &fv.drv) < -LC_B_SAFE {
+                return false;
+            }
+        }
+        true
+    }
+
     pub fn extras(&self, vid: u32, l: usize, k: usize) -> Extra {
         let veh = &self.vehs[vid as usize];
         let mut ex = Extra::default();
@@ -250,8 +315,10 @@ impl Ctx<'_> {
                 let stoppable = veh.v * veh.v / (2.0 * PED_EMERGENCY_B) <= s.max(0.0) + 0.5;
                 let yielding = x.yields(xw, veh.uid, veh.v, s);
                 if (x.crossing > 0 && stoppable) || yielding {
+                    if s.max(0.1) < obstacle {
+                        ex.ped_held = Some(xw);
+                    }
                     obstacle = obstacle.min(s.max(0.1));
-                    ex.ped_held = true;
                 }
             }
         }
@@ -284,9 +351,11 @@ impl Ctx<'_> {
                     let wants = v0 > b.v + PASS_MIN_DV;
                     let mut pass = None;
                     if wants {
-                        if nmain >= 2 {
+                        // With more lanes the driver passes in the next one when it is clear beside the cyclist, otherwise within its own lane
+                        // as on a one-way street. Passes with less than three feet of room are close passes [CVC21760].
+                        if nmain >= 2 && self.lane_clear_beside(l, k - 1, veh, b) {
                             pass = Some(false);
-                        } else if one_way {
+                        } else if nmain >= 2 || one_way {
                             let clearance = self.lane_w - CAR_WIDTH_M - BIKE_WIDTH_M;
                             if clearance >= PASS_MIN_LATERAL_M {
                                 pass = Some(clearance < CLOSE_PASS_CLEAR_M);
@@ -437,39 +506,63 @@ impl Simulation {
 
     // ------------------------------------------------------------------ safety hooks
 
-    /// A vehicle starts crossing a node on movement `mv`: score encounters with crosswalk users and with cyclists.
-    pub(super) fn on_node_cross(&mut self, vid: u32, node: usize, mv: u32, t_total: f32, circle: bool, speed: f32) {
+    /// A vehicle starts crossing a node on movement `mv` at speed `speed`, to leave it at `v_exit` after `t_total` s: score its pass of the
+    /// near-side crosswalk and its encounters with cyclists. The far-side crosswalk is scored when it leaves the node (`on_node_exit`).
+    pub(super) fn on_node_cross(&mut self, vid: u32, node: usize, mv: u32, t_total: f32, circle: bool, speed: f32, v_exit: f32) {
         let kind = self.vehs[vid as usize].kind;
         if self.ped_on && kind != KIND_BIKE {
             let a = self.topo.mvs[mv as usize].a;
             let b = self.topo.mvs[mv as usize].b;
             let (xa, xb) = (self.world.link_xw_in[a as usize], self.world.link_xw_out[b as usize]);
             let uid = self.vehs[vid as usize].uid;
-            let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, false);
-            for x in [xa, xb] {
-                if x != NONE_UID {
-                    self.xw_vehicle_pass(x, uid, speed, held);
-                }
+            let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
+            if xa != ped::NONE_XW {
+                self.xw_vehicle_pass(xa, uid, speed, held == xa);
+            }
+            if held == xb && xb != xa {
+                self.vehs[vid as usize].ped_held = held;
             }
         }
         if self.bike_on {
             let now = self.t;
             let is_bike = kind == KIND_BIKE;
-            {
-                let log = &mut self.node_log[node];
-                log.retain(|e| now - e.t_out < PET_ENCOUNTER_S as f64);
-                for e in log.iter() {
-                    if e.bike != is_bike && self.topo.conflicts(mv, e.mv, circle) {
-                        // PET: time between the first user leaving the conflict area and the second arriving [Mahmud2017].
-                        let pet = (now - e.t_out).max(0.0) as f32;
-                        let h_me = mv_heading(&self.topo, mv);
-                        let h_e = mv_heading(&self.topo, e.mv);
-                        let closing = (heading_angle(h_me, h_e) >= SUPPORTED_MIN_ANGLE_RAD).then(|| closing_speed(speed, h_me, e.speed, h_e));
-                        self.vuln.bike_encounter(pet, closing, (if is_bike { e.speed } else { speed }) >= PET_MOVING_V);
-                    }
+            let len = self.vehs[vid as usize].drv.len;
+            let me = LogEnt { t_in: now, t_total, mv, bike: is_bike, len, speed, v_exit };
+            let log = &mut self.node_log[node];
+            log.retain(|e| now - e.t_out() < PET_ENCOUNTER_S as f64);
+            for e in log.iter() {
+                if e.bike != is_bike && self.topo.conflicts(mv, e.mv, circle) {
+                    // The point where the paths cross, as `transit_blocks` places it: along the earlier user's path, and along this one's
+                    // (its entry at a circle). Two movements onto the same exit meet at the exit: their exit times are compared.
+                    let pos_e = self.topo.conflict_pos(mv, e.mv, circle);
+                    let (pos_e, pos_me, merge) = if pos_e < 0.0 {
+                        (1.0, 1.0, true)
+                    } else {
+                        (pos_e, if circle { 0.0 } else { self.topo.conflict_pos(e.mv, mv, false).max(0.0) }, false)
+                    };
+                    let tail = |u: &LogEnt| if merge { 0.0 } else { u.len / self.topo.mvs[u.mv as usize].len.max(4.0) };
+                    let pet = conflict_pet(
+                        Passage { t_in: e.t_in, t_total: e.t_total, pos: pos_e, tail: tail(e) },
+                        Passage { t_in: me.t_in, t_total: me.t_total, pos: pos_me, tail: tail(&me) },
+                    );
+                    let h_me = mv_heading(&self.topo, mv);
+                    let h_e = mv_heading(&self.topo, e.mv);
+                    let (v_me, v_e) = (speed_at(me.speed, me.v_exit, pos_me), speed_at(e.speed, e.v_exit, pos_e));
+                    let closing = (heading_angle(h_me, h_e) >= SUPPORTED_MIN_ANGLE_RAD).then(|| closing_speed(v_me, h_me, v_e, h_e));
+                    self.vuln.bike_encounter(pet, closing, (if is_bike { e.speed } else { speed }) >= PET_MOVING_V);
                 }
-                log.push(LogEnt { t_out: now + t_total as f64, mv, bike: is_bike, speed });
             }
+            log.push(me);
+        }
+    }
+
+    /// A vehicle left a node onto link `to` at speed `v`: score its pass of the far-side crosswalk, where its front now is.
+    pub(super) fn on_node_exit(&mut self, vid: u32, to: u32, v: f32) {
+        let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
+        let xb = self.world.link_xw_out[to as usize];
+        if self.vehs[vid as usize].kind != KIND_BIKE && xb != ped::NONE_XW {
+            let uid = self.vehs[vid as usize].uid;
+            self.xw_vehicle_pass(xb, uid, v, held == xb);
         }
     }
 
@@ -509,6 +602,25 @@ mod tests {
         assert!((closing_speed(car, 0.0, 5.0, PI) - 15.0).abs() < 1e-4);
         assert!((closing_speed(car, 0.0, 5.0, FRAC_PI_2) - 125f32.sqrt()).abs() < 1e-4);
         assert!(injury_risk_bike(closing_speed(car, 0.0, 5.0, PI)) > injury_risk_bike(closing_speed(car, 0.0, 5.0, FRAC_PI_2)));
+    }
+
+    #[test]
+    fn pet_is_taken_at_the_conflict_point() {
+        // User 1 enters at 0 s and takes 4 s; the paths cross at 0.3 of its path and its tail clears 0.2 later, at 2.0 s. User 2 enters at
+        // 2.5 s, before user 1 has left the node (4.0 s), and reaches the point halfway through its 3 s crossing, at 4.0 s.
+        let a = Passage { t_in: 0.0, t_total: 4.0, pos: 0.3, tail: 0.2 };
+        let b = Passage { t_in: 2.5, t_total: 3.0, pos: 0.5, tail: 0.1 };
+        let pet = conflict_pet(a, b);
+        assert!((pet - 2.0).abs() < 1e-5, "{pet}");
+        assert_eq!(conflict_pet(b, a), pet, "whichever reaches the point first is the first user");
+        let mut v = Vuln::default();
+        v.bike_encounter(pet, Some(5.0), true);
+        assert_eq!((v.bike_sup, v.bike_conf), (1, 0), "an encounter, not a conflict");
+        // Passages that overlap at the point.
+        assert_eq!(conflict_pet(a, Passage { t_in: 0.0, ..b }), 0.0);
+        // A merge compares the times the two leave the node.
+        let exit = |t_in, t_total| Passage { t_in, t_total, pos: 1.0, tail: 0.0 };
+        assert!((conflict_pet(exit(0.0, 4.0), exit(2.0, 3.0)) - 1.0).abs() < 1e-6);
     }
 
     #[test]
