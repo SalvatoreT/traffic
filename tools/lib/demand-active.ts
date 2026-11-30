@@ -1,6 +1,7 @@
 // Walking and biking demand (design D6). Every share, rate and distance below comes from the demand config and is an
 // ASSUMPTION unless the config says otherwise; the only DATA is the optional scaling to Oakland pedestrian and bicycle
 // counts at one intersection. Volumes are persons per hour (the flow field keeps the name `vehPerHour`).
+import { MinHeap } from './assign';
 export interface ANode {
   id: number;
   x: number;
@@ -124,15 +125,28 @@ class Router {
     const via = new Int32Array(n).fill(-1);
     const done = new Uint8Array(n);
     dist[s] = 0;
+    const heap = new MinHeap();
+    heap.push(0, s);
+    // Settles nodes in the order of a full scan: least distance, then lowest index.
+    const tied: number[] = [];
     for (;;) {
       let u = -1;
-      for (let i = 0; i < n; i++) if (!done[i] && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) u = i;
+      while (heap.size && u < 0) { const [d, i] = heap.pop(); if (!done[i] && d === dist[i]) u = i; }
       if (u < 0) break;
+      const du = dist[u];
+      while (heap.size && heap.minKey === du) { const [d, i] = heap.pop(); if (!done[i] && d === dist[i]) tied.push(i); }
+      if (tied.length) {
+        tied.push(u);
+        u = Math.min(...tied);
+        for (const i of tied) if (i !== u) heap.push(du, i);
+        tied.length = 0;
+      }
       done[u] = 1;
       for (const e of this.adj[u]) {
         if (dist[u] + e.w < dist[e.to]) {
           dist[e.to] = dist[u] + e.w;
           via[e.to] = u;
+          heap.push(dist[e.to], e.to);
         }
       }
     }
