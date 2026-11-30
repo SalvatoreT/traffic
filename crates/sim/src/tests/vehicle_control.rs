@@ -22,6 +22,28 @@ fn lone_left_turner_at_the_head_enters_the_pocket() {
 }
 
 #[test]
+fn queued_driver_rolls_up_to_a_stop_sign_without_a_second_stop() {
+    let (net, x) = cross4(Control::TwoWayStop, RoadClass::Residential, true);
+    let mut sim = empty_sim(net);
+    let stop = sim.test_topo_stop(x.s_in);
+    sim.test_place(x.s_in, 0, stop - 0.5, 0.0, x.n, false);
+    let foll = sim.test_place(x.s_in, 0, stop - 7.0, 0.0, x.n, false);
+    let (mut peak, mut worst_drop) = (0.0f32, 0.0f32);
+    run(&mut sim, 60.0, |s| {
+        let (l, _, v, alive) = s.test_veh(foll);
+        if !alive || l != x.s_in || s.test_in_transit(foll) {
+            return;
+        }
+        if peak >= 3.0 {
+            worst_drop = worst_drop.max(peak - v);
+        }
+        peak = peak.max(v);
+    });
+    assert!(peak >= 3.0, "follower reached roll-up speed, peak {peak}");
+    assert!(worst_drop <= 0.5, "follower braked by {worst_drop} m/s after reaching 3 m/s");
+}
+
+#[test]
 fn placed_left_turners_near_a_signal_use_the_pocket() {
     let (net, x) = sig_cross(2);
     let d = demand(&[(x.w, x.n, 900.0), (x.w, x.e, 300.0)]);

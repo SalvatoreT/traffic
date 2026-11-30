@@ -2533,9 +2533,11 @@ impl Simulation {
         // depart at the HCM follow-up headway (3.3 to 4.0 s [HCM7]) instead of stopping again at the line.
         let rolling = self.vehs[vid as usize].queued && d < 8.0 && v < 3.0;
         let (stopped, waiting) = ((v < 0.2 && d < 5.0) || rolling, v < 0.2 && d < 8.0);
+        let must_stop = self.eff.must_stop[l];
         {
             let veh = &mut self.vehs[vid as usize];
-            if stopped {
+            // The completed stop holds while the driver rolls the last meters to the line.
+            if stopped || (must_stop && veh.stop_t >= STOP_DWELL && d < 8.0) {
                 veh.stop_t += DT as f32;
             } else {
                 veh.stop_t = 0.0;
@@ -2848,7 +2850,7 @@ impl Simulation {
                 }
                 for &x in q.iter().take(4) {
                     let xv = &self.vehs[x as usize];
-                    let dx = (self.topo.stop_pos[e as usize] - xv.pos).max(0.0) + self.topo.length[e as usize].min(R_NODE as f32 * 4.0).min(R_NODE as f32);
+                    let dx = (self.topo.stop_pos[e as usize] - xv.pos).max(0.0) + (self.topo.length[e as usize] - self.topo.stop_pos[e as usize]).min(R_NODE as f32);
                     let tx = if ctrl == Control::Signal && self.queue_first_left() { approach_time(dx, xv.v, xv.drv.a, self.eff.limit[e as usize] * xv.drv.fcomp) } else { dx / xv.v.max(MIN_APPROACH_SPEED) };
                     if tx > tc {
                         break;
