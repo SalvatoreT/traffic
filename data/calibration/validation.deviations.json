@@ -10,7 +10,7 @@
   },
   {
    "id": "e2",
-   "reason": "Two-way stop minor-right capacity at major 600 per direction is 364 veh/h against 378 to 631 [Brilon1999] (gap formula 505, critical gap 6.2 s, follow-up 3.3 s).",
+   "reason": "Two-way stop minor-right capacity at major 600 per direction is 330 veh/h against 378 to 631 [Brilon1999] (gap formula 505, critical gap 6.2 s, follow-up 3.3 s). The case runs one seed, and seed 1 is the lowest of seeds 1 to 8 (330 to 444, mean 397, inside the range); before the roll-up fix of fix-vehicle-control-audit the mean of seeds 1 to 8 was 363.",
    "reviewed": true,
    "relevance": "Side streets of the study area leave by a right turn onto Alcatraz Ave and Claremont Ave, whose modeled PM flows are about 400 to 500 veh/h per direction. The deviation (4% below the range at 600) makes those exits slightly slower than the gap-acceptance range, which works against side-street routes, so it does not inflate the through-car figures.",
    "followUp": "Limit on use: minor-street right turns onto busy streets are slightly underserved. Repair needs a review of the right-turn gap rule against [Brilon1999]."
@@ -23,6 +23,20 @@
    "followUp": "As e2."
   },
   {
+   "id": "e9",
+   "reason": "Two-way stop minor-left capacity at major 1000 per direction is 58.5 veh/h against 34 to 56.5 [Brilon1999] (gap formula 45, critical gap 7.1 s, follow-up 3.5 s). The case runs one seed. The mean of seeds 1 to 8 is 64 after fix-vehicle-control-audit and was already 62 before it, when seed 1 (54) passed; the roll-up fix (no brake pulse before the line, so queued drivers keep the follow-up headway) adds about 2 veh/h.",
+   "reviewed": true,
+   "relevance": "Minor-street left turns across 1,000 veh/h per direction arise only at Telegraph Ave near the study area, and there are few. Overstating their capacity makes such exits slightly easier, which favors side-street routes toward Telegraph Ave by a few vehicles an hour at most.",
+   "followUp": "Limit on use: minor left turns across heavy major flow may be served up to about 15% above the gap formula. Repair needs a review of the far-side gap rule for lefts against [Brilon1999] and a multi-seed case."
+  },
+  {
+   "id": "l1",
+   "reason": "Two-lane signal approach with 20% left turns and an overflowing 3-vehicle pocket carries 700 veh/h/lane against 292 to 683 [Fambro1991] (mean of seeds 1 to 10). The case passed at 676 until fix-vehicle-control-audit. A left-turner at the head of the inner lane can now enter the pocket at its entrance (676 to 692), movement costs keep a jammed turn's waiting time (to 698), and through drivers can change lanes on green near the line (to 700). Without lane changes along the link the approach carries 590.",
+   "reviewed": true,
+   "relevance": "The upper bound is the shared-lane formula: left-turn capacity over the left share, which assumes left-turners wait in the through lane. A pocket takes up to three of them out of the inner lane, so capacity above that bound is the expected direction once lefts reach the pocket. The excess (3%) raises the capacity of signalized arterial approaches with pockets, which favors the arterials slightly against side streets; it does not inflate cut-through figures.",
+   "followUp": "Limit on use: signal approaches with an assumed pocket may be a few percent above the shared-lane range. Repair needs a published capacity method for a short left-turn bay (storage overflow) to replace the shared-lane bound."
+  },
+  {
    "id": "j6",
    "reason": "Signal lane with 300 cyclists/h sharing it keeps 0.63 of its capacity against a floor of 0.70; the range has source ASSUMPTION (no verified HCM bicycle factor, the floor is a guess).",
    "reviewed": true,
@@ -31,7 +45,7 @@
   },
   {
    "id": "j8",
-   "reason": "All-way stop with 300 pedestrians/h on each crosswalk keeps 0.49 of its capacity against a floor of 0.60; the range has source ASSUMPTION.",
+   "reason": "All-way stop with 300 pedestrians/h on each crosswalk keeps 0.47 of its capacity against a floor of 0.60; the range has source ASSUMPTION.",
    "reviewed": true,
    "relevance": "The floor is not a published value. The study area's all-way stops (on Hillegass Ave, Colby St and the cross streets) are residential; crosswalk volumes near 300 an hour there are not expected, though the modeled crosswalk volumes were not checked in this round. If they were that high, the stops would slow side-street traffic, which works against cut-through routes.",
    "followUp": "Limit on use: no claim about all-way stops with heavy pedestrian volumes. Needs a verified pedestrian adjustment."
@@ -42,13 +56,6 @@
    "reviewed": true,
    "relevance": "As j8.",
    "followUp": "As j8."
-  },
-  {
-   "id": "j12",
-   "reason": "All-way stop with 300 cyclists/h per approach keeps 0.60 of its capacity against a floor of 0.70; the range has source ASSUMPTION.",
-   "reviewed": true,
-   "relevance": "As j6: the floor is a guess and the cyclist flow is far above the study area's.",
-   "followUp": "As j6."
   }
  ]
 }
