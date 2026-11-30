@@ -1,5 +1,6 @@
 // Count-constrained demand: count stations as link constraints, static assignment, matrix adjustment and the capacity guard
 // (baseline-calibration, seventh round). Orchestration and report for tools/build-demand.ts. No I/O.
+import { cachedNumbers } from './fit-cache';
 import { reverseCountDirection, type CountDirection } from './gate-count';
 import { geh, withinBand, evaluateCases, summarizeCases } from './acceptance';
 import { rampCounted } from './demand-ramps';
@@ -537,7 +538,8 @@ function fitCore(
   let staticFit: StaticFit | undefined;
   let priorSt: Station[] = [];
   if (cfg.gatePrior && measSt.size) {
-    staticFit = fitCore(id, flows, types, stations, nodes, links, bans, { ...cfg, gatePrior: undefined, through: cfg.through ? { ...cfg.through, measured: undefined, measuredStations: undefined } : undefined }, true) as StaticFit;
+    const sc: FitConfig = { ...cfg, gatePrior: undefined, through: cfg.through ? { ...cfg.through, measured: undefined, measuredStations: undefined } : undefined };
+    staticFit = cachedNumbers(process.env.TRAFFIC_FIT_CACHE, [id, flows, types, stations, nodes, links, bans, sc], () => fitCore(id, flows, types, stations, nodes, links, bans, sc, true) as StaticFit);
     priorSt = gatePriorStations(id, flows.map((f, k) => ({ origin: f.origin, destination: f.destination, vehPerHour: staticFit!.volume[k] })), countCons0 as Pick<Station, 'kind' | 'origins' | 'destinations'>[], cfg.gatePrior, incident);
   }
   const priorCons: Constraint[] = priorSt.map(toCons);

@@ -71,7 +71,7 @@ const runner: Runner = {
     mkdirSync(resolve(logFile, '..'), { recursive: true });
     const fd = openSync(logFile, 'w');
     const code = await new Promise<number | null>((done) => {
-      spawn('npx', ['tsx', 'tools/build-demand.ts', ...(view === 'training' ? ['--view', 'training'] : [])], { cwd: root, stdio: ['ignore', fd, fd], env: { ...process.env, TRAFFIC_SIM_BIN_DIR: resolve(root, 'target/release') } }).on('close', done);
+      spawn('npx', ['tsx', 'tools/build-demand.ts', ...(view === 'training' ? ['--view', 'training'] : [])], { cwd: root, stdio: ['ignore', fd, fd], env: { ...process.env, TRAFFIC_SIM_BIN_DIR: resolve(root, 'target/release'), TRAFFIC_FIT_CACHE: join(opts.dir, 'fit-cache') } }).on('close', done);
     });
     closeSync(fd);
     if (code !== 0) throw new Error(`demand build (${view}) failed; see ${logFile}`);
