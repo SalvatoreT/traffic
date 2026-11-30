@@ -10,6 +10,9 @@ use super::*;
 use crate::topo::bearing_heading;
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BinaryHeap};
+use std::sync::Arc;
+
+pub(super) type WalkRoutes = BTreeMap<(u32, u32), Option<Vec<Step>>>;
 
 pub(super) const NONE_XW: u32 = u32::MAX;
 
@@ -128,7 +131,9 @@ pub(super) struct PedWorld {
     // Walking distances depend only on the sidewalk graph. Keep paths for the configured demand,
     // and discard the graph-sized distance table after routing the origins for one destination.
     origins_by_dest: BTreeMap<u32, Vec<u32>>,
-    routes: BTreeMap<(u32, u32), Option<Vec<Step>>>,
+    routes: WalkRoutes,
+    /// Routes of the baseline probe, shared by every run of its study and settings.
+    shared_routes: Arc<WalkRoutes>,
     peds: Vec<Ped>,
     free: Vec<u32>,
     alive: usize,
@@ -445,10 +450,13 @@ impl PedWorld {
         dist
     }
 
-    /// The free-flow probe and the subsequent placement use the same sidewalk graph and demand.
-    pub(super) fn take_walk_routes(&mut self, probe: &mut Self) {
-        self.routes = std::mem::take(&mut probe.routes);
-        self.origins_by_dest = std::mem::take(&mut probe.origins_by_dest);
+    pub(super) fn take_walk_routes(&mut self) -> WalkRoutes {
+        std::mem::take(&mut self.routes)
+    }
+
+    /// A route depends only on the sidewalk graph, which interventions leave alone, so the probe's routes serve every run.
+    pub(super) fn share_walk_routes(&mut self, routes: Arc<WalkRoutes>) {
+        self.shared_routes = routes;
     }
 
     pub(super) fn register_flow(&mut self, origin: u32, dest: u32) {
@@ -456,7 +464,7 @@ impl PedWorld {
     }
 
     fn route(&mut self, origin: u32, dest: u32) -> Option<Vec<Step>> {
-        if let Some(steps) = self.routes.get(&(origin, dest)) {
+        if let Some(steps) = self.shared_routes.get(&(origin, dest)).or_else(|| self.routes.get(&(origin, dest))) {
             return steps.clone();
         }
         let dist = self.distances_to(dest);

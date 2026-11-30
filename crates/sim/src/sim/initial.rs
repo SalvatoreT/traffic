@@ -60,16 +60,13 @@ impl Simulation {
     /// costs the placement routes on. Free-flow routes put too few cars on the side streets, because drivers move onto them as the
     /// arterials fill.
     pub(super) fn adopt_loaded_costs(&mut self, costs: &LoadedCosts) {
-        let Some((links, movements)) = costs.0.get_or_init(|| {
-            let mut cfg = self.cfg.clone();
-            cfg.interventions.clear();
-            cfg.select_links.clear();
-            cfg.trace = false;
-            let mut probe = Simulation::prepare(self.net.clone(), self.demand.clone(), cfg, Some(self)).ok()?;
+        let Some((links, movements, walks)) = costs.costs.get_or_init(|| {
+            let mut probe = Simulation::prepare(self.net.clone(), self.demand.clone(), LoadedCosts::probe_config(&self.cfg), Some(self), None).ok()?;
             probe.initial_load();
-            self.world.take_walk_routes(&mut probe.world);
-            Some((probe.ema, probe.mv_ema))
+            let walks = Arc::new(probe.world.take_walk_routes());
+            Some((probe.ema, probe.mv_ema, walks))
         }) else { return };
+        self.world.share_walk_routes(walks.clone());
         self.ema.copy_from_slice(links);
         self.mv_ema.copy_from_slice(movements);
         for l in 0..self.topo.n_links {

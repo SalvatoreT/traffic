@@ -9,7 +9,7 @@ use crate::route::{self, Goal, Router, INF, NO_NOISE};
 use crate::topo::*;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, VecDeque};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 mod curb;
 use curb::Curbs;
@@ -20,6 +20,8 @@ mod initial;
 mod lanechange;
 mod modes;
 mod ped;
+mod shared;
+pub use shared::SharedStudy;
 pub mod trace;
 mod via_bypass;
 
@@ -526,9 +528,24 @@ pub struct Diagnostics<'a> {
     pub node_backlog: Vec<u32>,
 }
 
-/// Measured baseline link and movement times. A study shares this cell only for matching inputs and run settings.
+/// Measured baseline link and movement times with the probe's walking routes, and the flows' curb blocks. A study shares this cell
+/// only for matching inputs and run settings (`LoadedCosts::probe_config`).
 #[derive(Default)]
-pub(crate) struct LoadedCosts(OnceLock<Option<(Vec<f32>, Vec<f32>)>>);
+pub(crate) struct LoadedCosts {
+    costs: OnceLock<Option<(Vec<f32>, Vec<f32>, Arc<ped::WalkRoutes>)>>,
+    curbs: OnceLock<Vec<Curbs>>,
+}
+
+impl LoadedCosts {
+    /// The settings of the baseline probe: the run's own without interventions and observers.
+    pub(crate) fn probe_config(cfg: &Config) -> Config {
+        let mut cfg = cfg.clone();
+        cfg.interventions.clear();
+        cfg.select_links.clear();
+        cfg.trace = false;
+        cfg
+    }
+}
 
 pub struct Simulation {
     net: Network,
@@ -637,6 +654,7 @@ pub struct Simulation {
     timings: Vec<TripTiming>,
     /// Request and passage records (`Config::trace`); None when off.
     trace: Option<Box<trace::Trace>>,
+    loaded: Arc<LoadedCosts>,
 }
 
 /// Time (s) for a conflicting vehicle `dx` m from the conflict area of a signal at speed `v` to arrive when it speeds up at `a` to `vmax`
@@ -744,23 +762,26 @@ impl Simulation {
     }
 
     pub fn from_parts(net: Network, demand: Demand, cfg: Config) -> Result<Simulation, String> {
-        Self::build(net, demand, cfg, Some(&LoadedCosts::default()))
+        Self::build(net, demand, cfg, Some(Arc::default()))
     }
 
     /// When supplied, the cell holds the baseline costs for placing initial traffic. The baseline probe itself uses free flow.
-    pub(crate) fn build(net: Network, demand: Demand, cfg: Config, loaded_costs: Option<&LoadedCosts>) -> Result<Simulation, String> {
-        let mut s = Self::prepare(net, demand, cfg, None)?;
+    pub(crate) fn build(net: Network, demand: Demand, cfg: Config, loaded_costs: Option<Arc<LoadedCosts>>) -> Result<Simulation, String> {
+        let mut s = Self::prepare(net, demand, cfg, None, loaded_costs.as_deref())?;
         if s.cfg.initial_load {
-            if let Some(costs) = loaded_costs {
+            if let Some(costs) = &loaded_costs {
                 s.adopt_loaded_costs(costs);
             }
             s.initial_load();
+        }
+        if let Some(costs) = loaded_costs {
+            s.loaded = costs;
         }
         Ok(s)
     }
 
     /// Set up an empty simulation. Only the initial-loading probe reuses its parent's freshly prepared inputs.
-    fn prepare(mut net: Network, demand: Demand, cfg: Config, probe_parent: Option<&Simulation>) -> Result<Simulation, String> {
+    fn prepare(mut net: Network, demand: Demand, cfg: Config, probe_parent: Option<&Simulation>, shared: Option<&LoadedCosts>) -> Result<Simulation, String> {
         net.turn_bans.retain(|b| b.periods.is_empty() || b.periods.iter().any(|p| *p == cfg.period));
         net.turn_bans.retain(|b| (b.from as usize) < net.links.len() && (b.to as usize) < net.links.len());
         for (i, l) in net.links.iter().enumerate() {
@@ -867,6 +888,7 @@ impl Simulation {
             rec_node: vec![[0; 4]; nn],
             timings: Vec::new(),
             trace: None,
+            loaded: Arc::default(),
             topo,
             net,
         };
@@ -878,8 +900,16 @@ impl Simulation {
             for (flow, source) in s.flows.iter_mut().zip(&parent.flows) {
                 flow.curbs = source.curbs;
             }
+        } else if let Some(curbs) = shared.and_then(|c| c.curbs.get()) {
+            debug_assert_eq!(s.flows.len(), curbs.len());
+            for (flow, &c) in s.flows.iter_mut().zip(curbs) {
+                flow.curbs = c;
+            }
         } else {
             s.assign_curbs();
+            if let Some(cell) = shared {
+                let _ = cell.curbs.set(s.flows.iter().map(|f| f.curbs).collect());
+            }
         }
         s.trace_init();
         s.init_intent_rules();
@@ -1237,7 +1267,7 @@ impl Simulation {
         let demand = self.demand.clone();
         let mut cfg = self.cfg.clone();
         cfg.interventions = self.ivs.clone();
-        if let Ok(mut s) = Simulation::from_parts(net, demand, cfg) {
+        if let Ok(mut s) = Simulation::build(net, demand, cfg, Some(self.loaded.clone())) {
             self.corridors.reset();
             s.corridors = std::mem::take(&mut self.corridors);
             *self = s;
