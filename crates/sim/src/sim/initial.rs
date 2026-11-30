@@ -383,6 +383,7 @@ impl Simulation {
             end_link: c.end_pos.is_finite().then(|| *c.route.last().unwrap()),
             t_ins: self.t,
             entry_pos: pos,
+            mid_start: true,
             ..Veh::blank()
         };
         if !c.bike {

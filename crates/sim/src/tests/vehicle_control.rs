@@ -100,6 +100,25 @@ fn a_jammed_turn_keeps_its_cost_while_through_traffic_flows() {
 }
 
 #[test]
+fn placed_agents_first_link_times_stay_out_of_the_measured_times() {
+    let (net, f, dest) = line_net(13.4, 1000.0);
+    let origin = net.links[f as usize].from;
+    let mut sim = Simulation::from_parts(net, demand(&[(origin, dest, 600.0)]), cfg_empty(2, 1.0)).unwrap();
+    sim.test_prepopulate();
+    let placed: Vec<u32> = sim.test_lane_vehicles(f).iter().map(|v| v.0).collect();
+    assert!(!placed.is_empty(), "agents were placed on the first link");
+    for _ in 0..(50.0 / DT) as usize {
+        sim.step(DT);
+        let on: Vec<u32> = sim.test_lane_vehicles(f).iter().map(|v| v.0).collect();
+        if placed.iter().any(|u| !on.contains(u)) {
+            assert_eq!(sim.test_tt_counts(f as usize), (0, 0), "a placed agent's partial first-link time was measured");
+            return;
+        }
+    }
+    panic!("no placed agent left the first link");
+}
+
+#[test]
 fn placed_left_turners_near_a_signal_use_the_pocket() {
     let (net, x) = sig_cross(2);
     let d = demand(&[(x.w, x.n, 900.0), (x.w, x.e, 300.0)]);
