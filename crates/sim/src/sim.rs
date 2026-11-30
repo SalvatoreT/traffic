@@ -1984,9 +1984,8 @@ impl Simulation {
                 if f.mode == FlowMode::Pedestrian {
                     let (o, d) = (f.origin, f.dest);
                     let (v, gap_f) = (ped::sample_speed(&mut f.rng), ped::sample_gap(&mut f.rng));
-                    let uid = self.uid_next;
                     self.uid_next += 1;
-                    self.spawn_ped(uid, o, d, t_arr, v, gap_f);
+                    self.spawn_ped(o, d, t_arr, v, gap_f);
                     continue;
                 }
                 if f.mode == FlowMode::Bicycle {
@@ -4495,15 +4494,13 @@ impl Simulation {
     }
 
     pub(crate) fn test_spawn_ped(&mut self, origin: u32, dest: u32, v: f32) {
-        let uid = self.uid_next;
         self.uid_next += 1;
-        self.spawn_ped(uid, origin, dest, self.t, v, 1.0);
+        self.spawn_ped(origin, dest, self.t, v, 1.0);
     }
 
     /// Pedestrian walking toward the mid-block crosswalk `xw` on its first link, crossing it and walking on.
     pub(crate) fn test_spawn_ped_mid(&mut self, xw: u32, v: f32) {
-        let uid = self.uid_next;
         self.uid_next += 1;
-        self.spawn_ped_mid(uid, xw, v);
+        self.spawn_ped_mid(xw, v);
     }
 }

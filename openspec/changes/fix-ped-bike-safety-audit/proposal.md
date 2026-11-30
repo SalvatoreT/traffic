@@ -13,6 +13,7 @@ A fourth finding is partly right. At stop-controlled approaches a waiting pedest
 - Car-cyclist PET at a node is taken at the conflict point: from the first user's tail clearing the point to the second user reaching it, each timed along its own crossing with the terms the junction model uses to admit vehicles. Movements onto the same exit compare the times they leave the node. Closing speed for the cyclist severity score uses both users' speeds at the conflict point.
 - A car's pass of the crosswalk beyond an intersection is scored when the car leaves the intersection, at its exit speed.
 - A vehicle is on a crosswalk from when its front reaches it until its tail clears the far edge, 3 m further on (ASSUMPTION). Nobody steps off while a vehicle is on it, and a pedestrian who steps off after a car is timed from the moment its tail cleared the crosswalk. This holds before and beyond an intersection and at mid-block crossings. The lead added it after measuring the first version of this change.
+- A car and a pedestrian are timed where the pedestrian's path crosses the car's lane, as cars and cyclists are, and every pair is scored. The lead added this after measuring the tail rule.
 - A car held for a pedestrian records the crosswalk that held it and counts as exposure only there.
 - The safety output's version goes from 2 to 3 in the simulator and the app, so stored results computed before this change are not read as current.
 - A car in the curb lane passes a cyclist in the next lane only when that lane is clear beside the cyclist by the lane-change safety criterion. Otherwise it passes within its lane when the lane is wide enough, as on a one-way street, and the pass counts as close below three feet; in a narrower lane it follows the cyclist.
@@ -24,7 +25,7 @@ A fourth finding is partly right. At stop-controlled approaches a waiting pedest
 - The audit's change that would treat a standing car already released to go as an imminent threat to a waiting pedestrian. Pedestrians move before heads are evaluated, and a released car is held while anyone is on the crosswalk, so it changes nothing today.
 - The 45 s limit on yielding to a waiting pedestrian. No yield lapsed at 45 s in the instrumented runs.
 - The all-way stop capacity deviations themselves (cars held while anyone is on the whole-street crosswalk, uncontrolled-crossing yield rates at stop signs). They stay documented deviations.
-- Timing a pedestrian at the point where its path meets the car's lane, or a start-up time before a waiting pedestrian steps off. Most pedestrian conflicts are pedestrians who stepped off one step after a car's tail cleared the crosswalk (`design.md`, P2e).
+- A start-up time before a waiting pedestrian steps off. No source gives one; most remaining pedestrian conflicts are pedestrians who stepped off right behind a car in the lane beside their curb (`design.md`, P2f).
 - Recomputing published results, assessments or the validation record. The lead does that after merging the audit fixes.
 
 ## Capabilities

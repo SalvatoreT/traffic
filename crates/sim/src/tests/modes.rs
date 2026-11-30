@@ -860,9 +860,9 @@ fn the_far_side_crosswalk_is_scored_when_the_car_leaves_the_node() {
     let stop = sim.test_topo_stop(c.w_in);
     let car = sim.test_place(c.w_in, 0, stop, 8.0, c.e, false);
     sim.test_set_drv(car, 1.0);
-    // A pedestrian cleared the far-side crosswalk 1.0 s before the car enters the node.
+    // A pedestrian cleared the far-side crosswalk 1.0 s before the car enters the node, crossing the car's lane last.
     let far = sim.test_link_xws(c.e_out).1;
-    sim.test_xw_cleared(far, 1_000_000);
+    sim.test_xw_cleared(far, false);
     sim.test_advance_clock(1.0);
     let t0 = sim.time();
     assert!(sim.test_begin_crossing(car));
@@ -871,6 +871,8 @@ fn the_far_side_crosswalk_is_scored_when_the_car_leaves_the_node() {
     }
     let t_cross = sim.time() - t0;
     assert!(t_cross > 1.0 && t_cross < 3.0, "a crossing of about 2 s: {t_cross}");
+    // Scored once the tail has cleared the crosswalk.
+    step_n(&mut sim, 3.0);
     let m = sim.metrics().vulnerable;
     assert_eq!(m.pedestrian.encounters, 1, "the pass of the far-side crosswalk is an encounter");
     assert_eq!(m.ped_conflicts, 0, "its post-encroachment time is 1.0 s plus the crossing, not 1.0 s");
@@ -909,9 +911,7 @@ fn a_pedestrian_waits_for_the_tail_to_clear_the_far_side_crosswalk() {
     let tail = pos - len - emerge;
     assert!(tail >= XW_DEPTH_M, "nobody steps off while the car is on the crosswalk: its tail was {tail} m past the near edge");
     assert!(tail < XW_DEPTH_M + 2.0 * v * DT as f32, "the pedestrian stepped off once the tail cleared: {tail} m");
-    let m = sim.metrics().vulnerable;
-    assert_eq!(m.pedestrian.encounters, 1);
-    assert_eq!(m.ped_conflicts, 1, "timed from the tail clearing the crosswalk, a step later");
+    assert_eq!(sim.metrics().vulnerable.pedestrian.encounters, 1);
 }
 
 #[test]
@@ -934,7 +934,7 @@ fn a_pedestrian_steps_off_once_the_tail_clears_the_near_side_crosswalk() {
 }
 
 #[test]
-fn a_pedestrian_after_a_car_is_timed_from_its_tail_clearing_the_crosswalk() {
+fn pedestrians_after_a_car_are_timed_from_its_tail_to_where_they_reach_its_lane() {
     let (net, c) = ped_cross(Control::Uncontrolled, true);
     let mut sim = Simulation::from_parts(net, demand(&[]), cfg_empty(1, 1.0)).unwrap();
     sim.test_enable_peds();
@@ -942,6 +942,8 @@ fn a_pedestrian_after_a_car_is_timed_from_its_tail_clearing_the_crosswalk() {
     let car = sim.test_place(c.w_in, 0, stop - 20.0, 8.0, c.e, false);
     sim.test_set_drv(car, 1.0);
     let far = sim.test_link_xws(c.e_out).1;
+    let (width, y) = sim.test_xw_lane_y(far, c.e_out, 0);
+    assert_eq!((width, y), (2.0 * PED_LANE_W, 0.5 * PED_LANE_W), "the leaving lane is the one beside the reference curb");
     let mut front = None;
     for _ in 0..(30.0 / DT) as usize {
         sim.step(DT);
@@ -954,17 +956,43 @@ fn a_pedestrian_after_a_car_is_timed_from_its_tail_clearing_the_crosswalk() {
     }
     let (front, tail) = (front.expect("the car left the node"), sim.test_xw_on(far).1);
     assert!(tail - front >= 0.5, "the pass of the far-side crosswalk ends when the tail clears it, after the front reached it at {front}: {tail}");
-    // Pedestrians reach the crosswalk 1.0 s and 1.6 s after the tail cleared it and step off at once.
-    for after in [1.0, PET_THRESHOLD as f64 + 0.1] {
-        while sim.time() < tail + after - 1e-6 {
-            sim.step(DT);
-        }
-        sim.test_ped_waiting_at(far, 1.3);
-    }
+    // Two pedestrians at 2 m/s step off a step after the tail cleared. From the reference curb the car's lane is 1.65 m out (post-encroachment
+    // time 0.25 + 0.83 s), from the other curb 4.95 m (0.25 + 2.48 s).
+    sim.test_ped_waiting_at(far, 2.0, true);
+    sim.test_ped_waiting_at(far, 2.0, false);
     step_n(&mut sim, 10.0);
     let m = sim.metrics().vulnerable;
     assert_eq!(m.pedestrian.encounters, 2);
-    assert_eq!(m.ped_conflicts, 1, "only the pedestrian 1.0 s behind the tail is a conflict");
+    assert_eq!(m.ped_conflicts, 1, "only the pedestrian from the curb beside the car's lane is a conflict");
+}
+
+#[test]
+fn a_car_after_a_pedestrian_is_timed_from_the_pedestrian_leaving_its_lane() {
+    let (net, c) = ped_cross(Control::Uncontrolled, true);
+    let mut sim = Simulation::from_parts(net, demand(&[]), cfg_empty(1, 1.0)).unwrap();
+    sim.test_enable_peds();
+    let far = sim.test_link_xws(c.e_out).1;
+    // At 1.3 m/s from the curb beside the leaving lane, the pedestrian has left that lane (3.3 m out) 2.54 s after stepping off, and the
+    // crosswalk (6.6 m) after 5.08 s.
+    sim.test_ped_waiting_at(far, 1.3, true);
+    sim.step(DT);
+    assert_eq!(sim.test_xws()[far as usize].2, 1, "the pedestrian stepped off");
+    let t_step = sim.time() - DT;
+    // A car leaves the node over the crosswalk 4.25 s after the step-off, while the pedestrian is still on it.
+    let car = sim.test_place(c.w_in, 0, sim.test_topo_stop(c.w_in), 8.0, c.e, false);
+    sim.test_force_transit(car, 4.25, 4.25);
+    let mut front = None;
+    for _ in 0..(20.0 / DT) as usize {
+        sim.step(DT);
+        if front.is_none() && sim.test_veh(car).0 == c.e_out {
+            front = Some(sim.time() - DT);
+            assert!(sim.test_xws()[far as usize].2 == 1, "the pedestrian is still on the crosswalk");
+        }
+    }
+    assert!((front.expect("the car left the node") - t_step - 4.25).abs() < 1e-6);
+    let m = sim.metrics().vulnerable;
+    assert_eq!(m.pedestrian.encounters, 1);
+    assert_eq!(m.ped_conflicts, 0, "post-encroachment time 4.25 - 2.54 s at the car's lane");
 }
 
 #[test]

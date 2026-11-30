@@ -47,7 +47,7 @@ The simulation SHALL model pedestrians walking beside links and crossing at inte
 ### Requirement: Safety metrics for people walking and biking
 The simulation SHALL report conflicts between cars and pedestrians or cyclists by post-encroachment time [Hayward1972, Mahmud2017] and close passes of cyclists as surrogate indicators. Each source-based injury severity score SHALL identify its injury endpoint, speed definition, population assumptions, and supported encounter geometry. Pedestrian and cyclist endpoints SHALL remain separate [Tefft2013, Lubbe2022]. A cyclist severity score using [Lubbe2022] SHALL use source-compatible relative kinematics; an encounter outside the source's supported geometry SHALL have an explicit unsupported severity status. The output SHALL include total and supported encounter counts and mean severity for each mode. An empty supported sample SHALL produce an unavailable mean with a reason. These conditional severity scores SHALL NOT be represented as crash probabilities or expected injuries.
 
-The post-encroachment time of a car and a cyclist at a node SHALL be measured at the point where their paths cross [FHWA-SSAM2008, Mahmud2017]: from the first user's tail clearing that point to the second user reaching it, each timed along its own crossing as the junction model times it. Two movements onto the same exit SHALL be compared at the exit. The closing speed SHALL use each user's speed at that point. A vehicle's pass of a crosswalk SHALL be timed and scored when the vehicle reaches it and at its speed there: the crosswalk before an intersection as the vehicle enters the intersection, the crosswalk beyond it as the vehicle leaves. The pass SHALL end when the vehicle's tail clears the crosswalk, and a pedestrian who steps off after the vehicle SHALL be timed from then [FHWA-SSAM2008, Mahmud2017]. A vehicle that stopped or slowed for a pedestrian SHALL count as exposure, never as a conflict, only at the crosswalk where it was held. The output SHALL carry a version of its meaning, and a stored result of another version SHALL NOT be read as current.
+The post-encroachment time of a car and a cyclist at a node SHALL be measured at the point where their paths cross [FHWA-SSAM2008, Mahmud2017]: from the first user's tail clearing that point to the second user reaching it, each timed along its own crossing as the junction model times it. Two movements onto the same exit SHALL be compared at the exit. The closing speed SHALL use each user's speed at that point. A vehicle's pass of a crosswalk SHALL be timed and scored when the vehicle reaches it and at its speed there: the crosswalk before an intersection as the vehicle enters the intersection, the crosswalk beyond it as the vehicle leaves. The pass SHALL end when the vehicle's tail clears the crosswalk. The post-encroachment time of a car and a pedestrian SHALL be measured where the pedestrian's path crosses the car's lane [Hayward1972, Mahmud2017]: the car occupies that point from its front reaching the crosswalk until its tail clears it, and the pedestrian reaches it at the lane's center and leaves it at the lane's far edge, walking from the curb where it stepped off (ASSUMPTION: the lanes lie straight across the crossing, each as wide as the crossing allows per lane). Every pair of a car and a pedestrian SHALL be scored, and a waiting pedestrian SHALL NOT be given a start-up delay. A vehicle that stopped or slowed for a pedestrian SHALL count as exposure, never as a conflict, only at the crosswalk where it was held. The output SHALL carry a version of its meaning, and a stored result of another version SHALL NOT be read as current.
 
 #### Scenario: Slower traffic past a crossing
 - **WHEN** supported pedestrian encounters have identical exposure and geometry but lower impact-speed proxy values
@@ -79,12 +79,16 @@ The post-encroachment time of a car and a cyclist at a node SHALL be measured at
 - **THEN** the encounter's post-encroachment time is 2.0 s and it is not a conflict
 
 #### Scenario: Crosswalk beyond the intersection
-- **WHEN** a pedestrian clears the crosswalk beyond an intersection 1.0 s before a car enters the intersection, and the car takes about 2 s to cross it
+- **WHEN** a pedestrian clears the crosswalk beyond an intersection 1.0 s before a car enters the intersection, crossing the car's lane last, and the car takes about 2 s to cross it
 - **THEN** the car's pass of that crosswalk is timed when the car leaves the intersection, and it is an encounter but not a conflict
 
-#### Scenario: Pedestrian after a car
-- **WHEN** a car's tail clears a crosswalk and two pedestrians step off it 1.0 s and 1.6 s later
+#### Scenario: Pedestrians after a car
+- **WHEN** a car's tail clears a crosswalk and two pedestrians step off 0.25 s later at 2 m/s, one from the curb beside the car's lane and one from the far curb of a two-lane street
 - **THEN** both are encounters and only the first is a conflict
+
+#### Scenario: Car after a pedestrian
+- **WHEN** a pedestrian walking at 1.3 m/s steps off from the curb beside a car's lane and the car's front reaches the crosswalk 4.25 s later, while the pedestrian is still on it
+- **THEN** the encounter is timed from the pedestrian leaving the car's lane and is not a conflict
 
 #### Scenario: Held at the near crosswalk
 - **WHEN** a car stops for a pedestrian at the crosswalk before an intersection and then drives straight across, over a crosswalk beyond it that nobody has used

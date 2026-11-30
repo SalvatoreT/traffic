@@ -515,18 +515,15 @@ impl Simulation {
             let a = self.topo.mvs[mv as usize].a;
             let b = self.topo.mvs[mv as usize].b;
             let (xa, xb) = (self.world.link_xw_in[a as usize], self.world.link_xw_out[b as usize]);
+            let mut held = ped::NONE_XW;
             if kind != KIND_BIKE {
-                let uid = self.vehs[vid as usize].uid;
-                let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
-                if xa != ped::NONE_XW {
-                    self.xw_vehicle_pass(xa, uid, speed, held == xa);
-                }
+                held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
                 if held == xb && xb != xa {
                     self.vehs[vid as usize].ped_held = held;
                 }
             }
             if xa != ped::NONE_XW {
-                self.xw_enter(vid, xa, speed, 0.0);
+                self.xw_enter(vid, xa, speed, 0.0, held == xa);
             }
         }
         if self.bike_on {
@@ -567,11 +564,8 @@ impl Simulation {
         let held = std::mem::replace(&mut self.vehs[vid as usize].ped_held, ped::NONE_XW);
         let xb = self.world.link_xw_out[to as usize];
         if xb != ped::NONE_XW {
-            if self.vehs[vid as usize].kind != KIND_BIKE {
-                let uid = self.vehs[vid as usize].uid;
-                self.xw_vehicle_pass(xb, uid, v, held == xb);
-            }
-            self.xw_enter(vid, xb, v, 0.0);
+            let car = self.vehs[vid as usize].kind != KIND_BIKE;
+            self.xw_enter(vid, xb, v, 0.0, car && held == xb);
         }
     }
 
