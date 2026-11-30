@@ -358,7 +358,7 @@ pub fn run(study: &Study, ivs: &[Intervention], period: &str, seed: u64, minutes
     // All dynamics settings for this runner are fixed apart from the period, seed and scenario.
     // The probe drops interventions and observers. Each scenario still places and settles its own traffic.
     let costs = study.loaded_costs.lock().unwrap().entry((period.into(), seed)).or_default().clone();
-    let mut sim = Simulation::build(study.net.clone(), study.demand.clone(), cfg, Some(&costs)).expect("simulation");
+    let mut sim = Simulation::build(study.net.clone(), study.demand.clone(), cfg, Some(costs)).expect("simulation");
     let nl = study.net.links.len();
     let total = minutes * 60.0;
     let mut speed_sum = vec![0.0f32; nl];
