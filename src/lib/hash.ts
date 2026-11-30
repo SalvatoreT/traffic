@@ -4,6 +4,7 @@ import { decodeGeohash, encodeGeohash } from './geohash';
 import { nearestOnPolyline, pointAlong, polylineLength } from './geom';
 import { nodeLegs } from './diverter';
 import { streetRun } from './slowstreet';
+import { linkMetersPerDrawn, pointAtLinkMeters } from './junctionends';
 
 /**
  * Scenario links: `#v1;a=<area>;p=<period>;d=<scale>;s=<item>~<item>`
@@ -106,7 +107,7 @@ export function encodeScenario(net: Network, interventions: Intervention[], opts
       case 'slow_street': { const run = streetRun(net, iv.link); const p = run ? pt(blockPoint(net, run.canonical)) : null; if (p) s = `ss,${p}`; break; }
       case 'speed_hump': {
         const l = net.links[iv.link];
-        if (l) { const q = pointAlong(l.geometry, iv.position); s = `sh,${pt([q.x, q.y])}`; }
+        if (l) { const q = pointAtLinkMeters(l, iv.position); s = `sh,${pt([q.x, q.y])}`; }
         break;
       }
       case 'traffic_circle': { const p = nodePt(iv.node); if (p) s = `tc,${p}`; break; }
@@ -252,7 +253,7 @@ export function decodeScenario(net: Network, hash: string): DecodedScenario {
       }
       case 'sh': {
         const m = matchLink(net, x, y);
-        if (m) out.interventions.push({ type: 'speed_hump', link: m.id, position: Math.round(m.along * 10) / 10 }); else miss(noStreet);
+        if (m) out.interventions.push({ type: 'speed_hump', link: m.id, position: Math.round(m.along * linkMetersPerDrawn(net.links[m.id]) * 10) / 10 }); else miss(noStreet);
         break;
       }
       case 'ow': {

@@ -47,6 +47,25 @@ describe('SimClient restarts', () => {
     w.emit(stats(5, 1));
     expect(got).toEqual([5]);
   });
+  it('drops a frame of the old configuration after a restart, but not while a restart is only pending', () => {
+    const c = new SimClient();
+    const w = FakeWorker.last;
+    let frames = 0;
+    c.onFrame = () => { frames++; };
+    const frame = (time: number, epoch: number) => ({ t: 'frame', time, vehicles: new Float32Array(0), signals: new Uint8Array(0), wall: 0, rate: 1, epoch });
+    w.emit(frame(1, 0));
+    expect(frames).toBe(1);
+    c.hold();
+    w.emit(frame(2, 0));
+    expect(frames).toBe(2);
+    c.send({ t: 'reset' });
+    w.emit(frame(3, 0));
+    expect(frames).toBe(2);
+    expect(c.frame?.time).toBe(2);
+    w.emit(frame(0.5, 1));
+    expect(frames).toBe(3);
+    expect(c.frame?.time).toBe(0.5);
+  });
   it('a dropped finish leaves the restarted run unfinished', () => {
     let s = runReducer(initialRun(true), { type: 'time', time: RUN_SECONDS });
     s = runReducer(s, { type: 'restart' });

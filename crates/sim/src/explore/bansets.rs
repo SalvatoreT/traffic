@@ -186,7 +186,7 @@ pub fn analyze(study: &Study, periods: &[&str]) -> Analysis {
     let (runs, run_of) = runs_of(study, &bounding);
     let mut banned: Option<HashSet<(u32, u32)>> = None;
     for p in periods {
-        let Some((n, _)) = study.period_access.get(*p) else { continue };
+        let Some((n, _, _)) = study.period_access.get(*p) else { continue };
         let this: HashSet<(u32, u32)> = n.turn_bans.iter().map(|b| (b.from, b.to)).collect();
         banned = Some(match banned {
             None => this,
@@ -364,7 +364,7 @@ fn new_stranded(study: &Study, ivs: &[Intervention], periods: &[&str]) -> Vec<u3
     let expanded = super::street::expand(&study.net, ivs);
     let mut bad: BTreeSet<u32> = BTreeSet::new();
     for p in periods {
-        let Some((net, base)) = study.period_access.get(*p) else { continue };
+        let Some((net, base, _)) = study.period_access.get(*p) else { continue };
         let eff = Eff::derive(&study.topo, net, &expanded);
         bad.extend(stranded_nodes(study, &eff).into_iter().filter(|n| !base.contains(n)));
     }

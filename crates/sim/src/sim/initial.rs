@@ -190,7 +190,7 @@ impl Simulation {
                 continue;
             }
             let bike = mode == FlowMode::Bicycle;
-            let curbs = self.flows[k].curbs;
+            let curbs = self.live_curbs(self.flows[k].curbs);
             let r0 = self.initial_route(bike, origin, dest, NO_NOISE, vplan, curbs);
             let Some(r0) = r0 else { continue };
             let v_mean = (BIKE_V_MEAN as f32).min(BIKE_COST_V * 1.2);

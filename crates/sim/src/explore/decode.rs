@@ -130,7 +130,9 @@ pub fn decode_scenario(net: &Network, topo: &Topo, origin: (f64, f64), link: &st
                 iv.ty = "speed_hump".into();
                 let (l, along) = match_link(net, x, y, None).ok_or_else(miss)?;
                 iv.link = Some(l);
-                iv.position = Some((along * 10.0).round() / 10.0);
+                let drawn = polyline_length(&net.links[l as usize].geometry);
+                let scale = if drawn > 0.0 && net.links[l as usize].length > 0.0 { net.links[l as usize].length / drawn } else { 1.0 };
+                iv.position = Some((along * scale * 10.0).round() / 10.0);
             }
             "ow" => {
                 iv.ty = "one_way".into();

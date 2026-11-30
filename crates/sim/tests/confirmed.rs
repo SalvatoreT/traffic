@@ -14,7 +14,7 @@ fn pairs(left: f64) -> CtPairs {
 }
 
 fn fig(removed: f64, rise: f64, half: f64, p: &CtPairs) -> Figures<'_> {
-    Figures { reduction_pct: removed, rise, rise_half: Some(half), pairs: p }
+    Figures { reduction_pct: removed, rise, rise_half: Some(half), pairs: std::borrow::Cow::Borrowed(p) }
 }
 
 #[test]
@@ -135,4 +135,29 @@ fn the_report_follows_the_file() {
     assert!(out.contains("figures from the search seeds 1-3.") && out.contains("figures from the confirmation seeds 101-110."));
     assert!(!out.contains("old intro") && !out.contains("old reason"));
     assert!(out.ends_with('\n'));
+}
+
+#[test]
+fn the_rule_reads_the_figures_as_the_file_stores_them() {
+    use traffic_sim::explore::report::{Final, PeriodRes};
+    let pairs = CtPairs::new(&[1, 2], vec![vec![100.04, 99.96]], vec![vec![60.04, 59.96]]).unwrap();
+    let f = Final {
+        reduction_pct: 40.0449,
+        pairs,
+        by_period: vec![PeriodRes { block_base: 10.0, block_scen: 25.04, block_effect: traffic_sim::explore::paired::Paired::of(&[15.01, 15.07]), ..period() }],
+        ..Final::default()
+    };
+    let fig = Figures::of(&f);
+    assert_eq!(fig.reduction_pct, 40.0);
+    assert_eq!(fig.rise, 15.0);
+    assert_eq!(fig.pairs.base, vec![vec![100.0, 100.0]]);
+    assert_eq!(fig.pairs.scen, vec![vec![60.0, 60.0]]);
+    let (lo, hi) = f.by_period[0].block_effect.interval().unwrap();
+    let r2 = traffic_sim::explore::paired::r2;
+    assert_eq!(fig.rise_half, Some((r2(hi) - r2(lo)) / 2.0));
+}
+
+fn period() -> traffic_sim::explore::report::PeriodRes {
+    use traffic_sim::explore::paired::Paired;
+    traffic_sim::explore::report::PeriodRes { base_through: 0.0, scen_through: 0.0, cut_pct: 0.0, effect: Paired::none(), worst: 0, block_base: 0.0, block_scen: 0.0, block_through_inc: 0.0, block_effect: Paired::none(), penalty_block: None, penalty: 0.0, blocks_above: 0 }
 }

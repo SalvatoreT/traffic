@@ -53,6 +53,17 @@ impl Simulation {
         }
     }
 
+    /// ASSUMPTION: a block closed by a mid-block filter keeps no address of its own; trips to or from it use its end junctions
+    /// (the fallback of gates and blocks under `MID_BLOCK_MIN_M`).
+    pub(super) fn live_curbs(&self, c: Curbs) -> Curbs {
+        let filtered = |l: Option<u32>| {
+            l.is_some_and(|l| {
+                self.eff.link_filtered[l as usize] && self.net.links[l as usize].reverse.is_none_or(|r| self.eff.link_filtered[r as usize])
+            })
+        };
+        Curbs { first: if filtered(c.first) { None } else { c.first }, last: if filtered(c.last) { None } else { c.last } }
+    }
+
     fn curb_directions(&self, link: Option<u32>) -> [Option<u32>; 2] {
         [link, link.and_then(|l| self.net.links[l as usize].reverse)]
     }

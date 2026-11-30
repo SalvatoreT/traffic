@@ -304,7 +304,7 @@ export function staleInputs(computed: Pick<ProposalGroup['computed'], 'networkHa
 }
 
 /** The version of the reporting method this reader understands: the pairing, the interval and the selection rules. Written by the search as `computed.reportMethod`. */
-export const REPORT_METHOD = 'paired-t-3';
+export const REPORT_METHOD = 'paired-t-4';
 
 export type EvidenceState = 'current' | 'stale' | 'unverified';
 export interface EvidenceStatus {

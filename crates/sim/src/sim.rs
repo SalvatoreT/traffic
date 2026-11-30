@@ -1329,7 +1329,8 @@ impl Simulation {
         let mut prev = None;
         for i in order {
             let f = &self.flows[i];
-            let (origin, dest, curbs, vplan, rate) = (f.origin, f.dest, f.curbs, f.vplan, f.rate);
+            let (origin, dest, vplan, rate) = (f.origin, f.dest, f.vplan, f.rate);
+            let curbs = self.live_curbs(f.curbs);
             if prev != Some(dest) {
                 // Keep the goal tables for only one destination and its address blocks.
                 self.router.clear_tables();
@@ -1946,6 +1947,7 @@ impl Simulation {
             }
             self.arrivals.pop();
             while self.flows[fi].next_t <= self.t {
+                let live = self.live_curbs(self.flows[fi].curbs);
                 let f = &mut self.flows[fi];
                 let t_arr = f.next_t;
                 f.next_t += f.rng.exp(f.rate);
@@ -1972,7 +1974,7 @@ impl Simulation {
                 let drv = Drv::sample(&mut f.rng);
                 let noise_seed = f.rng.u32() & 0x7FFF_FFFF;
                 let trip = Trip {
-                    curbs: f.curbs,
+                    curbs: live,
                     v0_abs: 0.0,
                     uid: self.uid_next,
                     origin: f.origin,

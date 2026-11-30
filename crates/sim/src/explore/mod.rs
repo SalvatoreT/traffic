@@ -170,7 +170,7 @@ pub struct Study {
     /// Per node: an intersection with a bounding street.
     pub boundary_node: Vec<bool>,
     /// In-study nodes that already lack a way in or out by car in the baseline network.
-    period_access: std::collections::BTreeMap<String, (Network, HashSet<u32>)>,
+    period_access: std::collections::BTreeMap<String, (Network, HashSet<u32>, HashSet<usize>)>,
 }
 
 impl std::ops::Deref for Study {
@@ -227,7 +227,8 @@ impl Study {
             let network = crate::redistribution::period_network(&s.net, &period);
             let eff = Eff::derive(&s.topo, &network, &[]);
             let stranded = stranded_nodes(&s, &eff).into_iter().collect();
-            s.period_access.insert(period, (network, stranded));
+            let blocks = stranded_blocks(&s, &eff).into_iter().collect();
+            s.period_access.insert(period, (network, stranded, blocks));
         }
         s
     }
@@ -237,8 +238,8 @@ impl Study {
     }
 }
 
-/// In-study nodes that cannot be reached by car from some gate, or cannot reach a gate, in the effective network.
-pub fn stranded_nodes(study: &Study, eff: &Eff) -> Vec<u32> {
+/// Per link: reachable by car from some gate, and able to reach a gate, in the effective network.
+fn reach(study: &Study, eff: &Eff) -> (Vec<bool>, Vec<bool>) {
     let (topo, net) = (&study.topo, &study.net);
     let nl = topo.n_links;
     let usable = |l: usize| !eff.closed[l];
@@ -290,6 +291,31 @@ pub fn stranded_nodes(study: &Study, eff: &Eff) -> Vec<u32> {
             }
         }
     }
+    (fwd, bwd)
+}
+
+/// In-study car blocks that no car can enter from a gate or leave to one although they stay open: the legs at both ends are filtered or
+/// banned while the cross streets stay open, so no node is stranded. Blocks closed outright by a filter are exempt (their end nodes
+/// are covered by the node check).
+pub fn stranded_blocks(study: &Study, eff: &Eff) -> Vec<usize> {
+    let (fwd, bwd) = reach(study, eff);
+    let mut out = Vec::new();
+    for (b, blk) in study.idx.blocks.iter().enumerate() {
+        if !blk.in_study || blk.cls == RoadClass::Motorway || blk.links.iter().all(|&l| eff.closed[l as usize]) {
+            continue;
+        }
+        if !(blk.links.iter().any(|&l| fwd[l as usize]) && blk.links.iter().any(|&l| bwd[l as usize])) {
+            out.push(b);
+        }
+    }
+    out
+}
+
+/// In-study nodes that cannot be reached by car from some gate, or cannot reach a gate, in the effective network.
+pub fn stranded_nodes(study: &Study, eff: &Eff) -> Vec<u32> {
+    let (topo, net) = (&study.topo, &study.net);
+    let usable = |l: usize| !eff.closed[l];
+    let (fwd, bwd) = reach(study, eff);
     let mut out = Vec::new();
     for n in &net.nodes {
         if !n.in_study_area {
@@ -314,7 +340,7 @@ pub fn check_access(study: &Study, ivs: &[Intervention]) -> Result<(), String> {
 pub fn check_access_for<'a>(study: &Study, ivs: &[Intervention], periods: impl IntoIterator<Item = &'a str>) -> Result<(), String> {
     let expanded = street::expand(&study.net, ivs);
     for period in periods {
-        let (net, baseline) = study.period_access.get(period).ok_or_else(|| format!("no access graph for period {period}"))?;
+        let (net, baseline, base_blocks) = study.period_access.get(period).ok_or_else(|| format!("no access graph for period {period}"))?;
         let eff = Eff::derive(&study.topo, net, &expanded);
         if eff.invalid_ivs > 0 {
             return Err(format!("{period}: invalid intervention"));
@@ -322,6 +348,10 @@ pub fn check_access_for<'a>(study: &Study, ivs: &[Intervention], periods: impl I
         let bad: Vec<u32> = stranded_nodes(study, &eff).into_iter().filter(|n| !baseline.contains(n)).collect();
         if let Some(&n) = bad.first() {
             return Err(format!("{period}: strands {} node(s), first at {}", bad.len(), study.idx.node_label(n)));
+        }
+        let sealed: Vec<usize> = stranded_blocks(study, &eff).into_iter().filter(|b| !base_blocks.contains(b)).collect();
+        if let Some(&b) = sealed.first() {
+            return Err(format!("{period}: strands {} block(s), first {}", sealed.len(), study.idx.blocks[b].label));
         }
     }
     Ok(())

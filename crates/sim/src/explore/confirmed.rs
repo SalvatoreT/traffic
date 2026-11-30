@@ -93,7 +93,7 @@ pub fn reapply(file: &mut Value) -> Result<Vec<GroupChange>, String> {
         let mut dropped: Vec<super::report::Displaced> = Vec::new();
         if confirmed {
             let figs: Vec<Owned> = search.iter().map(|&j| owned(&props[j], &periods)).collect::<Result<_, _>>().map_err(|e| format!("group {id}: {e}"))?;
-            let view: Vec<Figures> = figs.iter().map(|o| Figures { reduction_pct: o.reduction_pct, rise: o.rise, rise_half: o.rise_half, pairs: &o.pairs }).collect();
+            let view: Vec<Figures> = figs.iter().map(|o| Figures { reduction_pct: o.reduction_pct, rise: o.rise, rise_half: o.rise_half, pairs: std::borrow::Cow::Borrowed(&o.pairs) }).collect();
             let protected: Vec<bool> = search.iter().map(|&j| props[j]["objectives"].as_array().map_or(false, |a| !a.is_empty())).collect();
             dropped = displace_listed(&view, &protected, BASIS_CONFIRMATION, &confirmation);
         }

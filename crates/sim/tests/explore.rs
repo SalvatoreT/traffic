@@ -460,6 +460,31 @@ fn a_filter_that_shifts_traffic_next_door_loses_to_a_two_filter_package() {
 }
 
 #[test]
+fn leg_filters_naming_one_or_both_directions_of_a_leg_are_the_same_intervention() {
+    let n = ratrun(false, false);
+    let c_d = n.c_d;
+    let study = study_of(n.study_net);
+    let rev = study.net.links[c_d as usize].reverse.unwrap();
+    let node = study.net.links[c_d as usize].from;
+    let leg = |legs: Vec<u32>| Intervention { ty: "modal_filter".into(), node: Some(node), legs: Some(legs), ..Default::default() };
+    assert!(traffic_sim::explore::cands::same_intervention(&study, &leg(vec![c_d]), &leg(vec![c_d, rev])));
+    assert!(traffic_sim::explore::cands::same_intervention(&study, &leg(vec![rev]), &leg(vec![c_d])));
+}
+
+#[test]
+fn a_block_sealed_at_both_ends_is_rejected_though_its_nodes_stay_reachable() {
+    let n = ratrun(false, false);
+    let c_d = n.c_d;
+    let study = study_of(n.study_net);
+    let (c, d) = (study.net.links[c_d as usize].from, study.net.links[c_d as usize].to);
+    let leg = |node: u32| Intervention { ty: "modal_filter".into(), node: Some(node), legs: Some(vec![c_d]), ..Default::default() };
+    assert!(check_access(&study, &[leg(c)]).is_ok());
+    let err = check_access(&study, &[leg(c), leg(d)]).unwrap_err();
+    assert!(err.contains("strands 1 block"), "{err}");
+    assert!(check_access(&study, &[Intervention { ty: "modal_filter".into(), link: Some(c_d), ..Default::default() }]).is_ok());
+}
+
+#[test]
 fn stranding_a_dead_end_is_rejected() {
     let n = ratrun(false, true);
     let c_s = n.c_s;
@@ -1181,7 +1206,7 @@ fn a_seed_that_no_longer_decodes_or_is_forbidden_or_repeated_is_dropped_with_its
     let open = generate_with(&study, &hot, 200, &Profile::unconstrained());
     let boundary = open.iter().find(|c| c.kind == "modal_filter" && c.nodes.iter().any(|&n| study.boundary_node[n as usize])).expect("a filter by the boundary");
     let inside = open.iter().find(|c| c.kind == "node_filter" && c.nodes.iter().all(|&n| !study.boundary_node[n as usize]) && c.iv.legs.is_none()).expect("an inside filter");
-    let other = open.iter().find(|c| c.kind == "node_filter" && c.nodes.iter().all(|&n| !study.boundary_node[n as usize]) && c.iv.legs.is_none() && c.nodes != inside.nodes).expect("a second inside filter");
+    let other = open.iter().find(|c| c.kind == "node_filter" && c.nodes.iter().all(|&n| !study.boundary_node[n as usize]) && c.iv.legs.is_none() && c.nodes != inside.nodes && !study.idx.blocks.iter().any(|b| inside.nodes.contains(&b.a) && c.nodes.contains(&b.b) || inside.nodes.contains(&b.b) && c.nodes.contains(&b.a))).expect("a second inside filter that shares no block with the first");
     let mut p = params(2);
     p.profile = Profile { id: "charter".into(), title: "c".into(), note: String::new(), exclude_types: Vec::new(), exclude_boundary: true };
     let good = vec![inside.iv.clone(), other.iv.clone()];

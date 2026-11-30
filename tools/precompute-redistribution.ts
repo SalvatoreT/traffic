@@ -18,6 +18,7 @@ import { redistributionUrl, routeProblem, redistributionVerdict, parseRedistribu
 import { DEFAULT_DATA_DIR, fileOf, loadAreaFiles, type AreaFiles } from './lib/agent-area';
 import { writeFileAtomic } from './lib/atomic';
 import { defaultJobs } from './lib/redistribution-cli';
+import { itemLabel } from './lib/redistribution-label';
 import { mergeSamples } from './lib/redistribution-samples';
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf(k); return i >= 0 ? process.argv[i + 1] : d; };
@@ -127,7 +128,7 @@ async function main() {
     const items: StoredItem[] = traced.map((t, j) => {
       const a = acc[j];
       return {
-        key: scenarioKey([t.iv]), index: t.i, type: t.iv.type, label: w.p.interventions[t.i]?.label ?? t.iv.type,
+        key: scenarioKey([t.iv]), index: t.i, type: t.iv.type, label: itemLabel(w.p.interventions, t.i, t.iv.type),
         usedPerHour: r1(a.used * perHour),
         perHour: { sideStreets: r1(a.side * perHour), stayOnArterials: r1(a.arterial * perHour), removed: r1(a.removed * perHour), unroutable: r1(a.unroutable * perHour), waiting: r1(a.waiting * perHour), unmatched: r1(a.unmatched * perHour) },
         routes: [...a.routes.entries()].filter(([k]) => k !== FAR_ROUTE).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).slice(0, STORED_TOP).map(([streets, n]) => ({ streets, perHour: r1(n * perHour), links: samples[j].get(streets) ?? [] })),
