@@ -49,6 +49,20 @@
    "reviewed": true,
    "relevance": "As j6: the floor is a guess and the cyclist flow is far above the study area's.",
    "followUp": "As j6."
+  },
+  {
+   "id": "l1",
+   "reason": "Two lanes, 20% left, pocket overflowing, opposing 500 veh/h per lane: 596 veh/h per lane against 221 to 579 [Fambro1991]. Since the overflow-queue demand measure (fix-signal-timing-audit) the adaptive split gives the approach a green share of 0.44 instead of 0.49 (equal splits of the 100 s cycle are 0.45). The simulated capacity fell from 676 to 596, while the band's upper end, whose permitted-left term shrinks faster than the green, fell from 681 to 579.",
+   "reviewed": false,
+   "relevance": "",
+   "followUp": ""
+  },
+  {
+   "id": "i2",
+   "reason": "Off-ramp, one lane flaring to two at a signal: 473 veh/h per lane against 498 to 664 (s x green share [FHWA-SIG2004]). Since the overflow-queue demand measure (fix-signal-timing-audit) the ramp's green share is 0.33 instead of 0.28 and its discharge rose from 444 to 473 veh/h per lane, less than in proportion. Likely cause, inferred and not traced: the single-lane ramp cannot keep both lanes of the 100 m flare saturated over the longer green.",
+   "reviewed": false,
+   "relevance": "",
+   "followUp": ""
   }
  ]
 }

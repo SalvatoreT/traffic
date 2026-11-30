@@ -67,6 +67,14 @@ impl SigPlan {
         (state, (rel - g).max(0.0))
     }
 
+    /// Clearance interval (s) after the green of `phase`: from the end of its green to the start of the next phase.
+    pub(crate) fn clearance(&self, phase: usize) -> f32 {
+        let (start, g) = self.phases[phase];
+        let next = self.phases[(phase + 1) % self.phases.len()].0;
+        let c = (next - start - g).rem_euclid(self.cycle);
+        if c > self.cycle - 1e-3 { 0.0 } else { c }
+    }
+
     /// Switch to the pending plan once its start time has come.
     pub fn roll(&mut self, t: f64) {
         if self.next.as_ref().map_or(false, |n| t >= n.t0) {
@@ -530,85 +538,35 @@ impl Eff {
     /// downstream signal's green for that link starts when a platoon released at the start of the upstream green arrives (offset by the
     /// link's free-flow time, 6.6.4), in the direction of the larger approach flow. Groups chain along such links from the signal no
     /// coordinated link enters. `t` is None for the start-up plans (offsets set on them) and the adaptation time otherwise (offsets set on
-    /// the pending plans, which start no earlier than the end of each signal's running cycle).
+    /// the pending plans, which start no earlier than the end of each signal's running cycle). A signal that runs an observed cycle and
+    /// greens joins no group, and coordination never changes a cycle requested by a `signal_timing` intervention: a signal whose
+    /// requested cycle is shorter than its group's common cycle is left out of the group.
     fn coordinate(&mut self, topo: &Topo, net: &Network, flow: &[f32], t: Option<f64>) {
         if self.coord_max_m <= 0.0 {
             return;
         }
-        let active = |e: &Eff, n: usize| e.ctrl[n] == Control::Signal && e.sig[n].as_ref().map_or(false, |p| !p.always_green);
-        // Paths between two signals: a link, or links joined straight on through uncontrolled nodes, of at most `coord_max_m` in all.
-        // The busier direction of each closely spaced pair is kept.
-        let mut paths: Vec<(u32, u32, f64)> = Vec::new();
-        let mut best: std::collections::BTreeMap<(u32, u32), (f32, usize)> = std::collections::BTreeMap::new();
-        for l in 0..topo.n_links {
-            let u = topo.link_from[l] as usize;
-            if self.closed[l] || !active(self, u) {
-                continue;
-            }
-            let (mut cur, mut len, mut tt) = (l, topo.length[l], self.ff[l] as f64);
-            let d = loop {
-                if len > self.coord_max_m {
-                    break None;
+        let cyc = |p: &SigPlan| p.next.as_ref().map_or(p.cycle, |n| n.cycle);
+        let mut out: Vec<bool> = (0..self.sig.len())
+            .map(|n| self.cycle_override[n].is_none() && self.sig[n].as_ref().map_or(false, |p| holds_observation(net, &self.period, n, &p.links)))
+            .collect();
+        let (groups, edges) = loop {
+            let (groups, edges) = self.coordination_groups(topo, flow, &out);
+            let mut changed = false;
+            for members in &groups {
+                let c = members.iter().map(|&n| cyc(self.sig[n as usize].as_ref().unwrap())).fold(0.0f32, f32::max);
+                for &n in members {
+                    if self.cycle_override[n as usize].is_some() && cyc(self.sig[n as usize].as_ref().unwrap()) < c - 1e-3 {
+                        out[n as usize] = true;
+                        changed = true;
+                    }
                 }
-                let v = topo.link_to[cur] as usize;
-                if active(self, v) {
-                    break Some(v);
-                }
-                if self.ctrl[v] != Control::Uncontrolled {
-                    break None;
-                }
-                let st = topo.lm_start[cur] as usize;
-                let mut thr = (st..st + topo.lm_cnt[cur] as usize).filter(|&m| topo.mvs[m].kind == K_THROUGH && !self.closed[topo.mvs[m].b as usize]);
-                let (Some(m), None) = (thr.next(), thr.next()) else { break None };
-                cur = topo.mvs[m].b as usize;
-                len += topo.length[cur];
-                tt += self.ff[cur] as f64;
-            };
-            let Some(d) = d else { continue };
-            if d == u {
-                continue;
             }
-            let key = (u.min(d) as u32, u.max(d) as u32);
-            let f = flow.get(cur).copied().unwrap_or(0.0);
-            if best.get(&key).map_or(true, |&(bf, _)| f > bf) {
-                best.insert(key, (f, paths.len()));
+            if !changed {
+                break (groups, edges);
             }
-            paths.push((l as u32, cur as u32, tt));
-        }
-        if best.is_empty() {
-            return;
-        }
-        // Union-find over the nodes of the pairs.
-        let mut parent: std::collections::BTreeMap<u32, u32> = std::collections::BTreeMap::new();
-        fn find(p: &mut std::collections::BTreeMap<u32, u32>, x: u32) -> u32 {
-            let mut r = x;
-            while let Some(&q) = p.get(&r) {
-                if q == r {
-                    break;
-                }
-                r = q;
-            }
-            p.insert(x, r);
-            r
-        }
-        for &(a, b) in best.keys() {
-            parent.entry(a).or_insert(a);
-            parent.entry(b).or_insert(b);
-            let (ra, rb) = (find(&mut parent, a), find(&mut parent, b));
-            if ra != rb {
-                parent.insert(ra.max(rb), ra.min(rb));
-            }
-        }
-        let nodes: Vec<u32> = parent.keys().copied().collect();
-        let mut groups: std::collections::BTreeMap<u32, Vec<u32>> = std::collections::BTreeMap::new();
-        for n in nodes {
-            let r = find(&mut parent, n);
-            groups.entry(r).or_default().push(n);
-        }
-        let edges: Vec<(u32, u32, f64)> = best.values().map(|&(_, i)| paths[i]).collect();
-        for members in groups.values() {
+        };
+        for members in &groups {
             // Common cycle: the longest member cycle (a pinned cycle of an intervention counts as the member's cycle).
-            let cyc = |p: &SigPlan| p.next.as_ref().map_or(p.cycle, |n| n.cycle);
             let c = members.iter().map(|&n| cyc(self.sig[n as usize].as_ref().unwrap())).fold(0.0f32, f32::max);
             let mut ok = true;
             for &n in members {
@@ -684,6 +642,82 @@ impl Eff {
                 }
             }
         }
+    }
+
+    /// Groups of closely spaced signals for `coordinate` (members in node order) and the busier path of each closely spaced pair (first
+    /// link, last link, free-flow time). Signals marked in `out` take no part.
+    fn coordination_groups(&self, topo: &Topo, flow: &[f32], out: &[bool]) -> (Vec<Vec<u32>>, Vec<(u32, u32, f64)>) {
+        let active = |e: &Eff, n: usize| e.ctrl[n] == Control::Signal && !out[n] && e.sig[n].as_ref().map_or(false, |p| !p.always_green);
+        // Paths between two signals: a link, or links joined straight on through uncontrolled nodes, of at most `coord_max_m` in all.
+        // The busier direction of each closely spaced pair is kept.
+        let mut paths: Vec<(u32, u32, f64)> = Vec::new();
+        let mut best: std::collections::BTreeMap<(u32, u32), (f32, usize)> = std::collections::BTreeMap::new();
+        for l in 0..topo.n_links {
+            let u = topo.link_from[l] as usize;
+            if self.closed[l] || !active(self, u) {
+                continue;
+            }
+            let (mut cur, mut len, mut tt) = (l, topo.length[l], self.ff[l] as f64);
+            let d = loop {
+                if len > self.coord_max_m {
+                    break None;
+                }
+                let v = topo.link_to[cur] as usize;
+                if active(self, v) {
+                    break Some(v);
+                }
+                if self.ctrl[v] != Control::Uncontrolled {
+                    break None;
+                }
+                let st = topo.lm_start[cur] as usize;
+                let mut thr = (st..st + topo.lm_cnt[cur] as usize).filter(|&m| topo.mvs[m].kind == K_THROUGH && !self.closed[topo.mvs[m].b as usize]);
+                let (Some(m), None) = (thr.next(), thr.next()) else { break None };
+                cur = topo.mvs[m].b as usize;
+                len += topo.length[cur];
+                tt += self.ff[cur] as f64;
+            };
+            let Some(d) = d else { continue };
+            if d == u {
+                continue;
+            }
+            let key = (u.min(d) as u32, u.max(d) as u32);
+            let f = flow.get(cur).copied().unwrap_or(0.0);
+            if best.get(&key).map_or(true, |&(bf, _)| f > bf) {
+                best.insert(key, (f, paths.len()));
+            }
+            paths.push((l as u32, cur as u32, tt));
+        }
+        if best.is_empty() {
+            return (Vec::new(), Vec::new());
+        }
+        // Union-find over the nodes of the pairs.
+        let mut parent: std::collections::BTreeMap<u32, u32> = std::collections::BTreeMap::new();
+        fn find(p: &mut std::collections::BTreeMap<u32, u32>, x: u32) -> u32 {
+            let mut r = x;
+            while let Some(&q) = p.get(&r) {
+                if q == r {
+                    break;
+                }
+                r = q;
+            }
+            p.insert(x, r);
+            r
+        }
+        for &(a, b) in best.keys() {
+            parent.entry(a).or_insert(a);
+            parent.entry(b).or_insert(b);
+            let (ra, rb) = (find(&mut parent, a), find(&mut parent, b));
+            if ra != rb {
+                parent.insert(ra.max(rb), ra.min(rb));
+            }
+        }
+        let nodes: Vec<u32> = parent.keys().copied().collect();
+        let mut groups: std::collections::BTreeMap<u32, Vec<u32>> = std::collections::BTreeMap::new();
+        for n in nodes {
+            let r = find(&mut parent, n);
+            groups.entry(r).or_default().push(n);
+        }
+        (groups.into_values().collect(), best.values().map(|&(_, i)| paths[i]).collect())
     }
 }
 
@@ -881,9 +915,17 @@ fn plan_with_observation(net: &Network, period: &str, n: usize, groups: &[Vec<u3
     let ok = |c: f32| c.is_finite() && c >= YELLOW && c <= 3.0 * (YELLOW + ALL_RED);
     let base = obs.and_then(|o| o.clearance_s).unwrap_or(YELLOW + ALL_RED);
     // A phase holding an observed approach with its own clearance (the source gives one per phase) uses it; the others use the timing's.
-    let clearance: Vec<f32> = groups.iter().map(|g| obs.and_then(|o| o.greens.iter().filter(|a| g.iter().any(|l| a.links.contains(l))).find_map(|a| a.clearance_s)).unwrap_or(base)).collect();
+    let mut clearance: Vec<f32> = groups.iter().map(|g| obs.and_then(|o| o.greens.iter().filter(|a| g.iter().any(|l| a.links.contains(l))).find_map(|a| a.clearance_s)).unwrap_or(base)).collect();
     if let Some(c) = std::iter::once(base).chain(clearance.iter().copied()).find(|&c| !ok(c)) {
         return Err(issue(false, obs.map_or(0.0, |o| o.cycle_s), 0.0, format!("has a clearance interval of {c} s, outside {YELLOW} to {} s", 3.0 * (YELLOW + ALL_RED))));
+    }
+    // A phase whose approaches all run on in the next one (the lead of a lead-lag) ends with no change interval: they keep green, and
+    // the observed lead green already holds the change interval of the leading left turn.
+    for i in 0..groups.len() {
+        let next = &groups[(i + 1) % groups.len()];
+        if groups.len() > 1 && groups[i].iter().all(|l| next.contains(l)) {
+            clearance[i] = 0.0;
+        }
     }
     let np = ys.len() as f32;
     let lost: f32 = clearance.iter().sum();
@@ -938,6 +980,16 @@ fn plan_with_observation(net: &Network, period: &str, n: usize, groups: &[Vec<u3
         t += g + c;
     }
     check(false, cycle, (t.max(1.0), phases, ys.iter().sum()))
+}
+
+/// The plan of node `n` holds an observed cycle and greens in `period`: an observed approach with a green above 0 has a phase. An
+/// observation of the phasing alone does not.
+fn holds_observation(net: &Network, period: &str, n: usize, groups: &[Vec<u32>]) -> bool {
+    net.nodes[n]
+        .signal_timing
+        .iter()
+        .find(|o| o.periods.iter().any(|p| p == period))
+        .map_or(false, |o| o.greens.iter().any(|a| a.green_s > 0.0 && groups.iter().any(|g| g.iter().any(|l| a.links.contains(l)))))
 }
 
 /// Signal state code (1 green, 2 yellow, 3 red) of a phase at time `t`.

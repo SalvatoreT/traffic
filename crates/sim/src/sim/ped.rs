@@ -793,7 +793,8 @@ impl Simulation {
         let n = node as usize;
         let x = &self.world.xws[xw as usize];
         let phase_of = |l: u32| plan.links.iter().position(|ls| ls.contains(&l));
-        let own: Vec<usize> = x.in_links.iter().filter_map(|&l| phase_of(l)).collect();
+        // Every phase that gives the crossed leg green (a lead-lag approach has two).
+        let own: Vec<usize> = (0..plan.links.len()).filter(|&ph| x.in_links.iter().any(|l| plan.links[ph].contains(l))).collect();
         let legs = &self.world.legs[n];
         let m = legs.len();
         if m < 2 {
@@ -965,5 +966,10 @@ impl Simulation {
         self.world.peds.push(Ped { alive: true, uid, v, gap_f: 1.0, steps, si: 0, pos: 0.0, state: ST_WALK, prog: 0.0, t_depart: self.t, wait_t: 0.0, partial: false, skip_delay: false });
         self.world.alive += 1;
         self.ped_begin_step(id);
+    }
+
+    /// Phase in which pedestrians use crosswalk `i`.
+    pub(crate) fn test_walk_phase(&self, i: usize) -> Option<usize> {
+        self.world.xws[i].walk_phase
     }
 }

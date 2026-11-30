@@ -561,7 +561,9 @@ pub struct Simulation {
     sig_state: Vec<u8>,
     /// Seconds since the green of each signalized approach ended (0 while green).
     sig_since: Vec<f32>,
-    /// Permissive lefts that have used the yellow/all-red on each approach this cycle (reset on green).
+    /// Clearance interval (s) of the phase whose green each signalized approach shows or last showed (`SigPlan::clearance`).
+    sig_clear: Vec<f32>,
+    /// Permissive lefts that have used the yellow/all-red on each approach this cycle (reset when its green starts).
     sneak: Vec<u8>,
     router: Router,
     link_cost: Vec<f32>,
@@ -598,9 +600,12 @@ pub struct Simulation {
     d_node_space: Vec<f32>,
     /// Smoothed measured approach flow (veh/h) per link, used for the adaptive signal splits.
     adapt_flow: Vec<f32>,
-    /// Stop-line crossings and standing vehicles at the start of the current adaptation window, per link.
+    /// Stop-line crossings in the current adaptation window, per link.
     win_exit: Vec<u32>,
-    win_q0: Vec<u32>,
+    /// Overflow queue per signalized approach: the standing queue when its green last ended (`overflow`), and that value as the
+    /// current adaptation window began (`win_r0`).
+    overflow: Vec<u32>,
+    win_r0: Vec<u32>,
     next_adapt_t: f64,
     // ---- multimodal agents
     n_bike: usize,
@@ -800,6 +805,7 @@ impl Simulation {
             yield_approaches: Vec::new(),
             sig_state: vec![0; nl],
             sig_since: vec![0.0; nl],
+            sig_clear: vec![0.0; nl],
             sneak: vec![0; nl],
             router: Router::for_epoch(nn),
             link_cost: vec![0.0; nl],
@@ -834,7 +840,8 @@ impl Simulation {
             d_node_space: vec![0.0; nn],
             adapt_flow: vec![0.0; nl],
             win_exit: vec![0; nl],
-            win_q0: vec![0; nl],
+            overflow: vec![0; nl],
+            win_r0: vec![0; nl],
             next_adapt_t: 0.0,
             n_bike: 0,
             bike_on: false,
@@ -1315,6 +1322,7 @@ impl Simulation {
         // Links that lost their signal must not keep the old phase state.
         self.sig_state.iter_mut().for_each(|x| *x = 0);
         self.sig_since.iter_mut().for_each(|x| *x = 0.0);
+        self.sig_clear.iter_mut().for_each(|x| *x = 0.0);
         self.sneak.iter_mut().for_each(|x| *x = 0);
         self.signal_nodes = (0..self.eff.sig.len()).filter(|&n| self.eff.sig[n].is_some()).collect();
         self.update_signals();
@@ -1875,13 +1883,18 @@ impl Simulation {
         total
     }
 
-    /// Measure each signalized approach over the last window (stop-line crossings plus the growth of the standing queue,
-    /// which is demand the signal did not serve), smooth it, and let every signal recompute its Webster splits.
+    /// Measure each signalized approach over the last window (stop-line crossings plus the change of its overflow queue, the vehicles
+    /// still standing when its green ended, and that queue itself as demand the signal did not serve), smooth it, and let every signal
+    /// recompute its Webster splits.
     fn adapt_signals(&mut self) {
         self.adapt_signals_over(self.adapt_interval());
     }
 
-    /// `adapt_signals` for measurements gathered over `window` s.
+    /// `adapt_signals` for measurements gathered over `window` s. The overflow queue is the residual queue at the end of green, sampled
+    /// at the same point of every cycle, so where the window ends in the cycle does not bias the measure (ASSUMPTION: no entry in
+    /// docs/references.md gives the overflow-queue term; [Webster1958] is the cycle and split method it feeds). The measure stays a
+    /// workload (record step M): the arrivals between the two samples that bracket the window, by conservation, plus the queue left
+    /// over.
     fn adapt_signals_over(&mut self, window: f64) {
         self.next_adapt_t = self.t + self.adapt_interval();
         for l in 0..self.topo.n_links {
@@ -1889,11 +1902,11 @@ impl Simulation {
             if self.eff.ctrl[n] != Control::Signal {
                 continue;
             }
-            let q1 = self.standing_queue(l);
-            let arrivals = self.win_exit[l] + q1.saturating_sub(self.win_q0[l]) + q1;
+            let (r0, r1) = (self.win_r0[l] as i64, self.overflow[l] as i64);
+            let arrivals = (self.win_exit[l] as i64 + r1 - r0).max(0) + r1;
             let meas = arrivals as f32 * (3600.0 / window as f32);
             self.adapt_flow[l] = ADAPT_SMOOTH * meas + (1.0 - ADAPT_SMOOTH) * self.adapt_flow[l];
-            self.win_q0[l] = q1;
+            self.win_r0[l] = self.overflow[l];
             self.win_exit[l] = 0;
         }
         let flow = std::mem::take(&mut self.adapt_flow);
@@ -1902,27 +1915,39 @@ impl Simulation {
     }
 
     fn update_signals(&mut self) {
-        for &n in &self.signal_nodes {
-            let p = self.eff.sig[n].as_mut().unwrap();
-            p.roll(self.t);
+        for i in 0..self.signal_nodes.len() {
+            let n = self.signal_nodes[i];
+            self.eff.sig[n].as_mut().unwrap().roll(self.t);
+            let p = self.eff.sig[n].as_ref().unwrap();
             let tc = p.cycle_time(self.t);
-            // An approach in two phases (observed lead-lag) shows the better of the two states.
-            for links in &p.links {
-                for &l in links {
-                    self.sig_state[l as usize] = 3;
-                    self.sig_since[l as usize] = f32::MAX;
-                }
-            }
             for (ph, links) in p.links.iter().enumerate() {
-                let (s, since) = p.phase_status(ph, tc);
                 for &l in links {
-                    if s < self.sig_state[l as usize] || (s == self.sig_state[l as usize] && since < self.sig_since[l as usize]) {
-                        self.sig_state[l as usize] = s;
-                        self.sig_since[l as usize] = since;
+                    if p.links[..ph].iter().any(|g| g.contains(&l)) {
+                        continue;
                     }
-                    if s == 1 {
-                        self.sneak[l as usize] = 0;
+                    // An approach in two phases (observed lead-lag) shows the better of the two states; seconds since green and
+                    // clearance come from the phase whose green ended last.
+                    let (mut st, mut since, mut clear) = (3u8, f32::MAX, 0.0f32);
+                    for (q, g) in p.links.iter().enumerate().skip(ph) {
+                        if g.contains(&l) {
+                            let (s, x) = p.phase_status(q, tc);
+                            if s < st || (s == st && x < since) {
+                                (st, since, clear) = (s, x, p.clearance(q));
+                            }
+                        }
                     }
+                    let l = l as usize;
+                    let was = self.sig_state[l];
+                    if st == 1 && was != 1 {
+                        self.sneak[l] = 0;
+                    }
+                    if was == 1 && st != 1 {
+                        let q = self.standing_queue(l);
+                        self.overflow[l] = q;
+                    }
+                    self.sig_state[l] = st;
+                    self.sig_since[l] = since;
+                    self.sig_clear[l] = clear;
                 }
             }
         }
@@ -2654,11 +2679,12 @@ impl Simulation {
             && veh.next().and_then(|b| self.topo.find_mv(l as u32, b)).map_or(false, |m| self.topo.mvs[m as usize].kind == K_RIGHT)
     }
 
-    /// Permissive-left "sneaker": a left-turner waiting at the stop line may clear on the yellow or all-red, up to SNEAKERS per
-    /// cycle and approach [Fambro1991]. It waits at the line rather than inside the junction (ASSUMPTION; the count per cycle is what
-    /// the capacity method uses). The in-node and opposing-flow conflict checks still apply.
+    /// Permissive-left "sneaker": a left-turner waiting at the stop line may clear in the clearance interval of the phase whose green
+    /// it just lost (its yellow and all-red, `SigPlan::clearance`), up to SNEAKERS per cycle and approach [Fambro1991]. It waits at the
+    /// line rather than inside the junction (ASSUMPTION; the count per cycle is what the capacity method uses). The in-node and
+    /// opposing-flow conflict checks still apply, and `priority_free` makes it yield to every approach that has green.
     fn sneaker(&self, veh: &Veh, l: usize, d: f32, v: f32) -> bool {
-        if self.sneak[l] >= SNEAKERS || self.sig_since[l] >= YELLOW + ALL_RED || d > 10.0 || v > 3.0 {
+        if self.sneak[l] >= SNEAKERS || self.sig_since[l] >= self.sig_clear[l] || d > 10.0 || v > 3.0 {
             return false;
         }
         veh.next().and_then(|b| self.topo.find_mv(l as u32, b)).map_or(false, |m| self.topo.mvs[m as usize].kind == K_LEFT)
@@ -2831,7 +2857,9 @@ impl Simulation {
         }
         // Turning on red yields to all conflicting approaches. For ordinary movements only
         // inspect approaches that can have priority under this node's effective control.
-        let approaches = if rtor { &self.topo.ins[node] } else { &self.yield_approaches[mv as usize] };
+        // An entry on yellow or red (a sneaker, a car that cannot stop) yields to every conflicting movement of an approach that has green.
+        let late = ctrl == Control::Signal && self.sig_state[self.topo.mvs[mv as usize].a as usize] >= 2;
+        let approaches = if rtor || late { &self.topo.ins[node] } else { &self.yield_approaches[mv as usize] };
         let mut used = false;
         let tc = if rtor { TC_MINOR_RIGHT * veh.drv.gap_f } else { self.critical_gap(mv, ctrl, veh.drv.gap_f) };
         for &e in approaches {
@@ -2860,7 +2888,7 @@ impl Simulation {
                     }
                     let Some(xb) = xv.next() else { continue };
                     let Some(mx) = self.topo.find_mv(e, xb) else { continue };
-                    if self.topo.conflicts(mv, mx, false) && (rtor || self.yields(mv, mx, ctrl)) {
+                    if self.topo.conflicts(mv, mx, false) && (rtor || (late && self.sig_state[e as usize] == 1) || self.yields(mv, mx, ctrl)) {
                         // After `YIELD_COURTESY_S` a driver is let into a queue that crawls; a stream at speed still needs a real gap.
                         if courtesy && xv.v < QUEUE_V {
                             used = true;
@@ -4230,6 +4258,39 @@ impl Simulation {
     /// Feed measured approach flows (veh/h per link) to the signal adaptation at the current time.
     pub(crate) fn test_adapt_with(&mut self, flow: &[f32]) {
         self.eff.adapt_signals(&self.topo, &self.net, flow, self.t);
+    }
+
+    /// (signal state, seconds since green ended) of approach `l`.
+    pub(crate) fn test_signal(&self, l: u32) -> (u8, f32) {
+        (self.sig_state[l as usize], self.sig_since[l as usize])
+    }
+
+    /// Force the signal state of approach `l` until the next step: state, seconds since its green ended, clearance of that phase.
+    pub(crate) fn test_set_signal(&mut self, l: u32, state: u8, since: f32, clear: f32) {
+        self.sig_state[l as usize] = state;
+        self.sig_since[l as usize] = since;
+        self.sig_clear[l as usize] = clear;
+    }
+
+    /// Shift the cycle of the signal at `node` by `dt` s.
+    pub(crate) fn test_shift_signal(&mut self, node: u32, dt: f64) {
+        let p = self.eff.sig[node as usize].as_mut().unwrap();
+        p.t0 += dt;
+    }
+
+    pub(crate) fn test_adapt_flow(&self, l: u32) -> f32 {
+        self.adapt_flow[l as usize]
+    }
+
+    /// Set the adaptation window of approach `l`: stop-line crossings, overflow queue at its start and at its end.
+    pub(crate) fn test_set_window(&mut self, l: u32, exits: u32, r0: u32, r1: u32) {
+        self.win_exit[l as usize] = exits;
+        self.win_r0[l as usize] = r0;
+        self.overflow[l as usize] = r1;
+    }
+
+    pub(crate) fn test_adapt_over(&mut self, window: f64) {
+        self.adapt_signals_over(window);
     }
 
     pub(crate) fn test_veh_uid(&self, id: u32) -> u32 {
