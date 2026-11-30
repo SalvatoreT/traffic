@@ -1332,9 +1332,11 @@ impl Simulation {
             let (origin, dest, vplan, rate) = (f.origin, f.dest, f.vplan, f.rate);
             let curbs = self.live_curbs(f.curbs);
             if prev != Some(dest) {
-                // Keep the goal tables for only one destination and its address blocks.
+                // Keep the goal tables for only one destination and its address blocks. The via tables (to a link, on static costs) serve every destination.
                 self.router.clear_tables();
+                let via = std::mem::take(&mut self.via_router.link_tables);
                 self.via_router.clear_tables();
+                self.via_router.link_tables = via;
                 prev = Some(dest);
             }
             route.clear();
