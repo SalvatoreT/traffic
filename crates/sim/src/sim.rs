@@ -3937,11 +3937,24 @@ impl Simulation {
             self.tt_n[l] = 0;
             self.link_cost[l] = self.eff.ff[l].max(self.ema[l]);
         }
+        // As for links: a movement nobody took costs at least the age of the oldest head waiting to make it.
+        let mut head_age = vec![0.0f32; self.mv_ema.len()];
+        for l in 0..self.topo.n_links {
+            for k in 0..self.topo.nlanes(l) {
+                let Some(&f) = self.lanes[self.topo.lane_base[l] as usize + k].front() else { continue };
+                let veh = &self.vehs[f as usize];
+                if let Some(m) = veh.next().and_then(|b| self.topo.find_mv(l as u32, b)) {
+                    head_age[m as usize] = head_age[m as usize].max((self.t - veh.t_enter) as f32);
+                }
+            }
+        }
         for m in 0..self.mv_ema.len() {
             let a = self.topo.mvs[m].a as usize;
             if self.mv_tt_n[m] > 0 {
                 let obs = self.mv_tt_sum[m] / self.mv_tt_n[m] as f32;
                 self.mv_ema[m] = if self.mv_ema[m] <= 0.0 { obs } else { (1.0 - EMA_ALPHA) * self.mv_ema[m] + EMA_ALPHA * obs };
+            } else if head_age[m] > self.mv_ema[m] {
+                self.mv_ema[m] = head_age[m];
             } else if self.mv_ema[m] > 0.0 {
                 // Nobody took the movement this epoch: drift toward the time of the link as a whole.
                 self.mv_ema[m] = (1.0 - EMA_ALPHA) * self.mv_ema[m] + EMA_ALPHA * self.link_cost[a];
@@ -4309,6 +4322,16 @@ impl Simulation {
 
     pub(crate) fn test_stats(&self) -> (u64, u64) {
         (self.st.red_entries, self.st.clamps)
+    }
+
+    pub(crate) fn test_mv_ema(&self, mv: usize) -> f32 {
+        self.mv_ema[mv]
+    }
+
+    /// Link exits and movement entries from link `l` measured since the last cost update.
+    pub(crate) fn test_tt_counts(&self, l: usize) -> (u32, u32) {
+        let mv: u32 = (0..self.topo.mvs.len()).filter(|&m| self.topo.mvs[m].a as usize == l).map(|m| self.mv_tt_n[m]).sum();
+        (self.tt_n[l], mv)
     }
 
     pub(crate) fn test_set_ema(&mut self, link: usize, v: f32) {

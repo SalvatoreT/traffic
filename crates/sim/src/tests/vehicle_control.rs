@@ -69,6 +69,37 @@ fn all_way_stop_does_not_wait_for_a_head_with_no_room_to_leave() {
 }
 
 #[test]
+fn a_jammed_turn_keeps_its_cost_while_through_traffic_flows() {
+    let mut b = B::default();
+    let c = b.node(0.0, 0.0, Control::Uncontrolled, false);
+    let w = b.node(-300.0, 0.0, Control::Uncontrolled, true);
+    let e = b.node(300.0, 0.0, Control::Uncontrolled, true);
+    let s = b.node(0.0, -300.0, Control::Uncontrolled, true);
+    let (w_in, _) = b.two_way(w, c, RoadClass::Secondary, 2, 11.2);
+    b.two_way(e, c, RoadClass::Secondary, 1, 11.2);
+    let (_, s_out) = b.two_way(s, c, RoadClass::Secondary, 1, 11.2);
+    let mut sim = empty_sim(b.net());
+    let right = sim.test_topo().find_mv(w_in, s_out).unwrap() as usize;
+    let stop = sim.test_topo_stop(w_in);
+    let t0 = sim.time();
+    sim.test_place(w_in, 1, stop - 0.5, 0.0, s, true);
+    let mut checked = 0;
+    for i in 0..30 {
+        if i % 2 == 0 {
+            sim.test_place(w_in, 0, 20.0, 8.0, e, false);
+        }
+        step_n(&mut sim, 10.0);
+        let age = (sim.time() - t0) as f32;
+        if age >= 2.0 * EPOCH_S as f32 {
+            let ema = sim.test_mv_ema(right);
+            assert!(ema >= age - EPOCH_S as f32 - 1.0, "right-turn cost {ema} s with the head waiting {age} s");
+            checked += 1;
+        }
+    }
+    assert!(checked > 0);
+}
+
+#[test]
 fn placed_left_turners_near_a_signal_use_the_pocket() {
     let (net, x) = sig_cross(2);
     let d = demand(&[(x.w, x.n, 900.0), (x.w, x.e, 300.0)]);
