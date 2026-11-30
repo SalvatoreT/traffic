@@ -1,7 +1,7 @@
 // One traced hour of today's traffic, read back as the through cars' own routes: for every through car the simulator counted, its reason slot (the simulator's own
 // classification, read from the growth of `intentTrips` as the run steps), its trip ends and the links it used, from the trace. Nothing is added to the simulator.
 // A car is counted on its first exit from a residential or service street inside the study area at or after time zero, so the counting instant is found in the trace too.
-import type { Engine } from './run-result';
+import { statsOf, type Engine, type HourStats } from './run-result';
 import { RUN_SECONDS } from '../../src/lib/run';
 import { RESULT_SEED } from '../../src/lib/stored-results';
 import type { Metrics } from '../../src/types';
@@ -23,14 +23,14 @@ export interface TraceCheck {
   /** Requests whose route events were dropped by the trace's bound (should be 0). */
   skippedEvents: number;
 }
-export interface TracedHour { trips: ThroughTrip[]; metrics: Metrics; check: TraceCheck }
+export interface TracedHour { trips: ThroughTrip[]; metrics: Metrics; check: TraceCheck; /** The run's figures, the same as an untraced run's. */ stats: HourStats }
 
 interface Count { slot: number; o: number; d: number; n: number }
 const key = (o: number, d: number) => o * 1_000_003 + d;
 
 interface TraceSim {
   step(x: number): void; time(): number; metrics(): string; intentTrips(): Float32Array;
-  traceRequests(): Float64Array; traceEvents(): Uint32Array; traceSummary(): string; free?(): void;
+  traceRequests(): Float64Array; traceEvents(): Uint32Array; traceSummary(): string; linkStats(): Float32Array; intentLinks?(): Float32Array; free?(): void;
 }
 
 /** Step size between reads of the per-reason tally, in seconds. Four simulator steps; a smaller one only costs time. */
@@ -60,6 +60,7 @@ export function traceThroughHour(e: Engine, network: string, demand: string, per
       if (adds.length) windows.push({ t0, t1: s.time(), adds });
     }
     const metrics = JSON.parse(s.metrics()) as Metrics;
+    const stats = statsOf(s as never);
     const summary = JSON.parse(s.traceSummary()) as { detail: { skippedEvents: number } };
     const reqs = s.traceRequests(), ev = s.traceEvents();
     const n = reqs.length / REQ_STRIDE;
@@ -91,6 +92,6 @@ export function traceThroughHour(e: Engine, network: string, demand: string, per
       }
       if ([...slots.values()].some((v) => v.size > 1)) ambiguousSteps++;
     }
-    return { trips, metrics, check: { counted, matched: trips.length, unmatched, ambiguousSteps, skippedEvents: summary.detail.skippedEvents } };
+    return { trips, metrics, stats, check: { counted, matched: trips.length, unmatched, ambiguousSteps, skippedEvents: summary.detail.skippedEvents } };
   } finally { s.free?.(); }
 }

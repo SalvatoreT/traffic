@@ -44,7 +44,7 @@ A shared link to a published proposal opens already at the end of the hour. `npm
 
 ```
 npm run wasm
-npm run data:results            # --jobs 2 by default; --only <proposal id>, --periods pm_peak, --force
+npm run data:results            # --jobs: one fewer than the CPU threads by default; --only <proposal id>, --periods pm_peak, --force
 NODE_USE_ENV_PROXY=1 TRAFFIC_UPLOAD_URL=<site> npm run data:push
 ```
 
