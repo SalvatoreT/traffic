@@ -182,31 +182,43 @@ export function buildGraph(nodes: ANode[], links: ALink[], bans: ATurnBan[], per
 }
 
 export class MinHeap {
-  k: number[] = []; v: number[] = [];
-  get size() { return this.k.length; }
+  k = new Float64Array(64); v = new Float64Array(64); n = 0;
+  /** Key of the entry `take` last removed. */
+  topKey = 0;
+  get size() { return this.n; }
   /** Smallest key; only when not empty. */
   get minKey() { return this.k[0]; }
   push(key: number, val: number) {
+    if (this.n === this.k.length) {
+      const k2 = new Float64Array(2 * this.n), v2 = new Float64Array(2 * this.n);
+      k2.set(this.k); v2.set(this.v); this.k = k2; this.v = v2;
+    }
     const { k, v } = this;
-    let i = k.length; k.push(key); v.push(val);
-    while (i > 0) { const p = (i - 1) >> 1; if (k[p] <= k[i]) break; [k[p], k[i]] = [k[i], k[p]]; [v[p], v[i]] = [v[i], v[p]]; i = p; }
+    let i = this.n++; k[i] = key; v[i] = val;
+    while (i > 0) { const p = (i - 1) >> 1; if (k[p] <= k[i]) break; const tk = k[p]; k[p] = k[i]; k[i] = tk; const tv = v[p]; v[p] = v[i]; v[i] = tv; i = p; }
   }
-  pop(): [number, number] {
+  /** Removes the smallest entry and returns its value; its key is left in `topKey`. */
+  take(): number {
     const { k, v } = this;
-    const top: [number, number] = [k[0], v[0]];
-    const lk = k.pop()!, lv = v.pop()!;
-    if (k.length) {
-      k[0] = lk; v[0] = lv;
+    this.topKey = k[0];
+    const top = v[0];
+    const n = --this.n;
+    if (n) {
+      k[0] = k[n]; v[0] = v[n];
       let i = 0;
       for (;;) {
         const l = 2 * i + 1, r = l + 1; let m = i;
-        if (l < k.length && k[l] < k[m]) m = l;
-        if (r < k.length && k[r] < k[m]) m = r;
+        if (l < n && k[l] < k[m]) m = l;
+        if (r < n && k[r] < k[m]) m = r;
         if (m === i) break;
-        [k[m], k[i]] = [k[i], k[m]]; [v[m], v[i]] = [v[i], v[m]]; i = m;
+        const tk = k[m]; k[m] = k[i]; k[i] = tk; const tv = v[m]; v[m] = v[i]; v[i] = tv; i = m;
       }
     }
     return top;
+  }
+  pop(): [number, number] {
+    const val = this.take();
+    return [this.topKey, val];
   }
 }
 
@@ -253,7 +265,7 @@ export function treeFrom(g: Graph, origin: number, noiseOf: ((l: number) => numb
   const c = (l: number) => cost[l] * (noiseOf ? noiseOf(l) : 1);
   for (const l of g.outLinks.get(origin) ?? []) { dist[l] = c(l); heap.push(dist[l], l); }
   while (heap.size) {
-    const [d, a] = heap.pop();
+    const a = heap.take(), d = heap.topKey;
     if (d > dist[a]) continue;
     for (let m = g.mvStart[a]; m < g.mvStart[a + 1]; m++) {
       const b = g.mvTo[m], nd = d + g.mvCost[m] + c(b);
@@ -413,7 +425,7 @@ export function costToGo(g: Graph, dest: number, cost: ArrayLike<number>): Float
   const heap = new MinHeap();
   for (const l of g.inLinks.get(dest) ?? []) { h[l] = cost[l]; heap.push(h[l], l); }
   while (heap.size) {
-    const [hl, l] = heap.pop();
+    const l = heap.take(), hl = heap.topKey;
     if (hl > h[l]) continue;
     for (let i = predStart[l]; i < predStart[l + 1]; i++) {
       const m = predMv[i], a = g.mvFrom[m];
@@ -432,7 +444,7 @@ export function costToLink(g: Graph, target: number, cost: ArrayLike<number>): F
   const heap = new MinHeap();
   h[target] = cost[target]; heap.push(h[target], target);
   while (heap.size) {
-    const [hl, l] = heap.pop();
+    const l = heap.take(), hl = heap.topKey;
     if (hl > h[l]) continue;
     for (let i = predStart[l]; i < predStart[l + 1]; i++) {
       const m = predMv[i], a = g.mvFrom[m];
@@ -445,7 +457,15 @@ export function costToLink(g: Graph, target: number, cost: ArrayLike<number>): F
 }
 
 /** Walk from the end of link `from` until link `target` is entered (links after `from`, `target` included), by the same rule as `walkRoute`. */
-function walkToLink(g: Graph, h: Float64Array, from: number, target: number, route: number[], seen: Set<number>): boolean {
+let seenMark = new Int32Array(0), seenStamp = 0;
+/** A fresh visited set over link ids: `seenMark[l] === stamp` means link l is in it. */
+function freshSeen(nLinks: number): number {
+  if (seenMark.length < nLinks) { seenMark = new Int32Array(nLinks); seenStamp = 0; }
+  if (++seenStamp === 0x7fffffff) { seenMark.fill(0); seenStamp = 1; }
+  return seenStamp;
+}
+
+function walkToLink(g: Graph, h: Float64Array, from: number, target: number, route: number[], stamp: number): boolean {
   let best = from;
   for (let steps = 0; best !== target; steps++) {
     if (steps > 4000) return false;
@@ -456,8 +476,8 @@ function walkToLink(g: Graph, h: Float64Array, from: number, target: number, rou
       const c = h[b] + g.mvCost[m];
       if (c < bc) { bc = c; nb = b; }
     }
-    if (nb < 0 || seen.has(nb)) return false;
-    route.push(nb); best = nb; seen.add(nb);
+    if (nb < 0 || seenMark[nb] === stamp) return false;
+    route.push(nb); best = nb; seenMark[nb] = stamp;
   }
   return true;
 }
@@ -478,12 +498,13 @@ function walkRoute(g: Graph, h: Float64Array, origin: number, dest: number, via?
   }
   if (best < 0) return null;
   const route = [best];
-  const seen = new Set<number>(route);
+  const stamp = freshSeen(g.nLinks);
+  seenMark[best] = stamp;
   if (via) {
     // Assumed movement: run to link a, take the movement to b, then on to the destination.
-    if (!walkToLink(g, via.h1, best, via.a, route, seen)) return null;
-    if (seen.has(via.b)) return null;
-    route.push(via.b); seen.add(via.b); best = via.b;
+    if (!walkToLink(g, via.h1, best, via.a, route, stamp)) return null;
+    if (seenMark[via.b] === stamp) return null;
+    route.push(via.b); seenMark[via.b] = stamp; best = via.b;
   }
   const done = (l: number) => (pin?.last !== undefined ? l === pin.last : g.to[l] === dest);
   for (let steps = 0; !done(best); steps++) {
@@ -496,8 +517,8 @@ function walkRoute(g: Graph, h: Float64Array, origin: number, dest: number, via?
       const c = h[b] + g.mvCost[m];
       if (c < bc) { bc = c; nb = b; }
     }
-    if (nb < 0 || seen.has(nb)) return null;
-    route.push(nb); best = nb; seen.add(nb);
+    if (nb < 0 || seenMark[nb] === stamp) return null;
+    route.push(nb); best = nb; seenMark[nb] = stamp;
   }
   return route;
 }
