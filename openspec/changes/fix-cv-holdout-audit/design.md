@@ -21,5 +21,5 @@ D3. Assumed movements in training (lead decision, including the config edit).
 
 ## Risks
 
-- The 0.5 factor is an assumption, not a measurement. The interval it sits in is exact.
+- The 0.5 factor is an assumption. The interval [0, min(entry block, exit block)] that it sits in is exact.
 - The neutral intent places more of the movement on local origins than the configured shares do. That is the intended default when the shares cannot be used.
