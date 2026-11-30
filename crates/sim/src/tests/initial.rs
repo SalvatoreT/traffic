@@ -208,3 +208,33 @@ fn shared_loaded_costs_reproduce_independent_scenario_runs() {
     }
 }
 
+/// Runs built through one `SharedStudy` (a scenario, then its baseline, then a traced baseline) and a reset run are the runs built alone.
+#[test]
+fn shared_study_and_reset_reproduce_independent_runs() {
+    let (net, c) = corridor(11.2, Control::Signal);
+    let mut d = demand(&[(c.a[0], c.a[3], 900.0), (c.a[3], c.a[0], 800.0), (c.l[1], c.a[3], 300.0), (c.a[0], c.a[3], 200.0), (c.l[1], c.a[0], 150.0)]);
+    for f in d.periods[0].flows.iter_mut().skip(3) {
+        f.mode = FlowMode::Pedestrian;
+    }
+    let (nj, dj) = (serde_json::to_string(&net).unwrap(), serde_json::to_string(&d).unwrap());
+    let ivs = format!(r#"[{{"type":"modal_filter","link":{}}}]"#, c.loc[1].0);
+    let configs = [format!(r#"{{"seed":3,"period":"p","interventions":{ivs}}}"#), r#"{"seed":3,"period":"p"}"#.into(), r#"{"seed":3,"period":"p","trace":true}"#.into()];
+    let mut study = crate::sim::SharedStudy::default();
+    let same = |a: &mut Simulation, b: &mut Simulation| {
+        for dt in [0.0, 180.0] {
+            a.step(dt);
+            b.step(dt);
+            assert_eq!(a.vehicles(), b.vehicles());
+            assert_eq!(a.link_stats(), b.link_stats());
+            assert_eq!(a.metrics_json(), b.metrics_json());
+        }
+    };
+    for config in &configs {
+        same(&mut study.simulation(&nj, &dj, config).unwrap(), &mut Simulation::new(&nj, &dj, config).unwrap());
+    }
+    let mut reset = Simulation::new(&nj, &dj, &configs[1]).unwrap();
+    reset.step(60.0);
+    reset.set_interventions(&ivs).unwrap();
+    reset.reset();
+    same(&mut reset, &mut Simulation::new(&nj, &dj, &configs[0]).unwrap());
+}

@@ -1,6 +1,12 @@
 //! Thin wasm-bindgen wrapper exposing the JS class `Simulation`.
 
+use std::cell::RefCell;
 use wasm_bindgen::prelude::*;
+
+thread_local! {
+    /// The scenario, baseline and restarted runs of a page share the parsed inputs and the baseline probe.
+    static STUDY: RefCell<crate::sim::SharedStudy> = RefCell::default();
+}
 
 /// See `crate::FINGERPRINT`.
 #[wasm_bindgen(js_name = simulatorFingerprint)]
@@ -37,7 +43,7 @@ impl WasmSimulation {
             }
             None => config_json.to_string(),
         };
-        let inner = crate::sim::Simulation::new(network_json, demand_json, &config_json).map_err(|e| JsError::new(&e))?;
+        let inner = STUDY.with(|s| s.borrow_mut().simulation(network_json, demand_json, &config_json)).map_err(|e| JsError::new(&e))?;
         Ok(WasmSimulation { inner, network_json: network_json.to_string() })
     }
 

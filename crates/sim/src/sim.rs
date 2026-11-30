@@ -20,6 +20,8 @@ mod initial;
 mod lanechange;
 mod modes;
 mod ped;
+mod shared;
+pub use shared::SharedStudy;
 pub mod trace;
 mod via_bypass;
 
@@ -646,6 +648,7 @@ pub struct Simulation {
     timings: Vec<TripTiming>,
     /// Request and passage records (`Config::trace`); None when off.
     trace: Option<Box<trace::Trace>>,
+    loaded: Arc<LoadedCosts>,
 }
 
 /// Time (s) for a conflicting vehicle `dx` m from the conflict area of a signal at speed `v` to arrive when it speeds up at `a` to `vmax`
@@ -765,6 +768,9 @@ impl Simulation {
             }
             s.initial_load();
         }
+        if let Some(costs) = loaded_costs {
+            s.loaded = costs;
+        }
         Ok(s)
     }
 
@@ -874,6 +880,7 @@ impl Simulation {
             rec_node: vec![[0; 4]; nn],
             timings: Vec::new(),
             trace: None,
+            loaded: Arc::default(),
             topo,
             net,
         };
@@ -1252,7 +1259,7 @@ impl Simulation {
         let demand = self.demand.clone();
         let mut cfg = self.cfg.clone();
         cfg.interventions = self.ivs.clone();
-        if let Ok(mut s) = Simulation::from_parts(net, demand, cfg) {
+        if let Ok(mut s) = Simulation::build(net, demand, cfg, Some(self.loaded.clone())) {
             self.corridors.reset();
             s.corridors = std::mem::take(&mut self.corridors);
             *self = s;
