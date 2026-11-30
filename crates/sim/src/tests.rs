@@ -2114,3 +2114,4 @@ mod trace;
 mod witness;
 mod via_bypass;
 mod cut_through_shift;
+mod vehicle_control;

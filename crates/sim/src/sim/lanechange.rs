@@ -104,9 +104,8 @@ impl Simulation {
         }
         let qi = self.topo.qidx(l, k);
         let Some(i) = self.lanes[qi].iter().position(|&x| x == vid) else { return };
-        if i == 0 && stop - pos < DECISION_HORIZON {
-            return;
-        }
+        // A head near the stop line has its node decision pending: it changes lanes only when its lane cannot serve its movement.
+        let head_near = i == 0 && stop - pos < DECISION_HORIZON;
         let main = self.topo.nmain[l];
         let allowed = self.lc_allowed(l, vid);
         let ok_here = allowed.contains(k);
@@ -138,7 +137,7 @@ impl Simulation {
             } else {
                 allowed.contains(t).then_some((t, false))
             }
-        }).peekable();
+        }).filter(|&(_, forced)| forced || !head_near).peekable();
         if cands.peek().is_none() {
             return;
         }
@@ -199,10 +198,15 @@ impl Simulation {
         let veh = &mut self.vehs[vid as usize];
         veh.lane = t as u8;
         veh.lc_t = now;
-        if j == 0 {
+        if j == 0 || i == 0 {
             veh.go = stop - pos > DECISION_HORIZON;
             veh.stop_t = 0.0;
             veh.wait_t = 0.0;
+        }
+        if veh.registered {
+            veh.registered = false;
+            let node = self.topo.link_to[l] as usize;
+            self.awsc[node].retain(|&x| x != vid);
         }
     }
 }

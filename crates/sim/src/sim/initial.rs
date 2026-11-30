@@ -245,15 +245,24 @@ impl Simulation {
                 // Uniform by time over the free-flow part, then the expected control delay in front of the stop line.
                 let pos = if r < times[at].0 { lo + (hi - lo) * (r / times[at].0.max(1e-3)) } else { hi };
                 let nm = self.topo.nmain[l];
+                // As `pick_lane`: the fork band, then the pocket, then the side of the turn the driver sorts for.
+                let mv = route.get(at + 1).and_then(|&b| self.topo.find_mv(l as u32, b));
+                let left = mv.is_some_and(|m| self.topo.mvs[m as usize].kind == K_LEFT);
+                let band = mv.map(|m| self.topo.fork_band[m as usize]).filter(|&(_, hi)| hi != 255);
+                let least = |r: std::ops::Range<usize>| r.clone().min_by_key(|&k| lane_n[self.topo.qidx(l, k)]).unwrap_or(r.start.min(nm - 1));
                 let lane = if bike {
                     self.topo.nlanes(l)
-                } else if self.topo.left_marked[l] && self.mv_kind(l as u32, route.get(at + 1).copied()) == Some(K_LEFT) {
+                } else if let Some((lo, hi)) = band {
+                    least(lo as usize..(hi as usize).min(nm))
+                } else if left && self.topo.left_marked[l] {
+                    nm
+                } else if left && self.pocket_active(l) && stop - pos <= POCKET_LEN && (lane_n[self.topo.qidx(l, nm)] as usize) < POCKET_VEH {
                     nm
                 } else if nm >= 2 {
-                    match self.mv_kind(route[at] as u32, route.get(at + 1).copied()) {
+                    match self.lane_hint(l as u32, &route[at + 1..]) {
                         Some(K_LEFT) => 0,
                         Some(K_RIGHT) => nm - 1,
-                        _ => (0..nm).min_by_key(|&k| lane_n[self.topo.qidx(l, k)]).unwrap_or(0),
+                        _ => least(0..nm),
                     }
                 } else {
                     0
