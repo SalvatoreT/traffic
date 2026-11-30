@@ -21,7 +21,7 @@ import { assessmentSplitPath, buildEvidence, hashFile, checkPair, checkRunSet, e
 import { isolationProblems, resolveOutputs } from './lib/assess-outputs';
 import { primitiveEvidence, primitiveLines, toVerdict, type ValidationFile } from './lib/primitive-evidence';
 import { scopeLines } from './lib/validation-scope';
-import { DERIVED_TARGET_PHRASE, DERIVED_TARGET_RULE, isDerivedTarget } from './lib/derived-targets';
+import { DERIVED_TARGET_PHRASE, DERIVED_TARGET_RULE, isDerivedTarget, trainingStationsPath } from './lib/derived-targets';
 import { pedestrianCountLines, readPedestrianStation } from './lib/pedestrian-count';
 
 const has = (k: string) => process.argv.includes(k);
@@ -54,6 +54,8 @@ const targets = JSON.parse(readFileSync(resolve(root, `data/calibration/${area}.
 const stationsPath = resolve(root, `data/demand/${area}.stations.json`);
 const stations: StationFile | null = existsSync(stationsPath) ? JSON.parse(readFileSync(stationsPath, 'utf8')) : null;
 const demandCfg = JSON.parse(readFileSync(resolve(root, `data/demand/${area}.config.json`), 'utf8'));
+const cvStationsPath = trainingStationsPath(demandCfg.countFit?.validation?.demandOutput);
+const cvStations: StationFile | null = cvStationsPath && existsSync(resolve(root, cvStationsPath)) ? JSON.parse(readFileSync(resolve(root, cvStationsPath), 'utf8')) : null;
 const recencyCfg: { referenceYear: number; recentYears: number } | null = demandCfg.countFit?.recency?.enabled ? demandCfg.countFit.recency : null;
 const netPath = resolve(root, `public/data/${area}.network.json`);
 const travelNet: TravelNet | null = targets.travelTimes?.segments?.length && existsSync(netPath) ? JSON.parse(readFileSync(netPath, 'utf8')) : null;
@@ -219,7 +221,7 @@ for (const p of periods) {
     if (recencyCfg) L.push('', 'Count stations by source and count year, simulator flows (the station file lists the source and count year of each station):', '', ...sourceYearLines(sc.cases.map((c) => ({ source: c.source, year: c.year, c })), recencyCfg));
     L.push('', 'Interior streets (volunteer-count blocks) against the other stations (arterials, ramps, Caltrans and turning-movement counts), simulator flows:', '', '| Group | Set | Stations | GEH < 5 | Size bands | Mean GEH |', '| --- | --- | --- | --- | --- | --- |');
     for (const [gname, g] of [['interior blocks', sc.interior], ['other stations', sc.other]] as const) for (const [name, s] of [['fitted', g.fitted], ['validation stations, in the shipped fit', g.held]] as const) L.push(`| ${gname} | ${name} | ${s.n} | ${s.gehOk} (${pct(s.gehShare, 0)}%) | ${s.bandOk} (${pct(s.bandShare, 0)}%) | ${f(s.meanGeh, 1)} |`);
-    derivedLines[p] = derivedTargetLines(sc, scCv, stations!, p);
+    derivedLines[p] = derivedTargetLines(sc, scCv, stations!, p, cvStations);
     L.push(...derivedLines[p]);
     const streetsOf = [...new Set<string>((targets.selectLink ?? []).map((t: { street: string }) => t.street))];
     for (const st of streetsOf) {

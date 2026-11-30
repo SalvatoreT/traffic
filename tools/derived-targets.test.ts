@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DERIVED_TARGET_PHRASE, DAILY_TOTAL_SOURCES, SOURCE_CALTRANS_AADT, SOURCE_CALTRANS_RAMP, derivedGroupProblems, isDerivedTarget } from './lib/derived-targets';
+import { geh } from './lib/acceptance';
+import { DERIVED_TARGET_PHRASE, DAILY_TOTAL_SOURCES, SOURCE_CALTRANS_AADT, SOURCE_CALTRANS_RAMP, derivedGroupProblems, isDerivedTarget, trainingStationsPath } from './lib/derived-targets';
 import { buildStations, splitStationOf, type Station, type StationInputs } from './lib/demand-fit';
 import { drawnHeldStationIds, freezeSplit, heldStationIds, isDerivedGroup, isHeldGroup, withheldDigest, withheldObservations, withheldStationIds, type SplitManifest } from './lib/lineage';
 import { derivedTargetLines, scoreStations, type SeedRun, type StationFile } from './lib/assess';
@@ -187,5 +188,30 @@ describe('membership evidence follows the held-out rule', () => {
   it('leaves the shipped view, which has no withheld set, as it was', () => {
     const shipped = { ...base, view: 'shipped' };
     expect(membershipEvidenceMismatches(shipped, shipped)).toEqual([]);
+  });
+});
+
+describe('the cross-validation column is scored against the training build target', () => {
+  const file: StationFile = { stations: [st('ramp on 280', SOURCE_CALTRANS_RAMP, false, 0, 190)] };
+  const cvFile: StationFile = { stations: [st('ramp on 280', SOURCE_CALTRANS_RAMP, false, 0, 869)] };
+  const sc = scoreStations([run([190])], file, 'pm_peak');
+  const scCv = scoreStations([run([652])], file, 'pm_peak');
+
+  it('computes GEH against 869, not 190, and prints both targets', () => {
+    const lines = derivedTargetLines(sc, scCv, file, 'pm_peak', cvFile).join('\n');
+    const row = lines.split('\n').find((l) => l.startsWith('| ramp on 280'))!;
+    expect(row).toContain('190 (training target 869)');
+    expect(row).toContain(`| 652 | ${geh(652, 869).toFixed(1)} |`);
+    expect(geh(652, 869)).toBeLessThan(geh(652, 190));
+  });
+
+  it('prints one target when the two agree and falls back to the shipped target without a training file', () => {
+    expect(derivedTargetLines(sc, scCv, file, 'pm_peak', file).join('\n')).not.toContain('training target');
+    expect(derivedTargetLines(sc, scCv, file, 'pm_peak').join('\n')).toContain(`| 652 | ${geh(652, 190).toFixed(1)} |`);
+  });
+
+  it('puts the station file beside the cross-validation demand', () => {
+    expect(trainingStationsPath('target/validation/rockridge.demand.json')).toBe('target/validation/rockridge.stations.json');
+    expect(trainingStationsPath(undefined)).toBeNull();
   });
 });

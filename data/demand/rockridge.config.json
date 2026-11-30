@@ -661,6 +661,9 @@
     "movements": [
       {
         "id": "colby-nb-left-alcatraz-west",
+        "sharesFrom": [
+          "count route 2591>2605"
+        ],
         "label": "Colby St northbound, left onto Alcatraz Ave westbound",
         "count": {
           "at": [
@@ -707,6 +710,9 @@
       },
       {
         "id": "colby-nb-right-alcatraz-east",
+        "sharesFrom": [
+          "count route 2591>2605"
+        ],
         "label": "Colby St northbound, right onto Alcatraz Ave eastbound",
         "count": {
           "at": [
@@ -753,6 +759,9 @@
       },
       {
         "id": "hillegass-nb-left-alcatraz-west",
+        "sharesFrom": [
+          "count route 2676>2670"
+        ],
         "label": "Hillegass Ave northbound, left onto Alcatraz Ave westbound",
         "count": {
           "at": [
@@ -795,6 +804,9 @@
       },
       {
         "id": "hillegass-nb-right-alcatraz-east",
+        "sharesFrom": [
+          "count route 2676>2670"
+        ],
         "label": "Hillegass Ave northbound, right onto Alcatraz Ave eastbound",
         "count": {
           "at": [

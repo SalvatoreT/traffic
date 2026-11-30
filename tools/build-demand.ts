@@ -14,7 +14,7 @@ import { controlDelayArray, readControlDelays, type ControlDelayFile } from './l
 import { seedEndAlong } from './lib/end-along-seed';
 import { applySplit, buildStations, corridorOf, overusedRecords, fitPeriod, fitReport, splitStationOf, stationObservations, type FitConfig, type GatePriorConfig, type NetLinkIn, type PeriodResult, type ThroughFit, type ThroughTarget } from './lib/demand-fit';
 import { resolveBlock } from './lib/share-targets';
-import { derivedGroupProblems, SOURCE_CALTRANS_AADT } from './lib/derived-targets';
+import { derivedGroupProblems, SOURCE_CALTRANS_AADT, trainingStationsPath } from './lib/derived-targets';
 import { corridorThroughCounts, membershipEvidenceMismatches, sameMembershipEvidence, staleMembershipMessage, throughTargetId } from './lib/through-membership';
 import { checkManifest, freezeSplit, heldStationIds, isHeldGroup, manifestSha256, manifestText, overrideObservation, tmcObservation, withheldDigest, withheldObservations, withheldStationIds, DEFAULT_RULE, type SplitManifest, type SplitStation } from './lib/lineage';
 import { createHash } from 'node:crypto';
@@ -22,7 +22,7 @@ import type { FlowType } from './lib/fit-counts';
 import { applyRecency, yearLabel, type RecencyConfig } from './lib/recency';
 import { offRampLinks, splitByRamp } from './lib/ramp-choice';
 import { intersectionStations, type IxConfig, type IxFile } from './lib/intersection-counts';
-import { assumedMovementFlows, assumedReportLines, belowMinReport, withAlternatives, type AssumedMovementCfg, type AssumedReport, type Carve } from './lib/assumed-movements';
+import { assumedMovementFlows, assumedReportLines, belowMinReport, prepareAssumedMovement, withAlternatives, type AssumedMovementCfg, type AssumedReport, type Carve } from './lib/assumed-movements';
 import { annotateFlows, rampOut, resolveIntents, type IntentFlow, type ThroughIntentsCfg } from './lib/through-intents';
 import { deriveRamps } from './lib/ramps';
 import { estimateRampK, rampKNotes, type RampKConfig, type RampKPair } from './lib/ramp-k';
@@ -1052,7 +1052,11 @@ if (fc?.enabled) {
     const sum = applyRecency(stations, rcy);
     stationNotes.push(`recency weights (ASSUMPTION, reference year ${rcy.referenceYear}): ${sum.sources.map((r) => `${r.source} ${yearLabel(r.year)}: ${r.stations} stations, weight x${r.weight}${r.exempt ? ' (ramp stations, exempt from the age bands)' : ''}${r.weight === 0 ? ' (held out of the fit)' : ''}${r.growth !== 1 ? `, counts x${r.growth.toFixed(3)} for growth` : ''}`).join('; ')}`);
   }
-  if (fc.stationsOutput && !training) writeOut(fc.stationsOutput, JSON.stringify({ area: cfg.area, note: 'Count stations for the calibration report: links are indices into the network link list, detectors give the measured start or stop line per link where known, targets are veh/h per period, held = validation only (excluded from the fit). Gate stations have no links. Count stations of the volunteer count with a feature (turning movement or whole-street path) have no links either; entries lists the interior links that start at a surface arterial.', entries: countRep?.entries.map((e) => ({ side: e.side, label: e.label, link: e.link, counted: e.counted })), stations: stations.map((q) => ({ id: q.id, kind: q.kind, label: q.label, corridor: corridorOf(q), held: !!q.held, source: q.source ?? null, year: q.year ?? null, derived: q.derived, links: q.links, detectors: q.detectors, feature: q.feature, target: Object.fromEntries(Object.entries(q.target).map(([k, v]) => [k, Math.round(v as number)])) })) }));
+  const stationsText = () => JSON.stringify({ area: cfg.area, note: 'Count stations for the calibration report: links are indices into the network link list, detectors give the measured start or stop line per link where known, targets are veh/h per period, held = validation only (excluded from the fit). Gate stations have no links. Count stations of the volunteer count with a feature (turning movement or whole-street path) have no links either; entries lists the interior links that start at a surface arterial.', entries: countRep?.entries.map((e) => ({ side: e.side, label: e.label, link: e.link, counted: e.counted })), stations: stations.map((q) => ({ id: q.id, kind: q.kind, label: q.label, corridor: corridorOf(q), held: !!q.held, source: q.source ?? null, year: q.year ?? null, derived: q.derived, links: q.links, detectors: q.detectors, feature: q.feature, target: Object.fromEntries(Object.entries(q.target).map(([k, v]) => [k, Math.round(v as number)])) })) });
+  if (fc.stationsOutput && !training) writeOut(fc.stationsOutput, stationsText());
+  // The training view fits targets of its own (a ramp whose sibling it splits off, for one); the assessment scores the cross-validation demand against these.
+  const trainingStations = trainingStationsPath(fc.validation?.demandOutput);
+  if (training && trainingStations) writeOut(trainingStations, stationsText());
   const overused = overusedRecords(stations);
   if (overused.length) throw new Error(`a count is used by more than one station: ${overused.join('; ')}`);
   const fitCfg: FitConfig = {
@@ -1073,7 +1077,7 @@ if (fc?.enabled) {
   const amCfg = cfg.assumedMovementFlows as { enabled: boolean; naturalDetour?: number; movements: AssumedMovementCfg[] } | undefined;
   if (amCfg?.enabled && countRes) {
     const ns = nodeStreets(net as never);
-    // An assumed movement is built from a counted movement and, for a whole-street one, a route count. In the training view an input that was withheld means the movement is not assumed there (fallback: no pinned flow).
+    // An assumed movement is built from a counted movement. In the training view it is dropped only when that count is withheld; a withheld route count that its intent shares derive from (`sharesFrom`) makes the intents neutral (prepareAssumedMovement).
     const maps = amCfg.movements.flatMap((mv) => {
       const mm = mapMovement({ ...mv.count, period: 'pm', vehicles: 0 }, net as never, ns);
       if (mm.a === null || mm.b === null) throw new Error(`assumed movement ${mv.id}: ${mm.reason}`);
@@ -1082,14 +1086,13 @@ if (fc?.enabled) {
         if (training && withheldSt.has(`count move ${mm.a}>${mm.b}`)) { stationNotes.push(`assumed movement ${mv.id}: its counted movement overlaps a held block and is withheld; not assumed in the training view`); return []; }
         throw new Error(`assumed movement ${mv.id}: no counted movement station for links ${mm.a} to ${mm.b}`);
       }
-      let first: number | undefined;
-      if (mv.wholeStreet) {
-        const rt = countRes.stations.find((q) => q.family === 'route' && q.feature?.kind === 'path' && q.label.startsWith(`${mv.wholeStreet}, whole street`));
-        if (!rt && training) { stationNotes.push(`assumed movement ${mv.id}: its whole-street count overlaps a held block and is withheld; not assumed in the training view`); return []; }
-        if (!rt || rt.feature?.kind !== 'path') throw new Error(`assumed movement ${mv.id}: no whole-street route count named "${mv.wholeStreet}"`);
-        first = rt.feature.first;
-      }
-      return [{ mv: { naturalDetour: amCfg.naturalDetour, ...mv }, a: mm.a, b: mm.b, st, first, raw: rawMovementCounts(countFile!, net as never, ns, mm.a, mm.b) }];
+      const prep = prepareAssumedMovement(mv, { training, withheld: withheldSt, firstOf: (ws) => {
+        const k = ws.lastIndexOf(' ');
+        const route = resolveBlock(net.links as never, nodeById as never, ws.slice(0, k), ws.slice(k + 1), vc!.fullRouteEnds);
+        return route.links.length && !route.note.startsWith('FALLBACK') ? net.links[route.links[0]].id : undefined;
+      } });
+      if (prep.note) stationNotes.push(prep.note);
+      return [{ mv: { naturalDetour: amCfg.naturalDetour, ...prep.mv }, a: mm.a, b: mm.b, st, first: prep.first, raw: rawMovementCounts(countFile!, net as never, ns, mm.a, mm.b) }];
     });
     const grp = groups ? { groupOf: (id: number) => groupOfNode(groups, nodeById, id), expand: (ref: string | string[]) => expandGroups(groups, ref) } : undefined;
     for (const per of outPeriods) {

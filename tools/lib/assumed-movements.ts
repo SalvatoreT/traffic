@@ -24,6 +24,8 @@ export interface AssumedMovementCfg {
   naturalDetour?: number;
   /** Words the count file uses for a whole-street route (the street and direction) that ends at this movement; an intent with `wholeStreet` takes only candidates whose route to the movement drives that route from its first link (round 25, ASSUMPTION). */
   wholeStreet?: string;
+  /** Ids of the whole-street route counts (`count route A>B`) the shares of the intents are derived from. In the training view a movement with a withheld source here takes one neutral intent instead of the configured shares (ASSUMPTION, audit D3). */
+  sharesFrom?: string[];
 }
 
 /** One intent of an assumed movement (ASSUMPTION unless `basis` says the volume is read from a count). Group ids, set ids or the reserved `study-area` (see tools/lib/approach-groups.ts). */
@@ -239,4 +241,31 @@ export function assumedReportLines(rs: AssumedReport[], nodeLabel: (id: number) 
     if (r.topOrigins.length) L.push('', `${r.label}, ${r.period}: largest origins ${r.topOrigins.map((o) => `${nodeLabel(o.id)} ${o.veh.toFixed(0)}`).join(', ')}; largest destinations ${r.topDestinations.map((o) => `${nodeLabel(o.id)} ${o.veh.toFixed(0)}`).join(', ')}.`);
   }
   return L;
+}
+
+const asList = (g: string | string[]): string[] => (Array.isArray(g) ? g : [g]);
+
+/** One intent with no derived share: the whole counted volume over the union of the groups of the intents, split between the candidate flows by their seed volume (ASSUMPTION). */
+export function neutralIntent(mv: Pick<AssumedMovementCfg, 'id' | 'intents'>): IntentCfg {
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  return {
+    id: 'neutral', label: 'All traffic that can make the movement, shares not derived from a withheld count',
+    fromGroup: uniq(mv.intents.flatMap((i) => asList(i.fromGroup))), toGroup: uniq(mv.intents.flatMap((i) => asList(i.toGroup))), share: 1, wholeStreet: false,
+    basis: `ASSUMPTION: the configured shares of ${mv.id} come from a whole-street count that the training view withholds, so the movement keeps its own count and splits it by seed volume.`,
+  };
+}
+
+/**
+ * What the build needs of an assumed movement beyond its counted movement: the first link of its whole street, from the topology (no route station is needed, so a withheld
+ * route does not drop the movement), and its intents. In the training view a declared source (`sharesFrom`) that is withheld replaces the intents by the neutral one.
+ */
+export function prepareAssumedMovement<T extends AssumedMovementCfg>(mv: T, ctx: { training: boolean; withheld: ReadonlySet<string>; firstOf: (wholeStreet: string) => number | undefined }): { mv: T; first: number | undefined; note?: string } {
+  let first: number | undefined;
+  if (mv.wholeStreet) {
+    first = ctx.firstOf(mv.wholeStreet);
+    if (first === undefined) throw new Error(`assumed movement ${mv.id}: no directed street path for "${mv.wholeStreet}"`);
+  }
+  const lost = ctx.training ? (mv.sharesFrom ?? []).filter((id) => ctx.withheld.has(id)) : [];
+  if (!lost.length) return { mv, first };
+  return { mv: { ...mv, intents: [neutralIntent(mv)] }, first, note: `assumed movement ${mv.id}: its intent shares come from ${lost.join(', ')}, withheld in the training view; one neutral intent replaces them` };
 }
