@@ -3713,9 +3713,7 @@ impl Simulation {
                 if !self.plan(Start::Node(n), Goal::Link(a), seed, None, &mut r) {
                     return None;
                 }
-                let f = r[0];
-                r.clear();
-                Some(f)
+                Some(r.remove(0))
             }
             Start::Link(_) => None,
         };
@@ -3724,7 +3722,17 @@ impl Simulation {
             (Start::Link(l), None) => l,
             _ => return None,
         };
-        if !self.walk_via(from, dest, seed, Some((a, b)), &mut r) {
+        // From a node, `r` already holds the leg after the first link to `a`: the search from that link would return the same.
+        let walked = if first.is_some() {
+            r.push(b);
+            self.plan(Start::Link(b), dest, seed, None, &mut r) || {
+                r.clear();
+                self.plan(Start::Link(from), dest, seed, None, &mut r)
+            }
+        } else {
+            self.walk_via(from, dest, seed, Some((a, b)), &mut r)
+        };
+        if !walked {
             return None;
         }
         let mut seq = vec![from];

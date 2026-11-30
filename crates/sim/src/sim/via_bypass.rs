@@ -141,13 +141,13 @@ impl Simulation {
     /// Build the bypass route through approach link `p` and onward link `q`; the returned movement is the one onto the onward street
     /// (made like a counted movement, so the car keeps the bypass until it is back on that street).
     fn try_bypass(&mut self, start: Start, dest: Goal, seed: u32, p: u32, q: u32, route: &mut Vec<u32>, plain_looped: &mut Option<Vec<u32>>) -> Option<((u32, u32), Option<u32>)> {
+        let mut r: Vec<u32> = Vec::new();
         let first = match start {
             Start::Node(n) => {
-                let mut r0: Vec<u32> = Vec::new();
-                if !self.plan(Start::Node(n), Goal::Link(p), seed, None, &mut r0) {
+                if !self.plan(Start::Node(n), Goal::Link(p), seed, None, &mut r) {
                     return None;
                 }
-                Some(r0[0])
+                Some(r.remove(0))
             }
             Start::Link(_) => None,
         };
@@ -156,8 +156,8 @@ impl Simulation {
             (Start::Link(l), None) => l,
             _ => return None,
         };
-        let mut r: Vec<u32> = Vec::new();
-        if from != p && !self.plan(Start::Link(from), Goal::Link(p), seed, None, &mut r) {
+        // From a node, `r` already holds the leg after the first link to `p`.
+        if first.is_none() && from != p && !self.plan(Start::Link(from), Goal::Link(p), seed, None, &mut r) {
             return None;
         }
         if !self.plan(Start::Link(p), Goal::Link(q), seed, None, &mut r) {
