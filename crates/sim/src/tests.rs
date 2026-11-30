@@ -1054,15 +1054,27 @@ fn observed_lead_lag_gives_the_leading_approach_both_phases() {
         let both = p.links.iter().position(|g| g.contains(&x.w_in) && g.contains(&x.e_in)).expect("west and east together");
         assert!((p.phases[alone].1 - 29.6).abs() < 0.01 && (p.phases[both].1 - 27.6).abs() < 0.01, "{:?}", p.phases);
         assert!((p.cycle - 110.0).abs() < 0.01);
+        // No clearance between the two phases of the leading approach, so the cross street gets 110 - 57.2 - 2 x 5 s.
+        let cross = p.links.iter().position(|g| g.contains(&x.n_in)).unwrap();
+        assert!((p.phases[both].0 - p.phases[alone].0 - 29.6).abs() < 0.01 && (p.phases[cross].1 - 42.8).abs() < 0.01, "{:?}", p.phases);
     }
     let (mut w_green, mut e_green, mut both_green) = (0, 0, 0);
+    // Lengths of the west approach's green intervals: one a cycle, 57.2 s, with no change interval inside it.
+    let (mut runs, mut cur) = (Vec::new(), 0u32);
     run(&mut sim, 330.0, |s| {
         let sg = s.signals();
         w_green += (sg[x.w_in as usize] == 1) as u32;
         e_green += (sg[x.e_in as usize] == 1) as u32;
         both_green += (sg[x.w_in as usize] == 1 && sg[x.e_in as usize] == 1) as u32;
+        if sg[x.w_in as usize] == 1 {
+            cur += 1;
+        } else if cur > 0 {
+            runs.push(cur as f64 * DT);
+            cur = 0;
+        }
     });
     assert!(w_green as f32 > 1.8 * e_green as f32 && both_green > 0, "west {w_green}, east {e_green}, together {both_green}");
+    assert!(runs.len() == 3 && runs.iter().all(|&r| (r - 57.2).abs() <= DT), "west green intervals {runs:?} s");
 }
 
 #[test]
@@ -1794,7 +1806,9 @@ const GOLDEN_CORRIDOR: &str = r#"{"arterialMeanSpeed":5.677524024142892,"backlog
 // Updated with local trip accounting (repair-local-trip-measurement-integrity): arrivals enter at the first step at or after them, local ends are drawn per end, the free-flow reference covers the driven part of each link and the last step counts.
 // Updated with emergence behind a moving leader and side-by-side exit checks (calibration round 28): same trips, speeds move in the fourth digit.
 // Updated with queue-first permissive left turns by default (repair-permissive-left-and-gate-fork): the s->w left waits for the opposing queue, same trips completed, means move in the third digit.
-const GOLDEN_CROSS: &str = r#"{"arterialMeanSpeed":8.413896650634388,"backlog":0,"completedTrips":551,"cutThrough":{"shareOfLocalVehKm":1.0,"vehKm":64.70944093704223},"gridlockRemoved":0,"meanTripDelay":15.639809196877218,"meanTripTime":50.88512624059014,"safety":{"localMeanSpeed":6.372398699961928,"localP85Speed":11.397084828551192,"shareAbove20mph":0.46346019733791893,"shareAbove25mph":0.16920445706986031,"ttcConflicts":7},"spawned":571,"time":1800.0,"unroutableTrips":0,"vehKm":217.62943276882172,"vehiclesInNetwork":20}"#;
+// Updated with the overflow-queue demand measure (fix-signal-timing-audit): the adaptive splits no longer count the queue standing where the 300 s window happens to end, so the
+// splits change; same trips completed, mean delay 15.64 -> 15.98 s, arterial mean speed 8.41 -> 8.23 m/s.
+const GOLDEN_CROSS: &str = r#"{"arterialMeanSpeed":8.22571841024581,"backlog":0,"completedTrips":551,"cutThrough":{"shareOfLocalVehKm":1.0,"vehKm":64.63823328399658},"gridlockRemoved":0,"meanTripDelay":15.980972682079507,"meanTripTime":51.207066524712225,"safety":{"localMeanSpeed":6.52070849660956,"localP85Speed":11.473983117428345,"shareAbove20mph":0.4748757216387358,"shareAbove25mph":0.1773278855940645,"ttcConflicts":8},"spawned":571,"time":1800.0,"unroutableTrips":0,"vehKm":217.32853089618683,"vehiclesInNetwork":20}"#;
 
 mod modes;
 mod initial;

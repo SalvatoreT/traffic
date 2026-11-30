@@ -362,6 +362,14 @@ fn street_label(net: &Network, n: usize, inc: &[Vec<usize>]) -> String {
     }
 }
 
+/// Modeled green (s) of an observed approach with these links: the greens of every phase that holds one of them, so an approach of a
+/// lead-lag (in two phases with no clearance between them) gets its whole green.
+fn approach_green(groups: &[Vec<u32>], greens: &[f32], links: &[u32]) -> Option<f32> {
+    let mut phases = groups.iter().zip(greens).filter(|(gr, _)| gr.iter().any(|l| links.contains(l))).peekable();
+    phases.peek()?;
+    Some(phases.map(|(_, g)| g).sum())
+}
+
 fn ctrl_str(c: Control) -> &'static str {
     match c {
         Control::Signal => "signal",
@@ -1431,7 +1439,7 @@ fn main() {
                 let groups = sim.signal_phase_links(n);
                 json!({"node": n, "streets": street_label(&net, n as usize, &inc), "applies": applies, "cycleS": cycle, "greenS": greens, "observedCycleS": obs.cycle_s, "approaches": obs.greens.iter().map(|g| json!({
                     "links": g.links, "observedGreenS": g.green_s,
-                    "modeledGreenS": groups.iter().position(|gr| gr.iter().any(|l| g.links.contains(l))).map(|i| greens[i]),
+                    "modeledGreenS": approach_green(&groups, &greens, &g.links),
                     "exitsPerHour": g.links.iter().map(|&l| (d.stop_line_passages[l as usize] - stop0[l as usize]) as f64 / elapsed_h).sum::<f64>(),
                 })).collect::<Vec<_>>(), "ysum": ysum})
             }).collect::<Vec<_>>(),
@@ -1458,5 +1466,15 @@ mod tests {
         assert!(!is_derived_group(&g(&["tmc A|N", "ix B"])));
         assert!(!is_derived_group(&g(&["count block 12"])));
         assert!(!is_derived_group(&json!({ "held": true })));
+    }
+
+    #[test]
+    fn a_lead_lag_approach_reports_the_green_of_both_its_phases() {
+        // Phases: west alone, east with west, the cross street.
+        let groups = vec![vec![1], vec![2, 1], vec![3, 4]];
+        let greens = [29.6, 27.6, 42.8];
+        assert!((approach_green(&groups, &greens, &[1]).unwrap() - 57.2).abs() < 1e-4);
+        assert!((approach_green(&groups, &greens, &[2]).unwrap() - 27.6).abs() < 1e-4);
+        assert_eq!(approach_green(&groups, &greens, &[9]), None);
     }
 }
