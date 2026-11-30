@@ -1,5 +1,10 @@
 //! Thin wasm-bindgen wrapper exposing the JS class `Simulation`.
 
+use crate::model::{Config, Demand, Intervention, Network};
+use crate::sim::{LoadedCosts, Simulation};
+use std::cell::RefCell;
+use std::hash::{Hash, Hasher};
+use std::rc::Rc;
 use wasm_bindgen::prelude::*;
 
 /// See `crate::FINGERPRINT`.
@@ -10,8 +15,53 @@ pub fn simulator_fingerprint() -> String {
 
 #[wasm_bindgen(js_name = Simulation)]
 pub struct WasmSimulation {
-    inner: crate::sim::Simulation,
+    inner: Simulation,
     network_json: String,
+    /// What `reset` rebuilds from: the parsed inputs, the interventions in force and the shared loaded costs.
+    net: Network,
+    demand: Demand,
+    cfg: Config,
+    ivs: Vec<Intervention>,
+    costs: Rc<LoadedCosts>,
+}
+
+/// Loaded costs come from a probe run without interventions, select links or tracing (`Simulation::adopt_loaded_costs`), so every
+/// simulation of the same network, demand and remaining settings shares one cell: the baseline and each rebuilt scenario of the app
+/// reuse the probe instead of repeating it.
+const COST_CELLS: usize = 16;
+
+thread_local! {
+    static COSTS: RefCell<Vec<((u64, u64, String), Rc<LoadedCosts>)>> = const { RefCell::new(Vec::new()) };
+}
+
+fn costs_for(network_json: &str, demand_json: &str, cfg: &serde_json::Value) -> Rc<LoadedCosts> {
+    let digest = |s: &str| {
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        s.hash(&mut h);
+        h.finish()
+    };
+    let mut probe = cfg.clone();
+    if let Some(o) = probe.as_object_mut() {
+        for k in ["interventions", "selectLinks", "trace"] {
+            o.remove(k);
+        }
+    }
+    let key = (digest(network_json), digest(demand_json), probe.to_string());
+    COSTS.with(|c| {
+        let mut c = c.borrow_mut();
+        if let Some(i) = c.iter().position(|(k, _)| *k == key) {
+            let hit = c.remove(i);
+            let cell = hit.1.clone();
+            c.push(hit);
+            return cell;
+        }
+        if c.len() >= COST_CELLS {
+            c.remove(0);
+        }
+        let cell = Rc::new(LoadedCosts::default());
+        c.push((key, cell.clone()));
+        cell
+    })
 }
 
 /// The engine's form of an intervention list (`explore::street::expand`): Slow Streets become per-block speed limits. A list with none is passed on untouched.
@@ -37,15 +87,23 @@ impl WasmSimulation {
             }
             None => config_json.to_string(),
         };
-        let inner = crate::sim::Simulation::new(network_json, demand_json, &config_json).map_err(|e| JsError::new(&e))?;
-        Ok(WasmSimulation { inner, network_json: network_json.to_string() })
+        // As `Simulation::new`, with the shared loaded costs.
+        let net: Network = serde_json::from_str(network_json).map_err(|e| JsError::new(&format!("network: {e}")))?;
+        let demand: Demand = serde_json::from_str(demand_json).map_err(|e| JsError::new(&format!("demand: {e}")))?;
+        let parsed: Config = if config_json.trim().is_empty() { Config::default() } else { serde_json::from_str(&config_json).map_err(|e| JsError::new(&format!("config: {e}")))? };
+        let costs = costs_for(network_json, demand_json, &cfg);
+        let ivs = parsed.interventions.clone();
+        let inner = Simulation::build(net.clone(), demand.clone(), parsed.clone(), Some(&costs)).map_err(|e| JsError::new(&e))?;
+        Ok(WasmSimulation { inner, network_json: network_json.to_string(), net, demand, cfg: parsed, ivs, costs })
     }
 
     #[wasm_bindgen(js_name = setInterventions)]
     pub fn set_interventions(&mut self, json: &str) -> Result<(), JsError> {
         let list: serde_json::Value = serde_json::from_str(json).map_err(|e| JsError::new(&format!("interventions: {e}")))?;
         let json = expand_list(&self.network_json, &list).map_err(|e| JsError::new(&e))?.unwrap_or_else(|| json.to_string());
-        self.inner.set_interventions(&json).map_err(|e| JsError::new(&e))
+        self.inner.set_interventions(&json).map_err(|e| JsError::new(&e))?;
+        self.ivs = if json.trim().is_empty() { Vec::new() } else { serde_json::from_str(&json).map_err(|e| JsError::new(&format!("interventions: {e}")))? };
+        Ok(())
     }
 
     pub fn step(&mut self, seconds: f64) {
@@ -85,8 +143,12 @@ impl WasmSimulation {
         self.inner.metrics_json()
     }
 
+    /// As `Simulation::reset` (the app registers no corridors), with the shared loaded costs.
     pub fn reset(&mut self) {
-        self.inner.reset();
+        let cfg = Config { interventions: self.ivs.clone(), ..self.cfg.clone() };
+        if let Ok(s) = Simulation::build(self.net.clone(), self.demand.clone(), cfg, Some(&self.costs)) {
+            self.inner = s;
+        }
     }
 
     /// Request records of a traced run (config `trace`), `REQ_STRIDE` values each (see `Simulation::trace_requests`).
