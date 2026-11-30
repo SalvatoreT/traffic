@@ -228,12 +228,20 @@ pub enum Goal {
 /// over link starts; a goal link also pays its terminal traversal. Ties break on link id.
 #[derive(Clone, Default)]
 pub struct Perceived {
-    dist: Vec<f32>,
-    pred: Vec<u32>,
+    labels: Vec<Label>,
+    stamp: u32,
     queue: SearchQueue,
     offsets: Vec<usize>,
     arcs: Vec<PerceivedArc>,
-    tied: Vec<bool>,
+}
+
+// A label belongs to the current search only when its stamp matches; any other reads as unreached.
+#[derive(Clone, Copy, Default)]
+struct Label {
+    dist: f32,
+    pred: u32,
+    stamp: u32,
+    tied: bool,
 }
 
 #[derive(Clone, Default)]
@@ -321,34 +329,51 @@ impl Perceived {
         }
     }
 
+    fn begin(&mut self, n: usize) -> u32 {
+        if self.labels.len() < n {
+            self.labels.resize(n, Label::default());
+        }
+        self.stamp = self.stamp.wrapping_add(1);
+        if self.stamp == 0 {
+            self.labels.fill(Label::default());
+            self.stamp = 1;
+        }
+        self.stamp
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn find<const EXACT: bool>(&mut self, topo: &Topo, m: Modal<'_>, cost: &[f32], beta: f32, seed: u32, from: From, goal: Goal, first_ok: &dyn Fn(u32) -> bool, limit: f32, out: &mut Vec<u32>) -> PathResult {
-        let n = topo.n_links;
         let done = |l| goal.reached(topo, l);
         if let From::Link(l) = from {
             if done(l) {
                 return PathResult::Found(0.0);
             }
         }
-        self.dist.clear();
-        self.dist.resize(n, INF);
-        self.pred.resize(n, u32::MAX);
-        self.tied.resize(n, false);
+        let stamp = self.begin(topo.n_links);
         self.queue.clear::<EXACT>();
         let arc = |l: u32| cost[l as usize] * m.w[l as usize];
+        let noise = !(seed == NO_NOISE || beta <= 0.0);
         match from {
             From::Node(o) => {
                 for &b in &topo.outs[o as usize] {
                     if m.closed[b as usize] || !first_ok(b) {
                         continue;
                     }
-                    self.dist[b as usize] = 0.0;
-                    self.pred[b as usize] = u32::MAX;
-                    if !EXACT { self.tied[b as usize] = false; }
+                    let label = &mut self.labels[b as usize];
+                    label.dist = 0.0;
+                    label.pred = u32::MAX;
+                    label.stamp = stamp;
+                    if !EXACT { label.tied = false; }
                     self.queue.push::<EXACT>(0.0, b);
                 }
             }
-            From::Link(l) => self.relax::<EXACT>(seed, beta, l, 0.0, Some(first_ok)),
+            From::Link(l) => {
+                if noise {
+                    self.relax::<EXACT, true, true>(stamp, seed, l, 0.0, first_ok)
+                } else {
+                    self.relax::<EXACT, false, true>(stamp, seed, l, 0.0, first_ok)
+                }
+            }
         }
         // At a single terminal the last traversal has the same price on every path.
         let single_terminal = match goal {
@@ -362,7 +387,8 @@ impl Perceived {
                 if EXACT || time_bin(d) > time_bin(ceiling) { break; }
                 continue;
             }
-            if d > self.dist[a as usize] {
+            // Popped links always carry a label of this search.
+            if d > self.labels[a as usize].dist {
                 continue;
             }
             if done(a) {
@@ -375,47 +401,58 @@ impl Perceived {
                 }
                 continue;
             }
-            self.relax::<EXACT>(seed, beta, a, d, None);
+            if noise {
+                self.relax::<EXACT, true, false>(stamp, seed, a, d, first_ok)
+            } else {
+                self.relax::<EXACT, false, false>(stamp, seed, a, d, first_ok)
+            }
         }
         let Some((g, d)) = hit else { return PathResult::Unreachable };
         let mark = out.len();
         let mut l = g;
         loop {
-            if !EXACT && self.tied[l as usize] {
+            let label = self.labels[l as usize];
+            if !EXACT && label.tied {
                 out.truncate(mark);
                 return PathResult::Tied;
             }
             out.push(l);
-            let p = self.pred[l as usize];
-            if p == u32::MAX {
+            if label.pred == u32::MAX {
                 break;
             }
-            l = p;
+            l = label.pred;
         }
         out[mark..].reverse();
         PathResult::Found(d)
     }
 
     #[inline]
-    fn relax<const EXACT: bool>(&mut self, seed: u32, beta: f32, a: u32, d: f32, first_ok: Option<&dyn Fn(u32) -> bool>) {
+    fn relax<const EXACT: bool, const NOISE: bool, const FIRST: bool>(&mut self, stamp: u32, seed: u32, a: u32, d: f32, first_ok: &dyn Fn(u32) -> bool) {
         let quantiles = normal_quantiles();
+        let key = seed ^ SALT_MV;
+        let parent = if FIRST { u32::MAX } else { a };
         for arc in &self.arcs[self.offsets[a as usize]..self.offsets[a as usize + 1]] {
-            if first_ok.is_some_and(|f| !f(arc.to)) { continue; }
-            let seconds = if seed == NO_NOISE || beta <= 0.0 {
-                arc.seconds
-            } else {
-                let bin = (hash32(seed ^ SALT_MV, arc.movement) >> (32 - Z_BITS)) as usize;
+            if FIRST && !first_ok(arc.to) { continue; }
+            let seconds = if NOISE {
+                let bin = (hash32(key, arc.movement) >> (32 - Z_BITS)) as usize;
                 (arc.seconds + arc.deviation * quantiles[bin]).max(0.0)
+            } else {
+                arc.seconds
             };
             let c = d + seconds;
-            let parent = if first_ok.is_some() { u32::MAX } else { a };
-            if c < self.dist[arc.to as usize] {
-                self.dist[arc.to as usize] = c;
-                self.pred[arc.to as usize] = parent;
-                if !EXACT { self.tied[arc.to as usize] = false; }
+            let label = &mut self.labels[arc.to as usize];
+            if label.stamp != stamp {
+                if c < INF {
+                    *label = Label { dist: c, pred: parent, stamp, tied: false };
+                    self.queue.push::<EXACT>(c, arc.to);
+                }
+            } else if c < label.dist {
+                label.dist = c;
+                label.pred = parent;
+                if !EXACT { label.tied = false; }
                 self.queue.push::<EXACT>(c, arc.to);
-            } else if !EXACT && c == self.dist[arc.to as usize] && self.pred[arc.to as usize] != parent {
-                self.tied[arc.to as usize] = true;
+            } else if !EXACT && c == label.dist && label.pred != parent {
+                label.tied = true;
             }
         }
     }

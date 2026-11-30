@@ -3609,6 +3609,11 @@ impl Simulation {
     }
 
     fn plan_below(&mut self, start: Start, goal: Goal, seed: u32, first_ok: Option<&dyn Fn(u32) -> bool>, limit: f32, out: &mut Vec<u32>) -> bool {
+        self.plan_cost_below(start, goal, seed, first_ok, limit, out).is_some()
+    }
+
+    /// `plan_below`, also giving the perceived cost of the links appended when the driver's own search priced them (what `path_cost` returns for them).
+    fn plan_cost_below(&mut self, start: Start, goal: Goal, seed: u32, first_ok: Option<&dyn Fn(u32) -> bool>, limit: f32, out: &mut Vec<u32>) -> Option<Option<f32>> {
         let beta = self.dispersion();
         if (seed == NO_NOISE || beta <= 0.0) && first_ok.is_none() {
             let table: &[f32] = match goal {
@@ -3623,23 +3628,26 @@ impl Simulation {
             };
             let from = match start {
                 Start::Node(n) => {
-                    let Some(f) = route::first_link(table, &self.topo, &self.eff, n) else { return false };
+                    let f = route::first_link(table, &self.topo, &self.eff, n)?;
                     out.push(f);
                     f
                 }
                 Start::Link(l) => l,
             };
-            return match goal {
+            let ok = match goal {
                 Goal::Dest(d) => route::walk(table, &self.topo, &self.eff, from, d, out),
                 Goal::Link(t) => from == t || route::walk_to_link(table, &self.topo, &self.eff, from, t, out),
             };
+            return ok.then_some(None);
         }
         let from = match start {
             Start::Node(n) => route::From::Node(n),
             Start::Link(l) => route::From::Link(l),
         };
         let any = |_: u32| true;
-        self.perceived.search_cached(&self.topo, self.eff.car_modal(), &self.link_cost, beta, seed, from, goal, first_ok.unwrap_or(&any), limit, out).is_some()
+        let mark = out.len();
+        let cost = self.perceived.search_cached(&self.topo, self.eff.car_modal(), &self.link_cost, beta, seed, from, goal, first_ok.unwrap_or(&any), limit, out)?;
+        Some((matches!(from, route::From::Link(_)) && out.len() > mark).then_some(cost))
     }
 
     /// Cheapest cost-to-go over the first steps from `start` (the first link out of a node, or the movements out of a link) in cost table `tab`.
@@ -3749,9 +3757,7 @@ impl Simulation {
                 if !self.plan(Start::Node(n), Goal::Link(a), seed, None, &mut r) {
                     return None;
                 }
-                let f = r[0];
-                r.clear();
-                Some(f)
+                Some(r.remove(0))
             }
             Start::Link(_) => None,
         };
@@ -3760,7 +3766,17 @@ impl Simulation {
             (Start::Link(l), None) => l,
             _ => return None,
         };
-        if !self.walk_via(from, dest, seed, Some((a, b)), &mut r) {
+        // From a node, `r` already holds the leg after the first link to `a`: the search from that link would return the same.
+        let walked = if first.is_some() {
+            r.push(b);
+            self.plan(Start::Link(b), dest, seed, None, &mut r) || {
+                r.clear();
+                self.plan(Start::Link(from), dest, seed, None, &mut r)
+            }
+        } else {
+            self.walk_via(from, dest, seed, Some((a, b)), &mut r)
+        };
+        if !walked {
             return None;
         }
         let mut seq = vec![from];
@@ -4068,11 +4084,11 @@ impl Simulation {
         let required_gain = (band * (cur_cost - (self.t - v.t_enter) as f32).max(0.0)).max(SWITCH_MIN_GAIN_S);
         // No route with a higher perceived cost can meet this driver's switching threshold.
         let limit = if cur_cost.is_finite() { cur_cost - required_gain } else { INF };
-        if limit <= 0.0 { return; }
+        if limit <= 0.0 || (cur_cost.is_finite() && self.route_forced(vid, dest)) { return; }
         let mut alt = std::mem::take(&mut self.scratch);
         alt.clear();
-        let ok = self.remaining_path(vid, dest, self.vehs[vid as usize].end_pos, seed, None, limit, &mut alt);
-        let switch = ok && self.accept_switch(vid, &alt, cur_cost, required_gain);
+        let found = self.remaining_path_cost(vid, dest, self.vehs[vid as usize].end_pos, seed, None, limit, &mut alt);
+        let switch = found.is_some_and(|alt_cost| self.accept_switch(vid, &alt, cur_cost, required_gain, alt_cost));
         if switch {
             let veh = &mut self.vehs[vid as usize];
             let mut old = std::mem::replace(&mut veh.route, alt);
@@ -4086,13 +4102,27 @@ impl Simulation {
         }
     }
 
-    fn accept_switch(&mut self, vid: u32, alt: &[u32], cur_cost: f32, required_gain: f32) -> bool {
+    /// True when the open remaining route of `vid` is the only way on: every link up to the last has a single open exit and only the
+    /// last reaches `dest`, so any search from the current link returns this route again.
+    fn route_forced(&self, vid: u32, dest: Goal) -> bool {
+        let v = &self.vehs[vid as usize];
+        let Some((&last, body)) = v.route[v.ridx as usize..].split_last() else { return false };
+        if !dest.reached(&self.topo, last) || dest.reached(&self.topo, v.link) || body.iter().any(|&l| dest.reached(&self.topo, l)) {
+            return false;
+        }
+        std::iter::once(v.link).chain(body.iter().copied()).all(|l| {
+            let ms = self.topo.lm_start[l as usize];
+            (ms..ms + self.topo.lm_cnt[l as usize]).filter(|&m| self.eff.mv_ok[m as usize] && !self.eff.closed[self.topo.mvs[m as usize].b as usize]).count() == 1
+        })
+    }
+
+    fn accept_switch(&mut self, vid: u32, alt: &[u32], cur_cost: f32, required_gain: f32, alt_cost: Option<f32>) -> bool {
         let v = &self.vehs[vid as usize];
         let cur = &v.route[(v.ridx as usize).min(v.route.len())..];
         if cur == alt {
             return false;
         }
-        let alt_cost = self.path_cost(v.link, alt, v.noise_seed);
+        let alt_cost = alt_cost.unwrap_or_else(|| self.path_cost(v.link, alt, v.noise_seed));
         if !alt_cost.is_finite() || (cur_cost.is_finite() && cur_cost - alt_cost <= required_gain) {
             return false;
         }
