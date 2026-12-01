@@ -51,7 +51,7 @@
   {"id":"h4","unit":"ratio","lo":0.9,"hi":1.1,"source":"ASSUMPTION"},
   {"id":"l1","unit":"veh/h/lane","lo":222.22416237234634,"hi":581.4883919510341,"source":"Fambro1991"},
   {"id":"l2","unit":"ratio","lo":0.9,"hi":1.1,"source":"Kesting2007"},
-  {"id":"i2","unit":"veh/h/lane","lo":497.81249999999994,"hi":663.75,"source":"FHWA-SIG2004"},
+  {"id":"i2","unit":"veh/h/lane","lo":527.71875,"hi":703.625,"source":"FHWA-SIG2004"},
   {"id":"k1","unit":"s","lo":-0.5,"hi":1.0,"source":"ASSUMPTION"},
   {"id":"k2","unit":"s","lo":2.5,"hi":6.0,"source":"ASSUMPTION"},
   {"id":"k3","unit":"s","lo":3.0,"hi":7.0,"source":"ASSUMPTION"},

@@ -37,13 +37,6 @@
    "followUp": "Limit on use: signal approaches with an assumed pocket may be a few percent above the shared-lane range. Repair needs a published capacity method for a short left-turn bay (storage overflow) to replace the shared-lane bound."
   },
   {
-   "id": "i2",
-   "reason": "Off-ramp, one lane flaring to two at a signal: 472 veh/h per lane against 498 to 664 (s x green share [FHWA-SIG2004]). Since the overflow-queue demand measure (fix-signal-timing-audit) the ramp's green share is 0.33 instead of 0.28 and its discharge rose from 444 to 472 veh/h per lane, less than in proportion. Likely cause, inferred and not traced: the single-lane ramp cannot keep both lanes of the 100 m flare saturated over the longer green.",
-   "reviewed": false,
-   "relevance": "",
-   "followUp": ""
-  },
-  {
    "id": "j6",
    "reason": "Signal lane with 300 cyclists/h sharing it keeps 0.59 of its capacity against a floor of 0.70; the range has source ASSUMPTION (no verified HCM bicycle factor, the floor is a guess).",
    "reviewed": true,

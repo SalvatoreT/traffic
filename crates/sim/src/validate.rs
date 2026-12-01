@@ -524,6 +524,10 @@ pub fn blocked_lane(q: f64, lane_changes: bool, seed: u64) -> (f64, usize) {
 // ---------------------------------------------------------------- (i) off-ramp
 
 /// Discharge (veh/h per lane) of a one-lane exit ramp that flares to two lanes at a signalized terminal, and G/C of the ramp phase.
+/// The ramp leaves the motorway 10 degrees off its heading and meets the 100 m flare straight on (ASSUMPTION: leg bearings of the
+/// ramp link; the drawn link stays straight). Freeway gores diverge at shallow angles (the study area's at 26 degrees or less), so
+/// both are straight-on movements. Along the straight link the gore (53 degrees) and the taper (37 degrees) were right turns at
+/// `V_RIGHT`, and the gore held the ramp's supply near the band's low end, so the case measured the gore and not the terminal.
 pub fn off_ramp(seed: u64) -> (f64, f64) {
     let mut b = B::default();
     let m0 = b.node(-1000.0, 0.0, Control::Uncontrolled, true);
@@ -535,7 +539,10 @@ pub fn off_ramp(seed: u64) -> (f64, f64) {
     let e = b.node(600.0, -500.0, Control::Uncontrolled, true);
     b.link(m0, gore, RoadClass::Motorway, 2, 29.0, false);
     b.link(gore, m1, RoadClass::Motorway, 2, 29.0, false);
-    b.link(gore, flare, RoadClass::Motorway, 1, 20.0, false);
+    let ramp = b.link(gore, flare, RoadClass::Motorway, 1, 20.0, false);
+    // Compass bearings: the motorway runs east (90), the flare south (180).
+    b.links[ramp as usize].from_bearing = Some(100.0);
+    b.links[ramp as usize].to_bearing = Some(180.0);
     let term = b.link(flare, t, RoadClass::Secondary, 2, 15.0, false);
     b.two_way(w, t, RoadClass::Secondary, 2, V25);
     b.two_way(e, t, RoadClass::Secondary, 2, V25);
@@ -847,8 +854,10 @@ pub fn run_all() -> Vec<Case> {
     let (bf, bs) = blocked_lane(bq, true, 1);
     let (bf0, bs0) = blocked_lane(bq, false, 1);
     out.push(case("l2", format!("Two-lane link with its left lane blocked by a standing vehicle, {bq:.0} veh/h offered: flow past the obstruction over the offered flow"), "ratio", bf / bq, 0.9, 1.1, "Kesting2007", format!("{bf:.0} veh/h; one free lane carries about 1,900 veh/h at 35 mph (case g2), above the demand, so drivers behind the obstruction change lanes when the gap is safe (MOBIL) and all pass (band for arrival noise ASSUMPTION); {bs} vehicles left standing behind it at the end; without lane changes along the link {:.2} and {bs0} standing", bf0 / bq)));
-    let (rq, gc) = off_ramp(1);
-    out.push(case("i2", format!("Off-ramp, 1 lane flaring to 2 at a signal (green share {gc:.2}): per lane"), "veh/h/lane", rq, 1500.0 * gc, 2000.0 * gc, "FHWA-SIG2004", "s x green share, s observed 1,500 to 2,000"));
+    let ramps: Vec<(f64, f64)> = (1..=10).map(off_ramp).collect();
+    let (rq, gc) = (ramps.iter().map(|x| x.0).sum::<f64>() / 10.0, ramps.iter().map(|x| x.1).sum::<f64>() / 10.0);
+    let (rlo, rhi) = ramps.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), x| (a.min(x.0), b.max(x.0)));
+    out.push(case("i2", format!("Off-ramp, 1 lane flaring to 2 at a signal (green share {gc:.2}): per lane"), "veh/h/lane", rq, 1500.0 * gc, 2000.0 * gc, "FHWA-SIG2004", format!("cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10 (seeds {rlo:.0} to {rhi:.0}); s x green share, s observed 1,500 to 2,000; the 100 m flare holds a left-turn lane and a right-turn lane, with the 3-vehicle class-rule left pocket (ASSUMPTION), and the single ramp lane feeds them in arrival order; the ramp leaves the motorway 10 degrees off its heading and meets the flare straight on (leg bearings, ASSUMPTION), as freeway gores do")));
     for (j, (nm, kind, lo, hi)) in [("through", 0u8, -0.5, 1.0), ("left", 1, 2.5, 6.0), ("right", 2, 3.0, 7.0)].into_iter().enumerate() {
         let id: &'static str = ["k1", "k2", "k3"][j];
         out.push(case(id, format!("Junction traversal delay, {nm}, free flow"), "s", node_delay(kind, 1), lo, hi, "ASSUMPTION", "kinematic: slow to turn speed at 1.85 m/s^2, re-accelerate at 1.4"));
