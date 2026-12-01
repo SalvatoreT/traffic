@@ -498,7 +498,7 @@
       "knownDeviation": null,
       "lo": 332.5630148189839,
       "name": "Circle entry capacity, circulating 1000 veh/h",
-      "note": "1130 exp(-0.001 vc) = 416; circulating vehicles pass the entry and the entering vehicles' exit and leave at the next one; when they all leave at the entering vehicles' exit the entry passes 142",
+      "note": "1130 exp(-0.001 vc) = 416; circulating vehicles pass the entry and the entering vehicles' exit and leave at the next one; when they all leave at the entering vehicles' exit the entry passes 156",
       "pass": true,
       "sim": 343.5,
       "source": "Rodegerdts2007",
@@ -625,20 +625,20 @@
       "unit": "ratio"
     },
     {
-      "hi": 581.4024937071423,
+      "hi": 581.4883919510341,
       "id": "l1",
       "knownDeviation": {
         "followUp": "Limit on use: signal approaches with an assumed pocket may be a few percent above the shared-lane range. Repair needs a published capacity method for a short left-turn bay (storage overflow) to replace the shared-lane bound.",
         "id": "l1",
-        "reason": "Two lanes, 20% left, pocket overflowing, opposing 500 veh/h per lane: 616 veh/h per lane against 222 to 581 [Fambro1991] (mean of seeds 1 to 10). Two changes push it above the band, from opposite sides. The overflow-queue demand measure (fix-signal-timing-audit) cut the approach's green share from 0.49 to 0.44 (equal splits of the 100 s cycle give 0.45), which lowered the simulated capacity from 676 to 596 and the band's upper end from 681 to 579, because its permitted-left term shrinks faster than the green. Separately, in fix-vehicle-control-audit a left-turner at the head of the inner lane can enter the pocket at its entrance, movement costs keep a jammed turn's waiting time, and through drivers can change lanes on green near the line; that moved capacity from 676 to 700 against an upper end of 683. The shared-lane upper bound assumes left-turners wait in the through lane, and a pocket they can reach lifts capacity above it. Each change alone left the case about 3% over the upper end; together it is 6% over (616 against 581), so neither dominates.",
+        "reason": "Two lanes, 20% left, pocket overflowing, opposing 500 veh/h per lane: 613 veh/h per lane against 222 to 581 [Fambro1991] (mean of seeds 1 to 10). Two changes push it above the band, from opposite sides. The overflow-queue demand measure (fix-signal-timing-audit) cut the approach's green share from 0.49 to 0.44 (equal splits of the 100 s cycle give 0.45), which lowered the simulated capacity from 676 to 596 and the band's upper end from 681 to 579, because its permitted-left term shrinks faster than the green. Separately, in fix-vehicle-control-audit a left-turner at the head of the inner lane can enter the pocket at its entrance, movement costs keep a jammed turn's waiting time, and through drivers can change lanes on green near the line; that moved capacity from 676 to 700 against an upper end of 683. The shared-lane upper bound assumes left-turners wait in the through lane, and a pocket they can reach lifts capacity above it. Each change alone left the case about 3% over the upper end; together it is 6% over (613 against 581), so neither dominates.",
         "relevance": "The upper bound is the shared-lane formula: left-turn capacity over the left share, which assumes left-turners wait in the through lane. A pocket takes up to three of them out of the inner lane, so capacity above that bound is the expected direction once lefts reach the pocket. The excess (6%) raises the capacity of signalized arterial approaches with pockets, which favors the arterials slightly against side streets; it does not inflate cut-through figures.",
         "reviewed": false
       },
-      "lo": 222.16475169083094,
+      "lo": 222.22416237234634,
       "name": "2 lanes, 20% left, pocket overflowing, opposing 500/lane (green share 0.44): approach capacity",
       "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10; the left-turn queue overflows the 3-vehicle pocket every cycle and through drivers behind it move to the free lane; min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model; without lane changes along the link 501; with the rule before the queue-first model (`queue_first_left` off) 711",
       "pass": false,
-      "sim": 615.75,
+      "sim": 612.75,
       "source": "Fambro1991",
       "unit": "veh/h/lane"
     },
@@ -822,7 +822,7 @@
       "knownDeviation": {
         "followUp": "As j8.",
         "id": "j9",
-        "reason": "All-way stop with 600 pedestrians/h on each crosswalk keeps 0.25 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Same cause as j8: cars at the line are held while anyone is on the whole-street crosswalk, with uncontrolled-crossing yield rates [OBrien2022] at the stop sign.",
+        "reason": "All-way stop with 600 pedestrians/h on each crosswalk keeps 0.23 of its capacity against a floor of 0.60; the range has source ASSUMPTION. Same cause as j8: cars at the line are held while anyone is on the whole-street crosswalk, with uncontrolled-crossing yield rates [OBrien2022] at the stop sign.",
         "relevance": "As j8.",
         "reviewed": true
       },
@@ -957,13 +957,13 @@
   "manifest": {
     "deviations": {
       "path": "data/calibration/validation.deviations.json",
-      "sha256": "792a83629aaede499b3ff52844f455acde4c59bd0a9ec5e7e800cd90098e4880"
+      "sha256": "862aebff563dd14c3c260c52c68de12eab66123e8d3b0e1694ade8399589143d"
     },
     "schema": 1,
     "simulator": {
       "dirty": true,
-      "fingerprint": "6b31e934c131efb0d48508d873eea262",
-      "revision": "e1826ccc5a27961c76a3493794bf59fa968969aa",
+      "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
+      "revision": "dac2de05ae3bb626f87701aa7081043af8f5e850",
       "version": "0.1.0"
     },
     "suite": {
