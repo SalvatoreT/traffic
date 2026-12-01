@@ -23,7 +23,7 @@ describe('static fit cache', () => {
     const dir = mkdtempSync(join(tmpdir(), 'fit-cache-'));
     const value = { volume: [1 / 3, -0, NaN, Infinity, 1e-300], totals: { through: { start: 0.1, afterFit: 0.2, final: 0.30000000000000004 } } };
     const first = cachedNumbers(dir, ['k'], () => value);
-    const second = cachedNumbers(dir, ['k'], () => { throw new Error('not cached'); });
+    const second = cachedNumbers<typeof value>(dir, ['k'], () => { throw new Error('not cached'); });
     expect(first).toEqual(value);
     expect(second.volume.map((v) => Object.is(v, -0) ? '-0' : String(v))).toEqual(value.volume.map((v) => Object.is(v, -0) ? '-0' : String(v)));
     expect(second.totals).toEqual(value.totals);
