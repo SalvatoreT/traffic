@@ -954,9 +954,9 @@
     },
     "schema": 1,
     "simulator": {
-      "dirty": true,
+      "dirty": false,
       "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
-      "revision": "ca47451b6425a85ac91d25ab8f6d710830f7a571",
+      "revision": "39f3f7cde023f19d3204419ea41f485335e5360d",
       "version": "0.1.0"
     },
     "suite": {
