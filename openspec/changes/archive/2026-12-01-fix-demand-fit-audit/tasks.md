@@ -23,9 +23,9 @@
 
 ## 4. Full round (laptop, not run here)
 
-- [ ] 4.1 `npm run data:pull`, then `npx tsx tools/import-osm.ts` to regenerate `public/data/rockridge.network.json` (two `leftLanes` values change)
-- [ ] 4.2 Rewrite `crates/sim/data/node-delays.json` (`tools/node-delays.ts`, built on the new turn classes) and remeasure the control delay file if the network hash invalidates it
-- [ ] 4.3 Run the membership loop for both views (new seeds per pass, new stop rule); it rewrites both membership files with the `simulated` tables and `data/demand/rockridge.stations.json` (ramp basis text)
-- [ ] 4.4 Rebuild the shipped and cross-validation demand (`npm run data`): `public/data/rockridge.demand.json`, `target/validation/rockridge.demand.json`, `data/demand/rockridge.fit.md`, `fit.cv.md` and their station tables
-- [ ] 4.5 Ten-seed assessment, `data:assumptions`, proposals, `data:redistribution`, `data:results`, `data:llms`, `data:previews`, `data:push`
-- [ ] 4.6 Record the round in `data/calibration/rockridge.record.md`
+- [x] 4.1 (done in calibration round 56) `npm run data:pull`, then `npx tsx tools/import-osm.ts` to regenerate `public/data/rockridge.network.json` (two `leftLanes` values change)
+- [x] 4.2 Rewrite `crates/sim/data/node-delays.json` (`tools/node-delays.ts`, built on the new turn classes) and remeasure the control delay file if the network hash invalidates it
+- [x] 4.3 Run the membership loop for both views (new seeds per pass, new stop rule); it rewrites both membership files with the `simulated` tables and `data/demand/rockridge.stations.json` (ramp basis text)
+- [x] 4.4 Rebuild the shipped and cross-validation demand (`npm run data`): `public/data/rockridge.demand.json`, `target/validation/rockridge.demand.json`, `data/demand/rockridge.fit.md`, `fit.cv.md` and their station tables
+- [x] 4.5 Ten-seed assessment, `data:assumptions`, proposals, `data:redistribution`, `data:results`, `data:llms`, `data:previews`, `data:push`
+- [x] 4.6 Record the round in `data/calibration/rockridge.record.md`
