@@ -1297,3 +1297,36 @@ The scenario panel SHALL fold six or more turn bans of the scenario into one ent
 #### Scenario: Link length
 - **WHEN** the package's scenario link is made
 - **THEN** it lists each ban once and stays under 1,500 characters for 41 bans and five other changes
+
+### Requirement: Frames from before a restart are dropped
+Every simulation report from the worker, frames included, SHALL carry the worker's restart count, and the client SHALL drop a report whose count differs from its own, except while a restart is pending.
+
+#### Scenario: Frame after a reset
+- **WHEN** a frame of the old run arrives after the client has sent a reset
+- **THEN** the frame is dropped and the last accepted frame stays on screen
+
+### Requirement: Leg filters close a leg in both directions in the route check
+The through-route check SHALL treat a leg filter that names one direction of a leg as closing the leg in both directions, as the simulator does.
+
+#### Scenario: One direction named
+- **WHEN** a filter names only the link that enters the node on a leg
+- **THEN** the check finds the same through routes as when it names both directions
+
+### Requirement: Baseline kept across restarts
+The worker SHALL keep the baseline run of a period, demand scale and seed across scenario edits, resets and "Run again", and SHALL keep its stats for each whole second up to 600 simulated seconds. Every baseline figure shown SHALL equal that of a baseline built and stepped from zero to the same simulated time.
+
+#### Scenario: Editing early in a run
+- **WHEN** the user edits the scenario after 2 simulated minutes
+- **THEN** only the scenario is rebuilt, the baseline is neither rebuilt nor stepped until the scenario passes 2 minutes, and its figures at each time equal those of a fresh baseline
+
+#### Scenario: Editing late in a run
+- **WHEN** the user edits the scenario after the baseline has passed 600 simulated seconds
+- **THEN** the baseline is rebuilt from zero, and the kept stats still serve the first 600 seconds
+
+#### Scenario: Another period
+- **WHEN** the user picks another period or demand scale
+- **THEN** the kept baseline is dropped and a new one is built
+
+#### Scenario: Stats while replaying
+- **WHEN** the scenario is behind the kept baseline
+- **THEN** stats are reported at whole simulated seconds; a pause at a fraction of a second keeps the last reported stats until the run moves on

@@ -19,6 +19,6 @@
 
 ## 4. Full round (lead, not run here)
 
-- [ ] 4.1 `npm run data:cv` and `npm run data`; the membership loop for both views (the config hash changed)
-- [ ] 4.2 Regenerate `public/data/rockridge.demand.json` (config hash in `build`), `target/validation/rockridge.demand.json`, the new `target/validation/rockridge.stations.json`, `data/demand/rockridge.fit.md`, `rockridge.fit.cv.md` and the per-period station reports, `data/demand/rockridge.station-membership-training.json`, `rockridge.through-membership.json`, then the assessment and `data:results`
-- [ ] 4.3 Check that the shipped demand flows are unchanged apart from the `build` header, and that `data/demand/rockridge.split.json` is untouched
+- [x] 4.1 `npm run data:cv` and `npm run data`; the membership loop for both views (the config hash changed)
+- [x] 4.2 Regenerate `public/data/rockridge.demand.json` (config hash in `build`), `target/validation/rockridge.demand.json`, the new `target/validation/rockridge.stations.json`, `data/demand/rockridge.fit.md`, `rockridge.fit.cv.md` and the per-period station reports, `data/demand/rockridge.station-membership-training.json`, `rockridge.through-membership.json`, then the assessment and `data:results`
+- [x] 4.3 Check that the shipped demand flows are unchanged apart from the `build` header, and that `data/demand/rockridge.split.json` is untouched (round 56: the split is untouched; the shipped flows did change, because the simulator and the membership changed in the same round, so this check no longer isolates this change)

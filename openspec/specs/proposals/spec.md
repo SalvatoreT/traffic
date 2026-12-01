@@ -191,7 +191,7 @@ Each file SHALL hold both runs' metrics, per-link stats and per-intent link usag
 - **THEN** the next run of the tool recomputes the affected files and drops files for scenarios that are no longer published
 
 ### Requirement: Baseline by reason file
-`npm run data:results` SHALL also write `results/<area>/baseline-intents.json`: per demand period, today's through cars an hour in total and by intent and the links each intent's cars used, at the stored results' seed and run length, with the network hash, demand hash and simulator fingerprint. For an area that defines corridors it SHALL also store, per period, the same through cars by corridor, direction and intent, the cars that cross between the west and east bounding streets, and the number that use a second corridor, with the corridor definitions and a hash of their settings. The table SHALL come from a traced run at the same seed and run length, using the simulator's own intent for each car, and the run SHALL stop if the traced run's through cars by intent differ from the baseline's or if the flows do not add up to the total. A file whose inputs match SHALL be reused, the corridor table SHALL be recomputed when the corridor settings change, and `--baselines-only` SHALL run only these baselines.
+`npm run data:results` SHALL also write `results/<area>/baseline-intents.json`: per demand period, today's through cars an hour in total and by intent and the links each intent's cars used, at the stored results' seed and run length, with the network hash, demand hash and simulator fingerprint. For an area that defines corridors it SHALL also store, per period, the same through cars by corridor, direction and intent, the cars that cross between the west and east bounding streets, and the number that use a second corridor, with the corridor definitions and a hash of their settings. The table SHALL come from a traced run at the same seed and run length, using the simulator's own intent for each car, and the run SHALL stop if the traced run's through cars by intent differ from the baseline's or if the flows do not add up to the total. When a run needs both a period's baseline figures and its corridor table, it SHALL make one traced run and take the baseline figures from it (tracing changes nothing a run computes). A file whose inputs match SHALL be reused, the corridor table SHALL be recomputed when the corridor settings change, and `--baselines-only` SHALL run only these baselines.
 
 #### Scenario: Stale file
 - **WHEN** the demand file changes
@@ -204,6 +204,10 @@ Each file SHALL hold both runs' metrics, per-link stats and per-intent link usag
 #### Scenario: Settings change
 - **WHEN** a corridor name or street list in the area config changes
 - **THEN** the next run recomputes the corridor tables and leaves the rest of the file unchanged
+
+#### Scenario: One traced run per period
+- **WHEN** `--baselines-only --force` runs for an area with corridors and three periods
+- **THEN** it makes three simulations, and the file is byte-identical, apart from `computed`, to one made with a separate untraced baseline run per period
 
 ### Requirement: The search measures the run the app makes
 Every simulation the search makes SHALL start loaded and settled as the app's does and SHALL measure every figure over the run from t = 0. Published figures SHALL come from rechecks of 60 simulated minutes, and screening runs, which are the same run but shorter, SHALL NOT feed them. Each group's `computed` SHALL state the initial load, settle seconds, minutes, screening minutes, seeds and window.
@@ -536,11 +540,15 @@ For fixed viewport dimensions and proposal data, hovering or focusing a street o
 - **THEN** neither the file nor the report is written
 
 ### Requirement: Period-specific checks and confirmation
-Search and reference checks SHALL evaluate the baseline and proposed movement graph in each searched period. Publication and objective tags SHALL use confirmation health for the frozen shortlist.
+Search and reference checks SHALL evaluate the baseline and proposed movement graph in each searched period. The access check SHALL reject a package that strands an in-study node or an in-study car block the baseline does not strand: a block that stays open but that no car can enter from a gate or leave toward one. A block closed outright by a filter is exempt. Publication and objective tags SHALL use confirmation health for the frozen shortlist.
 
 #### Scenario: Closure leaves only a timed prohibited turn
 - **WHEN** a package cuts the last available access in a searched period
 - **THEN** the package fails the access check for that period
+
+#### Scenario: Block sealed at both ends
+- **WHEN** leg filters at both end junctions of one block close its legs while the cross streets stay open
+- **THEN** no node is stranded but the package fails the access check, naming the block
 
 #### Scenario: Unhealthy confirmation
 - **WHEN** a shortlisted option fails a required confirmation check
@@ -1078,3 +1086,17 @@ The proposals file's `computed` block SHALL record the cap in `turnBanCap` (`max
 #### Scenario: Recorded
 - **WHEN** a search with a cap of 5 finishes
 - **THEN** `computed.turnBanCap.max` is 5 and the report's Search section says a package holds at most 5 individual turn bans and that the cap is an assumption of the project lead
+
+### Requirement: The displacement rule reads the figures as published
+The displacement rule SHALL use the figures rounded as the proposals file stores them, so that applying it to a finished file drops the same options as the run that wrote it. A change to what is published SHALL change the reporting method; the method is `paired-t-4`.
+
+#### Scenario: Reapplying the rule
+- **WHEN** the rule runs on a stored file whose figures are the rounded output of a run
+- **THEN** it drops the options the run dropped
+
+### Requirement: Redistribution items keep their change label
+A stored redistribution item SHALL carry the label of the change that holds its intervention, including the shared label of a ban set's bans, and a stored diagnostic SHALL report the current reporting method.
+
+#### Scenario: A ban set among other changes
+- **WHEN** a package holds a ban set followed by a filter
+- **THEN** the items traced for the set's bans are labeled with the set and the filter's item with the filter

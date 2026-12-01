@@ -99,7 +99,7 @@ The simulation SHALL report completed trips, mean trip time and delay versus fre
 - **THEN** it receives a JSON document with these fields for the elapsed simulation window
 
 ### Requirement: Bicycles
-The simulation SHALL model cyclists as agents with their own desired speeds that obey intersection control, use bike lanes where present, share the lane otherwise, and pass through modal filters.
+The simulation SHALL model cyclists as agents with their own desired speeds that obey intersection control, use bike lanes where present, share the lane otherwise, and pass through modal filters. On a street with two or more lanes in the driver's direction, a driver in the curb lane SHALL pass a cyclist in the next lane only when that lane is clear beside the cyclist by the lane-change safety criterion [Kesting2007]. Otherwise the driver SHALL pass within its own lane when the lane leaves the least lateral room for passing (ASSUMPTION), and the pass SHALL count as a close pass when that room is under three feet [CVC21760]; where the lane is narrower the driver SHALL follow the cyclist.
 
 #### Scenario: Shared street
 - **WHEN** a car catches a cyclist on a two-way street with no bike lane and oncoming traffic
@@ -109,8 +109,17 @@ The simulation SHALL model cyclists as agents with their own desired speeds that
 - **WHEN** a modal filter closes a street to cars
 - **THEN** cyclists still travel through it
 
+#### Scenario: Two lanes, the next lane clear beside the cyclist
+- **WHEN** a car in the curb lane of a street with two lanes in its direction catches a cyclist and the other lane is empty
+- **THEN** it passes in the other lane without slowing to the cyclist's speed, and the pass is not a close pass
+
+#### Scenario: Two lanes, the next lane taken beside the cyclist
+- **WHEN** a car in the curb lane catches a cyclist while another car rides in the other lane level with the cyclist
+- **THEN** on 3.3 m lanes it passes within its lane and the pass counts as a close pass
+- **AND** on 2.8 m lanes it follows at the cyclist's speed
+
 ### Requirement: Pedestrians and crossings
-The simulation SHALL model pedestrians walking beside links and crossing at intersections and marked crossings, crossing with the parallel phase at signals and otherwise relying on driver yielding or gaps, with yielding rates cited from the literature.
+The simulation SHALL model pedestrians walking beside links and crossing at intersections and marked crossings, crossing with the parallel phase at signals and otherwise relying on driver yielding or gaps, with yielding rates cited from the literature. A pedestrian waiting at a crosswalk of an approach that must stop SHALL NOT wait for a vehicle on that approach that has neither completed its stop nor been released and can still stop at the line (ASSUMPTION: drivers obey the stop sign and pedestrians expect them to). A pedestrian SHALL NOT step off while a vehicle is on the crosswalk: from when the vehicle's front reaches it until its tail clears the far edge, a crosswalk depth beyond the point where the front reached it (ASSUMPTION: 3 m; the network does not place crosswalks along the street).
 
 #### Scenario: Driver yields
 - **WHEN** a pedestrian waits at an unsignalized marked crossing and an approaching driver yields
@@ -120,8 +129,23 @@ The simulation SHALL model pedestrians walking beside links and crossing at inte
 - **WHEN** a pedestrian reaches a signalized intersection
 - **THEN** the pedestrian waits and crosses during the phase parallel to the crossing
 
+#### Scenario: Car leaving over a waiting pedestrian's crosswalk
+- **WHEN** a pedestrian waits at the crosswalk beyond an intersection and a car crosses the intersection and leaves over it
+- **THEN** the pedestrian steps off only after the car's tail has cleared the crosswalk
+
+#### Scenario: Car entering over a waiting pedestrian's crosswalk
+- **WHEN** a pedestrian waits at the crosswalk before an intersection and a car that does not yield drives over it into the intersection
+- **THEN** the pedestrian steps off once the car's tail has cleared the crosswalk, while the car is still crossing the intersection
+
+#### Scenario: Car approaching an all-way stop
+- **WHEN** a pedestrian waits at an all-way stop crosswalk where drivers do not yield, and a car approaches it at 11 m/s from 60 m with room to stop at the line
+- **THEN** the pedestrian steps off while the car is still moving
+- **AND** the car stops at the line and does not enter the intersection until the crosswalk is clear
+
 ### Requirement: Safety metrics for people walking and biking
 The simulation SHALL report conflicts between cars and pedestrians or cyclists by post-encroachment time [Hayward1972, Mahmud2017] and close passes of cyclists as surrogate indicators. Each source-based injury severity score SHALL identify its injury endpoint, speed definition, population assumptions, and supported encounter geometry. Pedestrian and cyclist endpoints SHALL remain separate [Tefft2013, Lubbe2022]. A cyclist severity score using [Lubbe2022] SHALL use source-compatible relative kinematics; an encounter outside the source's supported geometry SHALL have an explicit unsupported severity status. The output SHALL include total and supported encounter counts and mean severity for each mode. An empty supported sample SHALL produce an unavailable mean with a reason. These conditional severity scores SHALL NOT be represented as crash probabilities or expected injuries.
+
+The post-encroachment time of a car and a cyclist at a node SHALL be measured at the point where their paths cross [FHWA-SSAM2008, Mahmud2017]: from the first user's tail clearing that point to the second user reaching it, each timed along its own crossing as the junction model times it. Two movements onto the same exit SHALL be compared at the exit. The closing speed SHALL use each user's speed at that point. A vehicle's pass of a crosswalk SHALL be timed and scored when the vehicle reaches it and at its speed there: the crosswalk before an intersection as the vehicle enters the intersection, the crosswalk beyond it as the vehicle leaves. The pass SHALL end when the vehicle's tail clears the crosswalk. The post-encroachment time of a car and a pedestrian SHALL be measured at the point where the pedestrian's path crosses the center of the car's lane [Hayward1972, Mahmud2017]. The car occupies that point from its front reaching the crosswalk until its tail clears it, and the pedestrian passes it walking from the curb where it stepped off (ASSUMPTION: the lanes lie straight across the crossing, each as wide as the crossing allows per lane). Every pair of a car and a pedestrian SHALL be scored, and a waiting pedestrian SHALL NOT be given a start-up delay. A vehicle that stopped or slowed for a pedestrian SHALL count as exposure, never as a conflict, only at the crosswalk where it was held. The output SHALL carry a version of its meaning, and a stored result of another version SHALL NOT be read as current.
 
 #### Scenario: Slower traffic past a crossing
 - **WHEN** supported pedestrian encounters have identical exposure and geometry but lower impact-speed proxy values
@@ -147,6 +171,26 @@ The simulation SHALL report conflicts between cars and pedestrians or cyclists b
 - **WHEN** an encounter sample is duplicated without changing its individual scores
 - **THEN** its count doubles and its mean stays unchanged
 - **AND** both values remain available to reporting clients
+
+#### Scenario: Second user enters before the first has left the node
+- **WHEN** a car enters a node at 0 s, takes 4 s to cross, and its tail clears the point where a cyclist's path crosses its own at 2.0 s, and the cyclist enters at 2.5 s and reaches that point at 4.0 s
+- **THEN** the encounter's post-encroachment time is 2.0 s and it is not a conflict
+
+#### Scenario: Crosswalk beyond the intersection
+- **WHEN** a pedestrian clears the crosswalk beyond an intersection 1.0 s before a car enters the intersection, crossing the car's lane last, and the car takes about 2 s to cross it
+- **THEN** the car's pass of that crosswalk is timed when the car leaves the intersection, and it is an encounter but not a conflict
+
+#### Scenario: Pedestrians after a car
+- **WHEN** a car's tail clears a crosswalk and two pedestrians step off 0.25 s later at 2 m/s, one from the curb beside the car's lane and one from the far curb of a two-lane street
+- **THEN** both are encounters and only the first is a conflict
+
+#### Scenario: Car after a pedestrian
+- **WHEN** a pedestrian walking at 1.3 m/s steps off from the curb beside a car's lane and the car's front reaches the crosswalk 4.25 s later, while the pedestrian is still on it
+- **THEN** the encounter is timed from the pedestrian passing the center of the car's lane and is not a conflict
+
+#### Scenario: Held at the near crosswalk
+- **WHEN** a car stops for a pedestrian at the crosswalk before an intersection and then drives straight across, over a crosswalk beyond it that nobody has used
+- **THEN** one pedestrian encounter is counted, as exposure at the crosswalk where the car was held
 
 ### Requirement: Per-mode performance metrics
 The simulation SHALL report agents in the network, completed trips and mean trip time per mode and mean pedestrian crossing delay, while existing aggregate metrics continue to count cars only.
@@ -225,11 +269,15 @@ Unless `Config::initial_load` is false (default true), the simulator SHALL place
 - **THEN** their initial states are identical
 
 ### Requirement: Placed agents are safe and respect the scenario
-Agents SHALL be queued in lane order with a safe gap and a speed consistent with their leader, never beyond a stop line or inside a node. An agent with no room SHALL be shifted back or skipped and counted. The scenario's interventions SHALL be in force before placement, so no agent is placed on a link closed to it.
+Agents SHALL be queued in lane order with a safe gap and a speed consistent with their leader, never beyond a stop line or inside a node. An agent with no room SHALL be shifted back or skipped and counted. The scenario's interventions SHALL be in force before placement, so no agent is placed on a link closed to it. An agent SHALL be placed in the lane a driver entering the link would choose: the lanes of a fork's band, a marked left-turn lane, an active pocket for a left-turner within the pocket's length of the stop line while the pocket holds fewer than its vehicles, and otherwise the side of the road of the turn it sorts for.
 
 #### Scenario: Gaps, stop lines and closures
 - **WHEN** agents are placed on a signalized network with a link closed by an intervention
 - **THEN** consecutive vehicles in a lane are at least a vehicle length plus the standstill gap apart, none is beyond a stop line, and none is on the closed link, at construction and after a reset that carried the scenario
+
+#### Scenario: Left-turners placed near a signal
+- **WHEN** left-turners are placed on a two-lane approach to a signal with a pocket
+- **THEN** some are placed in the pocket and the pocket never holds more than its three vehicles
 
 ### Requirement: Settle interval before time zero
 After placing agents the simulator SHALL step a settle interval (`INITIAL_SETTLE_S`, an assumption) so signals hold queues and speeds are consistent, and the public clock SHALL then read 0.
@@ -239,7 +287,7 @@ After placing agents the simulator SHALL step a settle interval (`INITIAL_SETTLE
 - **THEN** the clock reads 0 and the first step advances it to the step length
 
 ### Requirement: Results count from time zero and placed trips are partial
-Metrics, link statistics, diagnostics, select-link records, wandering records, safety and vulnerable-user counters SHALL start at zero at time zero. A placed agent's trip began earlier, so its trip time, delay and detour are partial: it SHALL count in completed trips, flows, vehicle-miles, cut-through, speeds and conflicts but not in the mean trip time, mean trip delay, mean crossing delay or wandering statistics.
+Metrics, link statistics, diagnostics, select-link records, wandering records, safety and vulnerable-user counters SHALL start at zero at time zero. A placed agent's trip began earlier, so its trip time, delay and detour are partial: it SHALL count in completed trips, flows, vehicle-miles, cut-through, speeds and conflicts but not in the mean trip time, mean trip delay, mean crossing delay or wandering statistics. A placed agent's time on the link it was placed on SHALL NOT enter the measured link and movement times that route costs use.
 
 #### Scenario: Zero state
 - **WHEN** a loaded simulation is read at time zero
@@ -248,6 +296,10 @@ Metrics, link statistics, diagnostics, select-link records, wandering records, s
 #### Scenario: Partial trips stay out of the means
 - **WHEN** placed agents finish their trips on a route whose free-flow time is T
 - **THEN** they count as completed trips and the mean trip time stays at or above T, because only trips that began after the placement enter it
+
+#### Scenario: Placed agents leave their first link
+- **WHEN** a placed agent leaves the link it was placed on before any other vehicle has left that link
+- **THEN** the link and its movements have no measured time
 
 ### Requirement: The router's control delays are measured in simulation and kept in one file
 The control delay the router adds per movement at the end of a link (signal, all-way stop, minor approach at a two-way stop, traffic circle) SHALL be read from `crates/sim/data/node-delays.json` by the simulator and by the demand fit's static assignment. `tools/node-delays.ts` SHALL write that file from simulator runs: the flow-weighted median link delay of each control type less that of links that end at no control, with the table of groups beside the previous values.
@@ -267,6 +319,10 @@ A signalized node MAY carry observed timings (periods, cycle, and the green of n
 - **WHEN** a calibration report is written for a period with an observed timing
 - **THEN** it shows the modeled cycle and green beside the observed values and the approach's discharge in vehicles per cycle
 
+#### Scenario: Approach in two phases reported
+- **WHEN** the observed approach of a lead-lag runs in a phase alone and in the opposing approach's phase
+- **THEN** the report gives it the greens of both phases (57.2 s for 29.6 s alone and 27.6 s shared), not the first phase's alone
+
 ### Requirement: Unmarked crosswalks exist only at intersections
 A node with two legs is a point along one street and SHALL NOT offer pedestrians a crossing unless it is marked [CVC275]. Nodes with three or more legs keep one crosswalk per leg, and a dead end keeps its way around the end.
 
@@ -275,7 +331,7 @@ A node with two legs is a point along one street and SHALL NOT offer pedestrians
 - **THEN** the walk crosses at the next intersection or marked crossing instead
 
 ### Requirement: Yielding is bounded and ignores vehicles that cannot come
-A driver SHALL NOT wait for a conflicting lane whose head stands at the stop line with no room to leave. After the courtesy wait (45 s, ASSUMPTION) a driver SHALL enter ahead of conflicting vehicles that move slower than queue speed, and a driver yielding to a waiting pedestrian SHALL move on. A conflicting stream at speed SHALL be given a real gap until the fallback wait (90 s, ASSUMPTION). Toward conflicting vehicles, a permissive left-turner at a signal SHALL get neither the courtesy wait nor the fallback: it turns after the opposing queue, in a gap or in the change interval.
+A driver SHALL NOT wait for a conflicting lane whose head stands at the stop line with no room to leave. After the courtesy wait (45 s, ASSUMPTION) a driver SHALL enter ahead of conflicting vehicles that move slower than queue speed, and a driver yielding to a waiting pedestrian SHALL move on. A conflicting stream at speed SHALL be given a real gap until the fallback wait (90 s, ASSUMPTION). Toward conflicting vehicles, a permissive left-turner at a signal SHALL get neither the courtesy wait nor the fallback: it turns after the opposing queue, in a gap or in the change interval. At an all-way stop these rules SHALL apply to the arrival order: a driver earlier in the order that stands at the line with no room to leave does not hold the others.
 
 #### Scenario: Blocked major-street lane
 - **WHEN** the head of a major-street lane stands at the line because its exit is full
@@ -288,6 +344,10 @@ A driver SHALL NOT wait for a conflicting lane whose head stands at the stop lin
 #### Scenario: Permissive left after a long wait at a signal
 - **WHEN** a permissive left-turner at a signal has waited more than 45 s and the opposing queue is still moving off
 - **THEN** it does not cut in ahead of the opposing queue
+
+#### Scenario: All-way stop with a spillback-blocked driver first in order
+- **WHEN** at an all-way stop the first driver in the arrival order stands at the line because its exit is full, and a crossing driver whose exit has room arrives 40 m back
+- **THEN** the crossing driver enters within 20 s of arriving instead of waiting for the fallback
 
 ### Requirement: Pedestrians at a signal cross in the walk interval of the parallel phase
 At a signal each crosswalk SHALL be served with the vehicular phase that runs parallel and adjacent to it, a phase of a neighboring leg that gives the crossed leg no green [FHWA-STM2008]. A pedestrian SHALL step off only in that phase's walk interval: enough green is left to clear the crossing at 1.22 m/s, or the green began less than 7 s ago [FHWA-STM2008].
@@ -312,11 +372,15 @@ When the observed timing of a signal marks an approach as having its own phase i
 - **THEN** the plan has three phases, the two approaches never have green together, and the cross street takes the rest of the cycle
 
 ### Requirement: A crosswalk runs with the approach beside it
-Where the two approaches that neighbor a crosswalk have different phases, the crosswalk SHALL be served with the phase of the approach that arrives on the next leg clockwise, the traffic that runs beside it [FHWA-STM2008], before the other is considered.
+Where the two approaches that neighbor a crosswalk have different phases, the crosswalk SHALL be served with the phase of the approach that arrives on the next leg clockwise, the traffic that runs beside it [FHWA-STM2008], before the other is considered. A phase that gives green to an approach of the crossed leg SHALL NOT serve the crosswalk, including every phase of an approach that runs in two phases.
 
 #### Scenario: Protected left turn
 - **WHEN** an approach with a phase of its own turns left over a crosswalk
 - **THEN** pedestrians use that crosswalk in the opposing approach's phase and the left turn meets no walk interval
+
+#### Scenario: Leading approach beside the crosswalk's neighbor
+- **WHEN** the crossed leg's approach leads alone and then runs in the phase of the approach on the next leg clockwise
+- **THEN** the crosswalk is served in another neighboring phase, never in a phase in which the crossed approach has green
 
 ### Requirement: Marked left-turn lanes hold their link
 A left-turn lane marked along a link [OSMTurnLanes] SHALL store left-turners along the whole link, and left-turners on that link SHALL use no other lane and wait upstream when it is full.
@@ -333,7 +397,7 @@ A driver entering a link SHALL sort for the first left or right turn at a link e
 - **THEN** those drivers take the left lane of the ramp and the others may use both lanes
 
 ### Requirement: Local trips start and end along the block
-A locally starting or ending car SHALL use the same physical curb location for the same request across scenarios. A legal baseline route SHALL identify its curb blocks when the demand provides only nodes. A gate or a block shorter than 20 m SHALL retain its junction endpoint. Drivers SHALL obey the scenario's movement and access restrictions and the existing insertion gaps [Treiber2000].
+A locally starting or ending car SHALL use the same physical curb location for the same request across scenarios. A legal baseline route SHALL identify its curb blocks when the demand provides only nodes. A gate or a block shorter than 20 m SHALL retain its junction endpoint, and so SHALL a block that a modal filter closes in both directions. Drivers SHALL obey the scenario's movement and access restrictions and the existing insertion gaps [Treiber2000].
 
 #### Scenario: Filter at the origin junction
 - **WHEN** an origin junction is filtered and a legal route still serves the requested curb
@@ -347,12 +411,20 @@ A locally starting or ending car SHALL use the same physical curb location for t
 - **WHEN** the ordinary approach to a local address is closed
 - **THEN** the car may reach that address on another legal approach and an inaccessible address yields an unserved request
 
+#### Scenario: A filter on the address block
+- **WHEN** a modal filter closes the block that holds a local address
+- **THEN** trips to and from it use the block's end junctions and are not unserved
+
 ### Requirement: Route costs by turning movement
-The simulator SHALL measure the time on a link separately for each movement at its end and SHALL add to a movement's cost the difference between the time of the vehicles that made that movement and the time of the link as a whole, so that the cost of a link and movement together is the larger of the free-flow time and the movement's measured time. Free-flow routing for metrics SHALL not use the measured times.
+The simulator SHALL measure the time on a link separately for each movement at its end and SHALL add to a movement's cost the difference between the time of the vehicles that made that movement and the time of the link as a whole, so that the cost of a link and movement together is the larger of the free-flow time and the movement's measured time. Free-flow routing for metrics SHALL not use the measured times. When no vehicle made a movement in an update interval, its measured time SHALL be at least the time the oldest lane head waiting to make it has spent on the link.
 
 #### Scenario: Left-turn queue beside free through lanes
 - **WHEN** left-turners on a link wait 70 s and through vehicles 15 s
 - **THEN** a route that goes straight on is charged about 15 s on that link and a route that turns left about 70 s
+
+#### Scenario: Turn with a blocked exit beside a moving through lane
+- **WHEN** a right-turner stands at the head of its lane for minutes while through vehicles keep leaving the link
+- **THEN** the right turn's measured time does not fall below the time the right-turner has waited, as of the last update
 
 ### Requirement: A crossing vehicle does not reserve exit-lane room
 A vehicle that begins to cross a node SHALL NOT add its length to the room that the next vehicle sees on the exit lane. A vehicle SHALL begin to cross only when the lane has room in front of its tail vehicle, with the leader's motion over `NODE_CROSS_S` credited, and a vehicle that finds no physical room on emerging SHALL stay in the node until there is.
@@ -385,11 +457,15 @@ A demand flow MAY carry `via`, a movement given as the ids of an entry link and 
 - **THEN** the movement does not count
 
 ### Requirement: An observed approach can have green alone and then with the opposing approach
-When an observation lists the approach an approach also runs with, the plan SHALL give it a phase alone of its through green less the partner's green and add it to the partner's phase [FHWA-STM2008]. A link in two phases SHALL show the better signal state. The protected left of a lead-lag is shown this way as an assumption.
+When an observation lists the approach an approach also runs with, the plan SHALL give it a phase alone of its through green less the partner's green and add it to the partner's phase [FHWA-STM2008]. A link in two phases SHALL show the better signal state. The protected left of a lead-lag is shown this way as an assumption. A phase whose approaches all run on in the next phase SHALL end with no clearance interval, so the leading approach shows green without a break for its whole observed green and the cross street gets the rest of the cycle less the other phases' clearances. The observed lead green already holds the change interval of the leading left arrow, during which the through movement keeps green.
 
 #### Scenario: Eastbound through 57.2 s, westbound 27.6 s
 - **WHEN** an approach with 57.2 s of green runs with an opposing approach of 27.6 s in a 110 s cycle
 - **THEN** the plan has three phases, the first with the approach alone for 29.6 s, the second with both for 27.6 s and the third with the cross street, and the approach has green for 57.2 s of the cycle
+
+#### Scenario: No change interval inside the leading approach's green
+- **WHEN** the same plan runs with 5 s of clearance after the shared phase and after the cross street
+- **THEN** the second phase starts when the first one's green ends, the approach shows green for 57.2 s in one interval each cycle with no yellow or red inside it, and the cross street has 42.8 s
 
 ### Requirement: Through cars by intent
 The simulator SHALL tally each through car once under the first demand intent that fits it, or under "other", at the moment the through count counts it, and SHALL report cars an hour per intent in `cutThrough.byIntent` (the demand's intents in order, then `other`; they sum to the through count). An intent fits a car by the freeway on-ramp on its planned route, by the off-ramp among the links it has driven, or, for an intent that names no ramp, by the intent its flow carries. It SHALL expose the cumulative number of those cars that left each link, per intent, and the cars per intent, origin and destination. Results SHALL be deterministic for a seed.
@@ -497,11 +573,23 @@ A stop-line detector SHALL count a vehicle passing that line. A marked left-turn
 - **THEN** they agree on the minimum cost even when movement adjustments are negative
 
 ### Requirement: Permissive left turns at a signal wait for the opposing queue
-A left-turner at a signal with no green arrow SHALL turn only once the opposing queue has cleared, then in gaps of the opposing stream or as one of at most two sneakers in the change interval [Fambro1991] [FHWA-STM2008]. A conflicting car below its desired speed SHALL count as arriving after speeding up at its own acceleration, the critical gap SHALL be 4.5 s [Fambro1991], and the left-turner SHALL get neither the courtesy wait nor the yield fallback.
+A left-turner at a signal with no green arrow SHALL turn only once the opposing queue has cleared, then in gaps of the opposing stream or as one of at most two sneakers in the change interval [Fambro1991] [FHWA-STM2008]. A conflicting car below its desired speed SHALL count as arriving after speeding up at its own acceleration, the critical gap SHALL be 4.5 s [Fambro1991], and the left-turner SHALL get neither the courtesy wait nor the yield fallback. The change interval of a sneaker SHALL be the clearance interval of the phase whose green its approach just lost, and the sneaker count SHALL reset only when the approach's green starts, so an approach that runs in two phases allows at most two sneakers a cycle. A vehicle that enters on yellow or red (a sneaker, or a car that cannot stop for the yellow) SHALL yield to every conflicting movement from an approach that has green, left turns included, with the critical gap of its own movement.
 
 #### Scenario: Opposing queue at the start of green
 - **WHEN** the opposing approach has a standing queue as its green starts
 - **THEN** left-turners wait until it has cleared and turn in gaps or in the change interval, and validation cases p1 to p3 fall within the range of the [Fambro1991] method
+
+#### Scenario: Observed clearance shorter than the default
+- **WHEN** a phase ends with an observed 4 s clearance and a left-turner waits at the line 4 to 5 s after its green ended
+- **THEN** it does not enter, because the cross street has green
+
+#### Scenario: Red sneaker and a left turn on green
+- **WHEN** a sneaker's left turn crosses or merges with the left turn of an approach that has green and a car on it is within the critical gap
+- **THEN** the sneaker waits
+
+#### Scenario: Lead-lag approach
+- **WHEN** a left-turn queue waits on the leading approach of a lead-lag against a heavy opposing flow
+- **THEN** at most two of its left-turners enter on yellow or red in any cycle
 
 ### Requirement: The earlier permissive-left rule stays available for comparison
 `Config::queue_first_left` SHALL default to the queue-first rule. `Some(false)` (`calibrate --no-queue-first-left`) SHALL restore the rule used before this change, and the run manifest SHALL record which rule ran.
@@ -599,21 +687,37 @@ A car SHALL make a lane change it does not need for its next movement only when 
 - **THEN** through drivers behind it move to the outer lane when the gap there is safe
 
 ### Requirement: Forced lane changes toward the next movement
-A car whose lane cannot serve its next movement, or a left-turner at the entrance of a left-turn pocket with room, SHALL change toward a lane that serves it whenever the safety rule holds. ASSUMPTION: the source's bias for forced changes has no value, so the bias is taken larger than any acceleration difference.
+A car whose lane cannot serve its next movement, or a left-turner at the entrance of a left-turn pocket with room, SHALL change toward a lane that serves it whenever the safety rule holds. ASSUMPTION: the source's bias for forced changes has no value, so the bias is taken larger than any acceleration difference. The head of a lane within the decision horizon of its node SHALL make these changes, and no other; a head that changes lanes SHALL take its node decision afresh in the new lane and SHALL leave the all-way-stop arrival order until it stops again.
 
 #### Scenario: Left-turner reaches a pocket with room
 - **WHEN** a left-turner in the inner lane reaches the pocket entrance and the pocket holds fewer than its three vehicles
 - **THEN** it moves into the pocket if the safety rule allows
 
+#### Scenario: Head of the inner lane reaches the pocket entrance
+- **WHEN** a lone left-turner, the head of the inner lane of a two-lane approach to a signal, reaches the entrance of the empty pocket
+- **THEN** it moves into the pocket before it turns
+
 ### Requirement: Closely spaced signals run one cycle
-Two signals joined by at most `COORD_MAX_M` (120 m, ASSUMPTION) of road, a single link or links that go straight on through uncontrolled nodes, SHALL run one cycle, the longest of the group's own cycles [FHWA-STM2008] 6.3.1, 6.6.2. `Config::coord_max_m` 0 turns this off.
+Two signals joined by at most `COORD_MAX_M` (120 m, ASSUMPTION) of road, a single link or links that go straight on through uncontrolled nodes, SHALL run one cycle, the longest of the group's own cycles [FHWA-STM2008] 6.3.1, 6.6.2. `Config::coord_max_m` 0 turns this off. A signal that runs an observed cycle and green for the run's period SHALL NOT join a group and SHALL keep its observed cycle and greens; an observation of the phasing alone does not keep a signal out. Coordination SHALL NOT change a cycle set by a `signal_timing` intervention: such a signal is a member only while its cycle is the group's longest, and is left out of the group otherwise ([FHWA-STM2008] 6.2.2, quoting the MUTCD: signals close together are coordinated unless they run different cycle lengths).
 
 #### Scenario: Signals 200 m apart
 - **WHEN** two signals are 200 m apart
 - **THEN** each keeps its own cycle and offset
 
+#### Scenario: Observed signal next to an unobserved one
+- **WHEN** a signal with an observed 50 s cycle and greens of 29 s and 13 s is 90 m from a signal running a Webster cycle of 75 s or more
+- **THEN** it keeps the 50 s cycle and the observed greens at start-up and after every adaptation
+
+#### Scenario: Requested cycle shorter than the neighbor's
+- **WHEN** a signal retimed to 60 s is 90 m from a signal running a Webster cycle of 75 s or more
+- **THEN** it keeps 60 s at start-up and after every adaptation
+
+#### Scenario: Equal requested cycles
+- **WHEN** two signals 90 m apart are both retimed to 90 s
+- **THEN** they run one cycle and the downstream green is offset by the travel time (validation cases c1 and c2)
+
 ### Requirement: Closely spaced signals are offset by travel time
-In the direction with the larger approach flow, the downstream signal's green for the joining road SHALL start one free-flow travel time of that road after the upstream green of the approach that feeds it straight on [FHWA-STM2008] 6.6.4. At every adaptation the group's new plans SHALL take the common cycle and these offsets, each starting no earlier than the end of the signal's running cycle.
+In the direction with the larger approach flow, the downstream signal's green for the joining road SHALL start one free-flow travel time of that road after the upstream green of the approach that feeds it straight on [FHWA-STM2008] 6.6.4. At every adaptation the group's new plans SHALL take the common cycle and these offsets, each starting no earlier than the end of the signal's running cycle. A signal left out of every group keeps its own offset.
 
 #### Scenario: SR-24 interchange on Telegraph Ave
 - **WHEN** southbound carries more than northbound through the signals at Aileen St, 56th St and 55th St, 87 to 94 m apart
@@ -627,7 +731,7 @@ An observed signal timing MAY give the phasing alone: an approach in a phase of 
 - **THEN** the approach runs in a phase of its own, its left turns meet no opposing flow, and the cycle stays within 75 to 120 s
 
 ### Requirement: Each phase of an observed plan keeps its own clearance
-An observed timing MAY give a clearance interval per approach. The phase that holds an observed approach with its own clearance SHALL use it; the other phases SHALL use the timing's clearance, or `YELLOW + ALL_RED` when none is given. The plan SHALL hold the observed cycle exactly when the greens and these clearances add up to it, and SHALL be reported as an issue otherwise, never stretched. Each clearance SHALL lie between `YELLOW` and three times `YELLOW + ALL_RED`.
+An observed timing MAY give a clearance interval per approach. The phase that holds an observed approach with its own clearance SHALL use it; the other phases SHALL use the timing's clearance, or `YELLOW + ALL_RED` when none is given. The plan SHALL hold the observed cycle exactly when the greens and these clearances add up to it, and SHALL be reported as an issue otherwise, never stretched. Each clearance SHALL lie between `YELLOW` and three times `YELLOW + ALL_RED`. A phase whose approaches all run on in the next phase (the lead of a lead-lag) SHALL have no clearance after it. The clearance a phase ends with is also the change interval its left-turners may use as sneakers.
 
 #### Scenario: Split phases with a longer arterial clearance
 - **WHEN** a 100 s plan gives two split phases of 17.0 s and 17.5 s with 4.5 s of clearance and an arterial phase of 50.5 s with 6.0 s
@@ -637,6 +741,10 @@ An observed timing MAY give a clearance interval per approach. The phase that ho
 - **WHEN** the same plan gives the arterial phase 7.0 s of clearance
 - **THEN** the plan is rejected with its budget (101.0 s) and its source
 
+#### Scenario: Lead of a lead-lag
+- **WHEN** a phase holds only approaches that also run in the next phase
+- **THEN** the next phase starts when its green ends, and the budget counts no clearance for it
+
 ### Requirement: No pocket on an approach observed to have no left-turn lane
 A link marked `noPocket` SHALL get no class-rule left-turn pocket, so its left-turners share the inner lane.
 
@@ -645,7 +753,7 @@ A link marked `noPocket` SHALL get no class-rule left-turn pocket, so its left-t
 - **THEN** it has only its tagged lanes and no pocket lane
 
 ### Requirement: Executed signal duration matches its declared plan
-For every accepted signal plan, the sum of phase greens and applicable clearance intervals SHALL equal the declared executed cycle within numerical tolerance. The simulator SHALL validate this invariant on initialization and adaptation. Observed timings SHALL distinguish source durations from derived durations and retain source provenance [FHWA-STM2008].
+For every accepted signal plan, the sum of phase greens and applicable clearance intervals SHALL equal the declared executed cycle within numerical tolerance. The simulator SHALL validate this invariant on initialization and adaptation. Observed timings SHALL distinguish source durations from derived durations and retain source provenance [FHWA-STM2008]. The clearance interval that applies after the leading phase of a lead-lag is zero.
 
 #### Scenario: Incompatible fixed observations
 - **WHEN** an observed two-phase plan declares a 50-second cycle, fixed greens of 29 and 13 seconds, and five seconds of clearance after each phase
@@ -662,6 +770,10 @@ For every accepted signal plan, the sum of phase greens and applicable clearance
 #### Scenario: An invalid plan reaches an output surface
 - **WHEN** signal validation rejects a plan during setup or adaptation
 - **THEN** the native and browser-facing callers receive its node, period, declared cycle, required budget, and observation source where available, and suppress results that would imply that plan was executed successfully
+
+#### Scenario: Lead-lag budget
+- **WHEN** a 110 s plan has a leading phase of 29.6 s, a shared phase of 27.6 s and a cross-street phase, with 5 s of clearance after the last two
+- **THEN** the cross street gets 42.8 s and the greens and clearances add up to 110 s
 
 ### Requirement: A local trip has distinct physical endpoints
 The simulator SHALL store distinct origin and destination positions for local trips and SHALL use the same positions for insertion, placement, completion and measurement. The sampling policy SHALL distinguish endpoint roles, remain deterministic for the seed and trip, and define how a legal directed route connects the positions. The policy SHALL be documented as an assumption unless supported by observations.
@@ -775,3 +887,25 @@ A vehicle held at the end of its node crossing for the gridlock removal time SHA
 #### Scenario: Exit stays full
 - **WHEN** a vehicle has stood at the end of its crossing for the gridlock removal time on a non-motorway movement
 - **THEN** it is removed, counted among gridlock removals and recovery removals, and logged with its node and movement
+
+### Requirement: Adaptive signals measure demand from the overflow queue
+When the green of a signalized approach ends, the simulator SHALL record its overflow queue: the vehicles then standing in its queue, spill-back over feeding links included up to the spill hop limit. A window SHALL measure `max(0, D + r1 - r0) + r1` vehicles, with `D` its stop-line crossings and `r0`, `r1` the last overflow queues recorded before it began and before it ended: arrivals by conservation plus the demand still waiting (record step M). Sampling at the end of green is an ASSUMPTION.
+
+#### Scenario: Window ends at a different point of the cycle
+- **WHEN** two runs differ only in where the 300 s adaptation window falls in a 75 s two-phase cycle, half a cycle apart, with 500 veh/h on one approach of each phase
+- **THEN** the mean measured demand of each approach agrees between the runs within 5% and with its stop-line rate within 5%
+
+#### Scenario: Queue that clears
+- **WHEN** 30 vehicles cross the stop line while the overflow queue falls from 20 to 0
+- **THEN** the window measures 10 vehicles, and never fewer than 0 when more clear than cross
+
+#### Scenario: Queue that grows
+- **WHEN** 30 vehicles cross while the overflow queue grows from 0 to 20
+- **THEN** the window measures 70 vehicles: 50 arrivals and 20 still waiting
+
+### Requirement: Trip diagnostics follow the driven trail
+Detour, loop and free-flow figures of a trip SHALL be measured from the node where its first driven link starts, so a trip that begins mid-block is compared with the shortest route from where it drove.
+
+#### Scenario: Stale origin
+- **WHEN** a trip record names an origin node other than the start of its first link
+- **THEN** its shortest length, free-flow length and node visits are those of the trail's own start

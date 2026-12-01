@@ -26,4 +26,4 @@
 ## 5. Checks
 
 - [x] 5.1 `npx vitest run`, `npx tsc --noEmit`, `npm run build`
-- [ ] 5.2 Lead: decide on the dropped items in D6 together with the worker and protocol changes, then archive
+- [x] 5.2 Lead: decide on the dropped items in D6 together with the worker and protocol changes, then archive (lead, 2026-12-01: all three stay dropped. The bypass hoist would change the simulator fingerprint after round 56 regenerated everything; coalescing the open-proposal messages needs a new worker protocol message, a separate change; the redistribution worker cache would never hit)

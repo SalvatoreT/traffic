@@ -35,4 +35,4 @@
 - [x] 6.2 Update `GOLDEN_CROSS` with the reason
 - [x] 6.3 Refresh the `cases.json` bounds that follow the green share; add l1 and i2 to `validation.deviations.json` unreviewed
 - [x] 6.4 `cargo test --workspace` (the `validate` integration test included) and `npx vitest run`
-- [ ] 6.5 Archive (the lead archives after merging all audit groups)
+- [x] 6.5 Archive (the lead archives after merging all audit groups)

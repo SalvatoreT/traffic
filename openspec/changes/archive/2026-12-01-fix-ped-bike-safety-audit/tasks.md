@@ -39,4 +39,4 @@
 - [x] 6.2 `cargo test --workspace`, `npx vitest run`, `npx tsc --noEmit`
 - [x] 6.3 Validation suite and tests again after P2e (the same nine cases fail; j2, j3, j7, j8 and j9 move; design.md, P2e)
 - [x] 6.4 Tests again after P2f (`cargo test --workspace`; the validation cases keep their P2e values, since P2f only scores)
-- [ ] 6.5 Archive (the lead, after merging the audit changes)
+- [x] 6.5 Archive (the lead, after merging the audit changes)
