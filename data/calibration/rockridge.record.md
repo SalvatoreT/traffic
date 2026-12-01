@@ -89,6 +89,75 @@ Claremont Ave: checked end to end. OSM lanes (3 with one forward and one backwar
 
 Ramp junctions: after joining all four SR-24 terminals are single signalized nodes (Aileen/Telegraph and Clifton/Claremont off-ramps, Hudson/Claremont and 56th/Telegraph on-ramps) with 2-lane ramp approaches at 35 mph. Mean discharge in the PM peak (seeds 1 to 3, measured before the third round): Aileen off-ramp 584 veh/h (offered 656), Clifton off-ramp 914 veh/h (offered about 1,025), on-ramps 783 and 555 veh/h. That is 290 to 460 veh/h per lane averaged over the hour; the signal gives the ramp 30 to 45% of the cycle and the shortfall is downstream spill-back on Claremont and Telegraph, not the ramp signal itself. Before the third round the remaining gridlock removals were mostly vehicles queued on the 4-lane freeway stub behind the single-lane Clifton off-ramp (26 of about 45 removals over six seeds at scale 0.3). The third round checked the ramp lanes against OSM: the off-ramps are tagged one lane for most of their length and two lanes (turn lanes left | left;through;right at Clifton, left | right at Aileen) on the final way before the signal, and the importer keeps that per segment (a test covers it), so no lane count is lost. After step M the stub accounts for about one removal per run.
 
+## Fifty-sixth round: the external audit's fixes, a new fit on the fixed simulator, and the calibrated status (adopted and published 2026-12-01)
+
+An external audit of the code (2026-11-30) listed bugs in the simulator, the demand pipeline and the app, plus speedups. The project lead asked for every finding to be checked and the confirmed ones fixed, then for a full round and a publish. Six validators checked the findings against the code. Confirmed bugs were fixed in six changes, and seven speedup changes that leave every result bit for bit the same were merged after them. The simulator changed, so every published file was stale, and this round rebuilt the model and the published set on the fixed code. It ends the stop of 2026-11-21 ("Stopping point" in round 55): that stop was for tuning rounds, and this round was ordered because the model's code changed.
+
+### What changed in the model
+
+- Signals (`2026-12-01-fix-signal-timing-audit`): a signal with an observed timing no longer joins a coordination group, so it keeps its observed cycle and greens; the continuing approach of a lead-lag pair keeps one unbroken green; the sneaker window uses the phase's own clearance, and a late left yields to every movement with green; adaptive splits measure the overflow queue at the end of each approach's green instead of at a fixed time.
+- Vehicles (`2026-12-01-fix-vehicle-control-audit`): the head of a lane can make forced lane changes near the line; a completed stop holds while the driver rolls up; an all-way stop skips a head blocked by spillback; a jammed turn's cost keeps its waiting time; placed agents' partial first links stay out of travel times; the standing car at the stop line is assumed only where drivers must stop. The smooth braking above the speed limit that the audit proposed (IIDM, [Treiber2013] chapter 11) is not in: its formula could not be checked against the book.
+- Pedestrians and bicycles (`2026-12-01-fix-ped-bike-safety-audit`): post-encroachment time is taken where the two paths meet; a crosswalk is held until a vehicle's tail clears it; a pedestrian at a stop sign steps off ahead of a car that must stop and still can; a curb-lane car passes a cyclist freely only when the next lane is clear. SAFETY_VERSION 3.
+- Interventions and the search (`2026-12-01-fix-interventions-audit`): a filter on a block keeps local access from its ends; the access check rejects a block sealed at both ends; hump positions are in simulator meters; displacement decisions read rounded figures (REPORT_METHOD paired-t-4).
+- Demand (`fix-demand-fit-audit`, `2026-12-01-fix-cv-holdout-audit`): the static assignment classifies turns from leg bearings and pins local trip ends to their blocks as the simulator does; ramp splits come from each route; the guard cut stops at the lower bound; the membership loop stops on the pooled shift against 1.25 with fresh seeds each pass (lead decision 2026-11-30); the training view keeps cut-through cars and assumed movements whose own counts are not held. Importer: two `leftLanes` values change, outside the study area.
+- Validation: case i2 now models the off-ramp gore as at the SR-24 gores (straight on, not a 4 m/s right turn) and reports the mean of seeds 1 to 10; it passes. The project lead accepted l1 as reviewed.
+
+### Run
+
+Laptop, 2026-12-01, 8:41 to 10:48 AM Pacific, commits `b24c789` to `bbad305` on `salvatoret/audit-round-56`. Node delays re-measured on the fixed simulator (seeds 1 to 10, PM): signal 10 to 9 s, all-way stop 8 to 7, minor stop 14, circle 4 to 2. Simulator fingerprint after the rewrite 3142ff3a8f8d129d7e2735334196b44f. Network cd22055649274c65 (two `leftLanes` changes only). The membership loop ran its cap of eight passes in 2,434 s (round 52: 3,777 s for three) without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 5.13 / 2.83 | 3.71 / 2.34 | 2.54 / 2.16 | 2.56 / 1.80 | 1.95 / 1.68 | 1.90 / 1.57 | 1.39 / 1.51 |
+| Shipped AM | 3.75 / 2.82 | 2.50 / 2.28 | 1.89 / 1.88 | 2.00 / 1.68 | 1.56 / 1.60 | 1.29 / 1.53 | 1.30 / 1.47 |
+| Training PM | 3.13 / 2.84 | 3.01 / 2.58 | 2.15 / 2.23 | 1.96 / 1.91 | 2.18 / 1.76 | 1.70 / 1.63 | 1.53 / 1.50 |
+| Training AM | 3.69 / 2.32 | 2.30 / 2.01 | 2.31 / 1.64 | 1.64 / 1.53 | 1.81 / 1.42 | 1.55 / 1.38 | 1.52 / 1.27 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 79 79 84 84 85 84 87 84 of 89; shipped AM 72 70 70 72 71 72 72 72 of 77; held out PM 14 15 15 16 16 15 16 16 of 18; held out AM 16 16 17 17 17 17 17 17 of 19. The ratios fall steadily but stay between 1.27 and 1.53 at the cap, so the 1.25 bound (an ASSUMPTION) was not reached; whether the bound or the standard error is too tight is open for the project lead. Shipped demand 83b9ed27ae867ad3 (AM 23,832 to 22,512 veh/h, PM 27,299 to 26,210, midday 18,733 to 18,779), cross-validation demand 347ce759f34a873b, membership 4987cb3e08e58d08 and 817e079b1cdb20a8. The split is unchanged; it withholds 78 stations (the 91 drawn less the 13 derived ADT stations that both views fit since 2026-11-22).
+
+### Assessment
+
+Ten seeds per period (1 to 10): PM fitted 83 of 89, held out 16 of 18; AM fitted 72 of 77, held out 17 of 19; headline shares 4 of 4 in the PM, mean error 2.7 points; whole-street traversals 8 of 8 within GEH 5; D16 holds in every period. Validation 66 of 74; the eight that fail (a3, e2, e3, e9, l1, j6, j8, j9) are reviewed with limits on use. Suggested status: calibrated, no experimental periods. The project lead adopted it, and the area note and caveat were rewritten from the assessment.
+
+Keep rule, as a diagnostic: the published round 52 demand run on the fixed simulator against the round 56 demand.
+
+| Line | Seeds 1-10 | Seeds 11-20 |
+| --- | --- | --- |
+| PM recent fitted | 84 to 83 of 89 | 79 to 81 of 89 |
+| PM recent held out | 16 to 16 of 18 | 15 to 15 of 18 |
+| AM recent fitted | 74 to 72 of 77 | 74 to 70 of 77 |
+| AM recent held out | 15 to 17 of 19 | 15 to 17 of 19 |
+| D5 headline shares (PM) | 4 of 4, mean error 2.8 to 2.7 | 4 of 4, 3.0 to 2.9 |
+| Whole-street traversals | 8 of 8 | 8 of 8 |
+
+Read as written, the keep rule fails on the fitted lines (AM on both seed sets, PM on seeds 1 to 10), and the improvement test passes on AM held out (15 to 17 on both sets). The project lead chose to publish round 56: the round 52 demand was fitted to a simulator with the bugs above, held out improves on fresh seeds, and the fitted changes are within the 79 to 84 spread between the two seed sets.
+
+### Proposals
+
+New search with the cap-turn-bans flags (2,830 s), confirmed on seeds 101 to 110, rerun after the status change so that the file records it (the figures did not change). Through cars an hour on the side streets, mean of the three periods; the baseline is 505.9 (PM 718.6, AM 410.2, midday 388.9; round 52 on the old simulator: 522.5).
+
+| Option | Package | Changes | After | Change |
+| --- | --- | --- | --- | --- |
+| p1 (most removed without turn restrictions) | Five filters on 63rd, Colby, Hillegass and four other streets, plus one other change; the top option since round 52 | 6 | 125.8 | −75.1% |
+| p2 (best balance, no turn restrictions) | Five filters on 63rd, Colby, 60th and four other streets, plus one other change | 6 | 134.9 | −73.3% |
+| p3 (next best) | Three filters on 63rd, Colby, Hillegass and two other streets, plus two other changes | 5 | 213.2 | −57.9% |
+| p4 (no closures) | No turns from Alcatraz and Claremont onto side streets (5 turns), one-ways on Hillegass and Colby, and other changes | 6 | 261.1 | −48.4% |
+| p5 (least detour) | Two filters on 63rd, Colby and 62nd, plus two other changes | 4 | 264.3 | −47.8% |
+| p6 (fewest changes) | Diagonal diverter at 63rd & Hillegass and a filter at 63rd & Colby | 2 | 325.3 | −35.7% |
+
+p4 against p5 is not resolved (+0.6 points, interval −1.5 to 2.7). Hashes and intervals are in `data/proposals/rockridge.md`.
+
+### Faults and open items
+
+- The validate test failed after the node-delay rewrite: l1's band follows the simulated green share. The runbook now reruns the test after any node-delay write.
+- One test read the old signal constant (10 s); it now reads `node-delays.json`.
+- Two ramp-to-ramp junctions (nodes 1558 and 1670, turns of 68 and 87 degrees) are treated as 4 m/s right turns, which caps a ramp near 1,000 to 1,100 veh/h. Not checked against the real geometry yet.
+- e2 and e9 are judged on seed 1, which is low for e2 and high for e9; a ten-seed mean, as l1, b4, b13 and i2 use, would be fairer.
+- The proposals file names a dirty source revision (`dac2de05ae3b-dirty`): the laptop's tree held regenerated, uncommitted files.
+- The membership loop's stop rule never fired at 1.25.
+
+Evidence: `openspec/changes/archive/2026-12-01-calibration-round-56/evidence/` (laptop run, laptop rerun, scripts, checksums).
+
 ## Proposal list from a search capped at five turn bans per package (2026-11-23)
 
 The published list was replaced on 2026-11-23 at about 10:05 PM Pacific with a search that holds each package to at most 5 individual turn bans (change `cap-turn-bans`, flag `--max-turn-bans 5`; the cap is the project lead's judgment of what is reasonable to sign, an ASSUMPTION about feasibility, not a model result). Everything else is the published search: round 52 model, simulator `6b886c8f52ee07397773ddd0ebbcb447`, network `53c823f20d9165ed`, demand `2d16d8f8eb0950ca`, seeds 101 to 110. The model is still not calibrated, so the figures are relative comparisons.
