@@ -134,7 +134,7 @@ Read as written, the keep rule fails on the fitted lines (AM on both seed sets, 
 
 ### Proposals
 
-New search with the cap-turn-bans flags (2,830 s), confirmed on seeds 101 to 110, rerun after the status change so that the file records it (the figures did not change). Through cars an hour on the side streets, mean of the three periods; the baseline is 505.9 (PM 718.6, AM 410.2, midday 388.9; round 52 on the old simulator: 522.5).
+New search with the cap-turn-bans flags (2,830 s), confirmed on seeds 101 to 110. It was run again after the status change so that the file records it. The first rerun started, by the lead's mistake, from the seeds file the round had written, which changed the search's bookkeeping and the near alternatives listed under p2 but no option figure. The second started from the round's own starting seeds file and reproduced every number; only the calibration stamp, dates and revision differ (proposals 8045719fca5884ae). Through cars an hour on the side streets, mean of the three periods; the baseline is 505.9 (PM 718.6, AM 410.2, midday 388.9; round 52 on the old simulator: 522.5).
 
 | Option | Package | Changes | After | Change |
 | --- | --- | --- | --- | --- |
@@ -156,7 +156,7 @@ p4 against p5 is not resolved (+0.6 points, interval −1.5 to 2.7). Hashes and 
 - The proposals file names a dirty source revision (`dac2de05ae3b-dirty`): the laptop's tree held regenerated, uncommitted files.
 - The membership loop's stop rule never fired at 1.25.
 
-Evidence: `openspec/changes/archive/2026-12-01-calibration-round-56/evidence/` (laptop run, laptop rerun, scripts, checksums).
+Evidence: `openspec/changes/archive/2026-12-01-calibration-round-56/evidence/` (`laptop-run/` for the round, `laptop-rerun/` for the restamped search with both attempts' identity checks, `laptop/` for the scripts, checksums in each).
 
 ## Proposal list from a search capped at five turn bans per package (2026-11-23)
 
