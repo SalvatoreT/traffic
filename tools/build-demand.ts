@@ -18,6 +18,8 @@ import { derivedGroupProblems, SOURCE_CALTRANS_AADT, trainingStationsPath } from
 import { corridorThroughCounts, membershipEvidenceMismatches, sameMembershipEvidence, staleMembershipMessage, throughTargetId } from './lib/through-membership';
 import { checkManifest, freezeSplit, heldStationIds, isHeldGroup, manifestSha256, manifestText, overrideObservation, tmcObservation, withheldDigest, withheldObservations, withheldStationIds, DEFAULT_RULE, type SplitManifest, type SplitStation } from './lib/lineage';
 import { createHash } from 'node:crypto';
+import { Worker } from 'node:worker_threads';
+import type { FitPeriodArgs } from './lib/fit-period-worker';
 import type { FlowType } from './lib/fit-counts';
 import { applyRecency, yearLabel, type RecencyConfig } from './lib/recency';
 import { offRampLinks, splitByRamp } from './lib/ramp-choice';
@@ -36,6 +38,10 @@ import { countDirectionForInflow, reverseCountDirection, type CountDirection } f
 // frozen split's held groups (and the aggregate counts that overlap held blocks) are removed from every count-derived step, preprocessing included, and the result goes to
 // `countFit.validation.demandOutput`. `--freeze-split` writes the split manifest from structure and stops. `--out-root DIR` redirects every output file under DIR.
 const cliArgs = process.argv.slice(2);
+// A simulator binary: run from TRAFFIC_SIM_BIN_DIR when the caller built it already (tools/membership-loop.ts), else through cargo, which builds it first.
+const simBin = (name: string, args: string[], opt: { input?: string; maxBuffer?: number } = {}): string => (process.env.TRAFFIC_SIM_BIN_DIR
+  ? execFileSync(join(process.env.TRAFFIC_SIM_BIN_DIR, name), args, { ...opt, encoding: 'utf8' })
+  : execFileSync('cargo', ['run', '--quiet', '--release', '--bin', name, ...(args.length ? ['--', ...args] : [])], { ...opt, encoding: 'utf8' }));
 const sha = (path: string): string | null => (existsSync(path) ? createHash('sha256').update(readFileSync(path)).digest('hex') : null);
 const cliOpt = (k: string) => { const i = cliArgs.indexOf(k); return i >= 0 ? cliArgs[i + 1] : undefined; };
 const cfgPath = cliArgs.find((a, i) => !a.startsWith('--') && !['--view', '--split', '--out-root'].includes(cliArgs[i - 1] ?? '')) ?? 'data/demand/rockridge.config.json';
@@ -79,7 +85,7 @@ const periodIds: string[] = cfg.periods.map((p: { id: string }) => p.id);
 // Measured control delay per approach (round 44): the file of this view, used only when its network, view and simulator match this build; a file that does not match is reported, never used silently.
 const cdCfg = cfg.countFit?.enabled ? cfg.countFit.assignment?.controlDelays as { file: string; trainingFile: string } | undefined : undefined;
 const cdPath = cdCfg ? (training ? cdCfg.trainingFile : cdCfg.file) : undefined;
-const cdLoad = readControlDelays(cdPath, { area: cfg.area, view, network: createHash('sha256').update(readFileSync(cfg.network)).digest('hex'), simulator: cdPath && existsSync(cdPath) ? execFileSync('cargo', ['run', '--quiet', '--release', '--bin', 'fingerprint'], { encoding: 'utf8' }).trim() : '' });
+const cdLoad = readControlDelays(cdPath, { area: cfg.area, view, network: createHash('sha256').update(readFileSync(cfg.network)).digest('hex'), simulator: cdPath && existsSync(cdPath) ? simBin('fingerprint', []).trim() : '' });
 if (cdLoad.used === false && cdLoad.reason) console.warn(`control delays: ${cdLoad.reason}`);
 const controlDelays: ControlDelayFile | undefined = cdLoad.used ? cdLoad.file : undefined;
 const lastPeriod = 'pm_peak';
@@ -951,7 +957,7 @@ function loadThrough(fc: { stationsOutput?: string; endAlong?: { weight: number;
     const evidence = {
       view, network: sha(cfg.network) ?? '', split: manifestHash ?? '', config: sha(cfgPath) ?? '', stations: stationPath ? sha(stationPath) ?? '' : '',
       targets: sha(tt.targets) ?? '', countFile: vc?.enabled ? sha(vc.file) ?? '' : '', stationCountVersion: 2, ...(training && manifest ? { withheld: withheldDigest(manifest) } : {}),
-      simulator: j.evidence?.stationCountVersion === 2 ? execFileSync('cargo', ['run', '--quiet', '--release', '--bin', 'fingerprint'], { encoding: 'utf8' }).trim() : '',
+      simulator: j.evidence?.stationCountVersion === 2 ? simBin('fingerprint', []).trim() : '',
     };
     if (j.network === net.id && sameMembershipEvidence(j.evidence, evidence)) { measured = j.periods; notes.push(`Simulated membership from ${membershipFile} (${view} view)`); }
     else if (sm) { console.error(staleMembershipMessage(membershipFile, j.network === net.id ? [] : ['network id'], membershipEvidenceMismatches(j.evidence, evidence), j.evidence, evidence)); process.exit(1); }
@@ -1132,16 +1138,31 @@ if (fc?.enabled) {
     }
     stationNotes.push(`assumed movement flows: ${assumedReports.map((r) => `${r.id} ${r.period} ${r.flows} flows, ${r.throughVeh.toFixed(0)} through and ${r.localVeh.toFixed(0)} local veh/h`).join('; ')}`);
   }
-  for (const per of outPeriods) {
+  const prepared = outPeriods.map((per) => {
     let cars = per.flows.filter((q) => !q.mode);
     let types = cars.map((q) => typeOf(q.origin, q.destination));
     // Round 53 D8 (off unless countFit.endAlong.seedPairs): pairs that end along a counted street are seeded before the fit, in the shipped view and only where the period has block pairs.
     const seedSwitch = fitCfg.through?.simulated?.endAlong;
     const seeded = seedSwitch?.seedPairs ? seedEndAlong(per.id, cars, types, net.nodes as never, net.links as NetLinkIn[], net.turnBans ?? [], fitCfg, typeOf) : undefined;
     if (seeded) { cars = seeded.flows as typeof cars; types = seeded.types; seedSwitch!.seeded![per.id] = seeded.keys; }
-    // The shipped fit uses every count. The cross-validation demand is the training view (a build of its own), not a first fit on the same preprocessed trips.
-    for (const q of stations) q.held = !!q.outOfFit;
-    const r = fitPeriod(per.id, cars, types, stations, net.nodes as never, net.links as NetLinkIn[], net.turnBans ?? [], fitCfg);
+    return { cars, types, seeded };
+  });
+  // The shipped fit uses every count. The cross-validation demand is the training view (a build of its own), not a first fit on the same preprocessed trips.
+  for (const q of stations) q.held = !!q.outOfFit;
+  // Each period is fitted in a worker thread of its own (FIT_WORKERS=0: one after another in this thread); the periods share no state.
+  const fitted = await Promise.all(outPeriods.map((per, i) => {
+    const fa: FitPeriodArgs = [per.id, prepared[i].cars, prepared[i].types, stations, net.nodes as never, net.links as NetLinkIn[], net.turnBans ?? [], fitCfg];
+    if (process.env.FIT_WORKERS === '0') return fitPeriod(...fa);
+    return new Promise<PeriodResult>((done, fail) => {
+      const w = new Worker(new URL('./lib/fit-period-worker.ts', import.meta.url), { workerData: fa, execArgv: ['--import', 'tsx'] });
+      w.once('message', done);
+      w.once('error', fail);
+      w.once('exit', (code) => { if (code !== 0) fail(new Error(`the ${per.id} fit worker exited with code ${code}`)); });
+    });
+  }));
+  for (const [i, per] of outPeriods.entries()) {
+    const { cars, types, seeded } = prepared[i];
+    const r = fitted[i];
     if (seeded) r.endSeed = seeded.rows;
     fitResults.push(r);
     // Debug aid: every ceiling station of the period (node, direction, pre-fit total, ceiling, final total) as JSON, one file per view and period.
@@ -1201,9 +1222,7 @@ if (cfg.active) {
     pedestrianRoutes: (pairs, station) => {
       if (!pairs.length) return [];
       const input = JSON.stringify({ pairs, station });
-      const result = execFileSync('cargo', ['run', '--quiet', '--release', '--bin', 'pedestrian_routes', '--', cfg.network], {
-        input, encoding: 'utf8', maxBuffer: 1024 * 1024 + pairs.length * 12,
-      });
+      const result = simBin('pedestrian_routes', [cfg.network], { input, maxBuffer: 1024 * 1024 + pairs.length * 12 });
       return JSON.parse(result);
     },
     cfg: cfg.active, count: countNode && counts.length ? { node: countNode.id, pedestrian: mean('pedestrian'), bicycle: mean('bicycle') } : null,

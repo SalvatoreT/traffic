@@ -1,5 +1,6 @@
 // Count-constrained demand: count stations as link constraints, static assignment, matrix adjustment and the capacity guard
 // (baseline-calibration, seventh round). Orchestration and report for tools/build-demand.ts. No I/O.
+import { cachedNumbers } from './fit-cache';
 import { reverseCountDirection, type CountDirection } from './gate-count';
 import { geh, withinBand, evaluateCases, summarizeCases } from './acceptance';
 import { rampCounted } from './demand-ramps';
@@ -491,6 +492,15 @@ export interface PeriodResult {
 export function fitPeriod(
   id: string, flows: FlowIn[], types: FlowType[], stations: Station[], nodes: ANode[], links: NetLinkIn[], bans: ATurnBan[], cfg: FitConfig,
 ): PeriodResult {
+  return fitCore(id, flows, types, stations, nodes, links, bans, cfg, false) as PeriodResult;
+}
+
+/** What the ceilings read of the static fit: its volumes and totals. */
+type StaticFit = Pick<PeriodResult, 'volume' | 'totals'>;
+
+function fitCore(
+  id: string, flows: FlowIn[], types: FlowType[], stations: Station[], nodes: ANode[], links: NetLinkIn[], bans: ATurnBan[], cfg: FitConfig, onlyVolumes: boolean,
+): PeriodResult | StaticFit {
   const cdl = controlDelayArray(links, id, cfg.controlDelays);
   const g: Graph = buildGraph(nodes, links, bans, id, SIM_ROUTE_PARAMS, cdl);
   const nodeBy = new Map(nodes.map((n) => [n.id, n]));
@@ -525,10 +535,11 @@ export function fitPeriod(
   // Ceilings on the gates no gate station counts (round 49, ASSUMPTION). Only where simulated membership is in use: the fit runs once as the baseline does (static membership, no
   // ceilings), and the fit with simulated membership may not take a gate above that fit's total. They live inside the fit only: not in `stations`, not scored, not in the stations file.
   const incident = (n: number) => links.find((l) => (l.from === n || l.to === n) && l.name)?.name || '(unnamed)';
-  let staticFit: PeriodResult | undefined;
+  let staticFit: StaticFit | undefined;
   let priorSt: Station[] = [];
   if (cfg.gatePrior && measSt.size) {
-    staticFit = fitPeriod(id, flows, types, stations, nodes, links, bans, { ...cfg, gatePrior: undefined, through: cfg.through ? { ...cfg.through, measured: undefined, measuredStations: undefined } : undefined });
+    const sc: FitConfig = { ...cfg, gatePrior: undefined, through: cfg.through ? { ...cfg.through, measured: undefined, measuredStations: undefined } : undefined };
+    staticFit = cachedNumbers(process.env.TRAFFIC_FIT_CACHE, [id, flows, types, stations, nodes, links, bans, sc], () => fitCore(id, flows, types, stations, nodes, links, bans, sc, true) as StaticFit);
     priorSt = gatePriorStations(id, flows.map((f, k) => ({ origin: f.origin, destination: f.destination, vehPerHour: staticFit!.volume[k] })), countCons0 as Pick<Station, 'kind' | 'origins' | 'destinations'>[], cfg.gatePrior, incident);
   }
   const priorCons: Constraint[] = priorSt.map(toCons);
@@ -609,6 +620,7 @@ export function fitPeriod(
     f1 = v0.map((v, k) => input.a.routable[k] ? v * r1.g[k] : v);
     volume = v0.map((v, k) => input.a.routable[k] ? v * rFinal.g[k] : v);
   }
+  if (onlyVolumes && !cfg.gatePrior) return { volume, totals: periodTotals(sumBy, v0, f1, volume) };
   // Hard projection onto the ceilings (round 49): the soft ceilings plan around them, this guarantees them on the final flows (after the median rule and the guard cut).
   let projection: { pre: number[]; removed: Map<string, number> } | undefined;
   if (priorSt.length) {
@@ -647,9 +659,8 @@ export function fitPeriod(
   }
   let guardFlows = 0;
   for (let k = 0; k < flows.length; k++) if (volume[k] < f1[k] * 0.999) guardFlows++;
-  const t0 = sumBy(v0), t1 = sumBy(f1), t2 = sumBy(volume);
-  const totals: PeriodResult['totals'] = {};
-  for (const t of ['through', 'local', 'ramp']) totals[t] = { start: t0[t], afterFit: t1[t], final: t2[t] };
+  const t2 = sumBy(volume);
+  const totals = periodTotals(sumBy, v0, f1, volume);
   const byId = new Map(cons.map((c, i) => [c.id, i]));
   const staticShares = (r: ReturnType<typeof load>, vol: number[]) => {
     const cs = r.specs.filter((q) => q.simulated).map((q): Constraint => ({ id: q.id, kind: 'share', label: q.label, links: [], target: q.target, weight: q.weight, ratio: q.staticRatio }));
@@ -700,6 +711,13 @@ export function fitPeriod(
   const stationRows = stations.filter((s) => byId.has(s.id)).map((s) => { const i = byId.get(s.id)!; return { st: s, target: cons[i].target, before: before[i], afterFit: afterFit[i], final: final[i] }; });
   const guardRemoved = Object.values(totals).reduce((x, q) => x + q.afterFit - q.final, 0);
   return { id, volume, totals, stationRows, fit: rFinal, gFinal: [...rFinal.g], counted: rFinal.counted, types, guardBound, guardRemoved, guardFlows, residualOver, shareRows, heldRows, impliedRows, throughRows, ...(routeWeights.length ? { routeWeights } : {}), ...(endRows.length ? { endRows } : {}), ...(gatePrior ? { gatePrior } : {}), unroutable: [...a.routable].filter((x) => !x).length, graphBans: g.banned, cons: countCons0.length, notes, offeredAssignment: offered.a, assignment: a, ...(shipped.rr ? { rampRoutes: shipped.rr } : {}) };
+}
+
+function periodTotals(sumBy: (f: ArrayLike<number>) => Record<string, number>, v0: number[], f1: number[], volume: number[]): PeriodResult['totals'] {
+  const t0 = sumBy(v0), t1 = sumBy(f1), t2 = sumBy(volume);
+  const totals: PeriodResult['totals'] = {};
+  for (const t of ['through', 'local', 'ramp']) totals[t] = { start: t0[t], afterFit: t1[t], final: t2[t] };
+  return totals;
 }
 
 // ---------- report ----------
