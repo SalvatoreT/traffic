@@ -8,64 +8,64 @@ Settings: factor bounds 0.1 to 3, damping 1, tolerance 1.0% on the unblocked cou
 
 | Period | Type | Offered (build) | After count fit | After guard (final) | Removed by the count-only fit | Removed by the share and guard terms (final minus count-only) | Final / offered |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | through | 4905 | 3533 | 3394 | 1372 | 139 | 69% |
-| am_peak | local | 6854 | 9091 | 9009 | -2237 | 82 | 131% |
-| am_peak | ramp | 10886 | 10492 | 10416 | 394 | 76 | 96% |
-| am_peak | **all** | 22645 | 23116 | 22818 | -471 | 298 | 101% |
-| midday | through | 4390 | 3621 | 3173 | 769 | 448 | 72% |
-| midday | local | 5037 | 6405 | 7311 | -1368 | -906 | 145% |
-| midday | ramp | 7937 | 7377 | 7451 | 559 | -74 | 94% |
-| midday | **all** | 17364 | 17403 | 17935 | -39 | -531 | 103% |
-| pm_peak | through | 7793 | 4805 | 4738 | 2988 | 67 | 61% |
-| pm_peak | local | 7767 | 8917 | 8855 | -1150 | 62 | 114% |
-| pm_peak | ramp | 12816 | 12183 | 12088 | 633 | 94 | 94% |
-| pm_peak | **all** | 28376 | 25905 | 25682 | 2471 | 223 | 91% |
+| am_peak | through | 5658 | 4195 | 4173 | 1463 | 23 | 74% |
+| am_peak | local | 5075 | 7285 | 7234 | -2211 | 51 | 143% |
+| am_peak | ramp | 10886 | 11036 | 10877 | -150 | 159 | 100% |
+| am_peak | **all** | 21619 | 22517 | 22284 | -898 | 233 | 103% |
+| midday | through | 5074 | 3638 | 3616 | 1437 | 21 | 71% |
+| midday | local | 3646 | 5910 | 5897 | -2264 | 12 | 162% |
+| midday | ramp | 7937 | 7712 | 7798 | 225 | -86 | 98% |
+| midday | **all** | 16657 | 17260 | 17311 | -602 | -52 | 104% |
+| pm_peak | through | 8766 | 5399 | 5310 | 3367 | 89 | 61% |
+| pm_peak | local | 5962 | 6897 | 6940 | -935 | -44 | 116% |
+| pm_peak | ramp | 12810 | 12269 | 12079 | 540 | 190 | 94% |
+| pm_peak | **all** | 27537 | 24565 | 24330 | 2972 | 235 | 88% |
 
 ## Gate prior ceilings (ASSUMPTION)
 
 In a period whose stations take simulated membership, the fit first runs as the baseline does (static membership, no ceilings). Each node direction (every origin or destination of a car flow at a gate or at a non-gate node outside the study area; non-gate nodes inside the study area have no ceiling) that no gate count holds in the period (no gate station in the fit names it) then has a one-sided ceiling: its car total in that static fit plus 0%, weight 10. The ceiling acts only while the gate's assigned total is above it, reads no count value, and does not change how flows that touch no count are treated. After the fit (median rule and guard cut included) a hard projection scales the flows of every ceiling gate direction still more than 0.1% above its ceiling down to it, so the ceilings hold on the final flows; the cost to the count fit is the change in fitted stations within their tolerance. A regularizer toward the static fit; the tolerance and the weight are assumptions, not data. Excess = final total above the ceiling (more than 0.5 veh/h). Periods without simulated membership have no ceilings.
 
-Gate prior ceilings am_peak: 1923 stations; 0 above ceiling; excess 0 veh/h; offered car 25105 to 22818 veh/h.
+Gate prior ceilings am_peak: 1973 stations; 0 above ceiling; excess 0 veh/h; offered car 23803 to 22284 veh/h.
 
-Offered car veh/h by flow type, static fit then final: through 4010, local 10652, ramp 10443; through 3394, local 9009, ramp 10416.
+Offered car veh/h by flow type, static fit then final: through 4523, local 8325, ramp 10955; through 4173, local 7234, ramp 10877.
 
-Hard projection am_peak: removed 112 veh/h from ceiling nodes (worst five below); fitted stations within their tolerance before 108 and after 105 of 218.
+Hard projection am_peak: removed 347 veh/h from ceiling nodes (worst five below); fitted stations within their tolerance before 130 and after 123 of 218.
 
-Ceiling stations by kind am_peak: gate 217 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 80 veh/h; non-gate 1706 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 33 veh/h.
+Ceiling stations by kind am_peak: gate 218 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 175 veh/h; non-gate 1755 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 172 veh/h.
 
-Non-gate node trip ends am_peak (veh/h, static fit to final): origins inside the study area 780 to 845, outside 8187 to 6571; destinations inside 813 to 734, outside 7877 to 6496.
+Non-gate node trip ends am_peak (veh/h, static fit to final): origins inside the study area 680 to 753, outside 7592 to 6505; destinations inside 538 to 484, outside 7176 to 6110.
 
-Inside-study-area nodes that grew am_peak: origins 15 of 57, destinations 19 of 57.
+Inside-study-area nodes that grew am_peak: origins 14 of 57, destinations 15 of 56.
 
 | Node | Street | Direction | Static fit (ceiling) | Total before the projection | Final | Removed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 675 | (unnamed) | leaving | 3611 | 3645 | 3609 | 32 |
-| 1672 | Warren Freeway | entering | 800 | 814 | 800 | 13 |
-| 1719 | Grove Shafter Freeway | entering | 415 | 426 | 415 | 10 |
-| 276 | Martin Luther King Junior Way | leaving | 454 | 458 | 453 | 4 |
-| 1655 | Duncan Way | entering | 48 | 51 | 48 | 3 |
+| 602 | Grove Shafter Freeway | entering | 3883 | 3920 | 3870 | 30 |
+| 763 | Telegraph Avenue | entering | 984 | 1003 | 983 | 18 |
+| 1672 | Warren Freeway | entering | 585 | 607 | 585 | 16 |
+| 1219 | College Avenue | entering | 186 | 193 | 186 | 7 |
+| 275 | Market Street | leaving | 59 | 66 | 59 | 6 |
 
 Gate prior ceilings midday: none (static membership in this period).
 
-Gate prior ceilings pm_peak: 1809 stations; 0 above ceiling; excess 0 veh/h; offered car 29011 to 25682 veh/h.
+Gate prior ceilings pm_peak: 1865 stations; 0 above ceiling; excess 0 veh/h; offered car 26573 to 24330 veh/h.
 
-Offered car veh/h by flow type, static fit then final: through 4953, local 11943, ramp 12115; through 4738, local 8855, ramp 12088.
+Offered car veh/h by flow type, static fit then final: through 5685, local 8774, ramp 12115; through 5310, local 6940, ramp 12079.
 
-Hard projection pm_peak: removed 206 veh/h from ceiling nodes (worst five below); fitted stations within their tolerance before 129 and after 123 of 273.
+Hard projection pm_peak: removed 377 veh/h from ceiling nodes (worst five below); fitted stations within their tolerance before 127 and after 125 of 273.
 
-Ceiling stations by kind pm_peak: gate 221 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 152 veh/h; non-gate 1588 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 54 veh/h.
+Ceiling stations by kind pm_peak: gate 221 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 251 veh/h; non-gate 1644 stations, 0 above ceiling, excess 0 veh/h, removed by the projection 126 veh/h.
 
-Non-gate node trip ends pm_peak (veh/h, static fit to final): origins inside the study area 932 to 1000, outside 9625 to 7295; destinations inside 920 to 764, outside 8057 to 6126.
+Non-gate node trip ends pm_peak (veh/h, static fit to final): origins inside the study area 838 to 900, outside 8386 to 6797; destinations inside 594 to 537, outside 7377 to 5643.
 
-Inside-study-area nodes that grew pm_peak: origins 15 of 57, destinations 22 of 57.
+Inside-study-area nodes that grew pm_peak: origins 19 of 57, destinations 25 of 57.
 
 | Node | Street | Direction | Static fit (ceiling) | Total before the projection | Final | Removed |
 | --- | --- | --- | --- | --- | --- | --- |
-| 602 | Grove Shafter Freeway | entering | 4285 | 4317 | 4283 | 32 |
-| 675 | (unnamed) | leaving | 4117 | 4150 | 4107 | 24 |
-| 763 | Telegraph Avenue | entering | 1280 | 1298 | 1279 | 16 |
-| 1756 | Claremont Avenue | leaving | 761 | 775 | 761 | 12 |
-| 1398 | Claremont Boulevard | entering | 485 | 495 | 485 | 9 |
+| 602 | Grove Shafter Freeway | entering | 4373 | 4450 | 4365 | 73 |
+| 675 | (unnamed) | leaving | 4243 | 4304 | 4229 | 40 |
+| 763 | Telegraph Avenue | entering | 1110 | 1133 | 1107 | 18 |
+| 1672 | Warren Freeway | entering | 1115 | 1136 | 1114 | 13 |
+| 1756 | Claremont Avenue | leaving | 669 | 681 | 669 | 8 |
 
 
 ## Fit status and per-flow factors
@@ -74,34 +74,34 @@ Stopping errors and conflicts describe the last fitting iteration. The station t
 
 | Period | Flows | Touch a count | Iterations | Stopped by | Worst error, unblocked stations | Worst error, all stations | Stations outside tolerance | Flows at lower bound | Flows at upper bound | Stations no flow crosses | Unroutable flows |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | 8128 | 6910 | 600 | iteration limit | 2996.9% | 3214.5% | 419 | 3785 | 388 | none | 0 |
-| midday | 8279 | 7140 | 176 | tolerance (blocked and tense stations excluded) | 1.0% | 2686.8% | 239 | 3021 | 440 | none | 0 |
-| pm_peak | 8149 | 7096 | 472 | stalled (no gain over the window) | 9921.1% | 7878658316.2% | 527 | 4260 | 401 | none | 0 |
+| am_peak | 7893 | 6720 | 251 | tolerance (blocked and tense stations excluded) | 1.7% | 2554.7% | 326 | 2257 | 296 | none | 0 |
+| midday | 8025 | 6755 | 261 | tolerance (blocked and tense stations excluded) | 1.0% | 541232.5% | 246 | 3279 | 580 | count block 2620; count move 2592>2750 | 0 |
+| pm_peak | 7932 | 6949 | 271 | tolerance (blocked and tense stations excluded) | 1.0% | 60723.5% | 537 | 3129 | 309 | none | 0 |
 
 Errors are relative (assigned / target - 1 in size). "Unblocked" leaves out stations that cannot move (their flows sit on a bound) or are in tension with another station; both kinds are listed under "Stations that cannot be met" below.
 
 | Period | Group | Flows | p5 | p25 | median | p75 | p95 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | counted through | 646 | 0.10 | 0.10 | 0.10 | 0.85 | 2.99 |
-| am_peak | counted local | 3751 | 0.10 | 0.10 | 0.10 | 1.41 | 9.97 |
-| am_peak | counted ramp | 2513 | 0.10 | 0.10 | 0.10 | 1.45 | 4.48 |
-| am_peak | uncounted through | 29 | 0.04 | 0.04 | 0.10 | 0.10 | 0.10 |
-| am_peak | uncounted local | 1136 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
-| am_peak | uncounted ramp | 53 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
-| midday | counted through | 1358 | 0.10 | 0.10 | 0.12 | 1.25 | 3.00 |
-| midday | counted local | 3473 | 0.10 | 0.10 | 0.28 | 1.71 | 10.00 |
-| midday | counted ramp | 2309 | 0.10 | 0.10 | 0.35 | 1.07 | 3.70 |
-| midday | uncounted through | 92 | 0.12 | 0.12 | 0.12 | 0.12 | 0.12 |
-| midday | uncounted local | 993 | 0.26 | 0.26 | 0.26 | 0.26 | 0.26 |
-| midday | uncounted ramp | 54 | 0.35 | 0.35 | 0.35 | 0.35 | 0.35 |
-| pm_peak | counted through | 1585 | 0.10 | 0.10 | 0.10 | 0.53 | 2.97 |
-| pm_peak | counted local | 3234 | 0.10 | 0.10 | 0.10 | 0.95 | 9.87 |
-| pm_peak | counted ramp | 2277 | 0.10 | 0.10 | 0.13 | 1.26 | 4.03 |
-| pm_peak | uncounted through | 122 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
-| pm_peak | uncounted local | 870 | 0.02 | 0.10 | 0.10 | 0.10 | 0.10 |
-| pm_peak | uncounted ramp | 61 | 0.11 | 0.12 | 0.12 | 0.12 | 0.12 |
+| am_peak | counted through | 907 | 0.10 | 0.10 | 0.29 | 1.07 | 2.97 |
+| am_peak | counted local | 2876 | 0.09 | 0.10 | 0.44 | 1.84 | 9.81 |
+| am_peak | counted ramp | 2937 | 0.10 | 0.10 | 0.39 | 1.36 | 3.61 |
+| am_peak | uncounted through | 37 | 0.10 | 0.26 | 0.29 | 0.29 | 0.29 |
+| am_peak | uncounted local | 1070 | 0.10 | 0.38 | 0.43 | 0.45 | 0.45 |
+| am_peak | uncounted ramp | 66 | 0.33 | 0.36 | 0.37 | 0.37 | 0.37 |
+| midday | counted through | 1551 | 0.10 | 0.10 | 0.10 | 1.23 | 3.00 |
+| midday | counted local | 2492 | 0.10 | 0.10 | 0.16 | 2.30 | 10.00 |
+| midday | counted ramp | 2712 | 0.10 | 0.10 | 0.29 | 1.36 | 4.00 |
+| midday | uncounted through | 144 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
+| midday | uncounted local | 1014 | 0.16 | 0.16 | 0.16 | 0.16 | 0.16 |
+| midday | uncounted ramp | 112 | 0.28 | 0.28 | 0.28 | 0.28 | 0.28 |
+| pm_peak | counted through | 1789 | 0.10 | 0.10 | 0.10 | 0.65 | 2.97 |
+| pm_peak | counted local | 2513 | 0.09 | 0.10 | 0.19 | 1.25 | 9.00 |
+| pm_peak | counted ramp | 2647 | 0.10 | 0.10 | 0.26 | 1.23 | 4.05 |
+| pm_peak | uncounted through | 101 | 0.10 | 0.10 | 0.10 | 0.10 | 0.10 |
+| pm_peak | uncounted local | 816 | 0.10 | 0.13 | 0.18 | 0.19 | 0.19 |
+| pm_peak | uncounted ramp | 66 | 0.17 | 0.21 | 0.21 | 0.21 | 0.22 |
 
-Uncounted-flow rule medians (factor given to flows touching no count, by type): am_peak through 0.10, local 0.10, ramp 0.10; midday through 0.12, local 0.26, ramp 0.35; pm_peak through 0.10, local 0.10, ramp 0.12. These are the medians of the counted flows before the guard's ceilings apply to them.
+Uncounted-flow rule medians (factor given to flows touching no count, by type): am_peak through 0.29, local 0.45, ramp 0.37; midday through 0.10, local 0.16, ramp 0.28; pm_peak through 0.10, local 0.19, ramp 0.22. These are the medians of the counted flows before the guard's ceilings apply to them.
 
 ## Route shares
 
@@ -109,99 +109,99 @@ Observed shares are StreetLight device-sample estimates (`data/calibration/READM
 
 | Period | Share | Observed | Offered | Count-only fit | Final | Flows |
 | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | Hillegass Avenue NB, trips from the freeway | 47% | 56% | 38% | 43% | 594 |
-| am_peak | Colby Street NB, trips from the freeway | 47% | 64% | 55% | 46% | 464 |
-| am_peak | Hillegass Avenue SB, trips to the freeway | 57% | 77% | 67% | 58% | 285 |
-| am_peak | Colby Street SB, trips to the freeway | 45% | 70% | 45% | 39% | 708 |
-| am_peak | Onto the freeway at the ramps, via College Avenue | 16% | 22% | 27% | 16% | 232 |
-| am_peak | Onto the freeway at the ramps, via Hillegass Avenue | 12% | 9% | 12% | 11% | 232 |
-| am_peak | Onto the freeway at the ramps, via Martin Street | 10% | 28% | 13% | 10% | 232 |
-| am_peak | Onto the freeway at the ramps, via Colby Street | 8% | 17% | 18% | 12% | 232 |
-| am_peak | Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue | 8% | 14% | 6% | 6% | 232 |
-| am_peak | Onto the freeway at the ramps, via Benvenue Avenue | 5% | 1% | 0% | 5% | 232 |
-| am_peak | From the freeway at the ramps, via College Avenue | 10% | 35% | 25% | 11% | 219 |
-| am_peak | From the freeway at the ramps, via Martin Street | 10% | 18% | 23% | 12% | 219 |
-| am_peak | From the freeway at the ramps, via Colby Street | 8% | 8% | 13% | 9% | 219 |
-| am_peak | From the freeway at the ramps, via Hillegass Avenue | 5% | 9% | 9% | 6% | 219 |
-| am_peak | From the freeway at the ramps, via Benvenue Avenue | 3% | 2% | 2% | 3% | 219 |
-| midday | Hillegass Avenue NB, trips from the freeway | 47% | 60% | 47% | 46% | 415 |
-| midday | Colby Street NB, trips from the freeway | 47% | 69% | 53% | 46% | 357 |
-| midday | Hillegass Avenue SB, trips to the freeway | 57% | 82% | 61% | 54% | 137 |
-| midday | Colby Street SB, trips to the freeway | 45% | 81% | 60% | 42% | 399 |
-| midday | Onto the freeway at the ramps, via College Avenue | 16% | 28% | 28% | 16% | 216 |
-| midday | Onto the freeway at the ramps, via Hillegass Avenue | 12% | 11% | 22% | 14% | 216 |
-| midday | Onto the freeway at the ramps, via Martin Street | 10% | 20% | 15% | 10% | 216 |
-| midday | Onto the freeway at the ramps, via Colby Street | 8% | 17% | 20% | 10% | 216 |
-| midday | Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue | 8% | 13% | 12% | 8% | 216 |
-| midday | Onto the freeway at the ramps, via Benvenue Avenue | 5% | 2% | 2% | 5% | 216 |
-| midday | From the freeway at the ramps, via College Avenue | 10% | 30% | 19% | 10% | 203 |
-| midday | From the freeway at the ramps, via Martin Street | 10% | 14% | 14% | 10% | 203 |
-| midday | From the freeway at the ramps, via Colby Street | 8% | 9% | 20% | 9% | 203 |
-| midday | From the freeway at the ramps, via Hillegass Avenue | 5% | 10% | 12% | 6% | 203 |
-| midday | From the freeway at the ramps, via Benvenue Avenue | 3% | 2% | 1% | 3% | 203 |
-| pm_peak | Hillegass Avenue NB, trips from the freeway | 47% | 59% | 36% | 45% | 571 |
-| pm_peak | Colby Street NB, trips from the freeway | 47% | 73% | 51% | 44% | 580 |
-| pm_peak | Hillegass Avenue SB, trips to the freeway | 68% | 80% | 65% | 64% | 416 |
-| pm_peak | Colby Street SB, trips to the freeway | 45% | 74% | 53% | 43% | 868 |
-| pm_peak | Onto the freeway at the ramps, via College Avenue | 16% | 31% | 31% | 17% | 224 |
-| pm_peak | Onto the freeway at the ramps, via Hillegass Avenue | 12% | 11% | 26% | 14% | 224 |
-| pm_peak | Onto the freeway at the ramps, via Martin Street | 10% | 24% | 16% | 11% | 224 |
-| pm_peak | Onto the freeway at the ramps, via Colby Street | 8% | 15% | 17% | 11% | 224 |
-| pm_peak | Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue | 8% | 14% | 11% | 9% | 224 |
-| pm_peak | Onto the freeway at the ramps, via Benvenue Avenue | 5% | 1% | 3% | 4% | 224 |
-| pm_peak | From the freeway at the ramps, via College Avenue | 10% | 24% | 13% | 10% | 211 |
-| pm_peak | From the freeway at the ramps, via Martin Street | 10% | 18% | 18% | 11% | 211 |
-| pm_peak | From the freeway at the ramps, via Colby Street | 8% | 12% | 15% | 9% | 211 |
-| pm_peak | From the freeway at the ramps, via Hillegass Avenue | 5% | 9% | 9% | 6% | 211 |
-| pm_peak | From the freeway at the ramps, via Benvenue Avenue | 3% | 1% | 1% | 3% | 211 |
+| am_peak | Hillegass Avenue NB, trips from the freeway | 47% | 84% | 77% | 57% | 331 |
+| am_peak | Colby Street NB, trips from the freeway | 47% | 68% | 70% | 53% | 310 |
+| am_peak | Hillegass Avenue SB, trips to the freeway | 57% | 86% | 67% | 57% | 276 |
+| am_peak | Colby Street SB, trips to the freeway | 45% | 82% | 69% | 45% | 479 |
+| am_peak | Onto the freeway at the ramps, via College Avenue | 16% | 26% | 23% | 16% | 219 |
+| am_peak | Onto the freeway at the ramps, via Hillegass Avenue | 12% | 12% | 14% | 12% | 219 |
+| am_peak | Onto the freeway at the ramps, via Martin Street | 10% | 20% | 14% | 11% | 219 |
+| am_peak | Onto the freeway at the ramps, via Colby Street | 8% | 16% | 21% | 11% | 219 |
+| am_peak | Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue | 8% | 16% | 6% | 6% | 219 |
+| am_peak | Onto the freeway at the ramps, via Benvenue Avenue | 5% | 1% | 2% | 5% | 219 |
+| am_peak | From the freeway at the ramps, via College Avenue | 10% | 34% | 19% | 10% | 216 |
+| am_peak | From the freeway at the ramps, via Martin Street | 10% | 12% | 22% | 13% | 216 |
+| am_peak | From the freeway at the ramps, via Colby Street | 8% | 9% | 14% | 8% | 216 |
+| am_peak | From the freeway at the ramps, via Hillegass Avenue | 5% | 12% | 10% | 9% | 216 |
+| am_peak | From the freeway at the ramps, via Benvenue Avenue | 3% | 2% | 1% | 3% | 216 |
+| midday | Hillegass Avenue NB, trips from the freeway | 47% | 85% | 73% | 50% | 103 |
+| midday | Colby Street NB, trips from the freeway | 47% | 72% | 52% | 47% | 160 |
+| midday | Hillegass Avenue SB, trips to the freeway | 57% | 89% | 63% | 53% | 143 |
+| midday | Colby Street SB, trips to the freeway | 45% | 90% | 66% | 44% | 176 |
+| midday | Onto the freeway at the ramps, via College Avenue | 16% | 28% | 20% | 16% | 210 |
+| midday | Onto the freeway at the ramps, via Hillegass Avenue | 12% | 14% | 29% | 14% | 210 |
+| midday | Onto the freeway at the ramps, via Martin Street | 10% | 19% | 20% | 11% | 210 |
+| midday | Onto the freeway at the ramps, via Colby Street | 8% | 15% | 21% | 10% | 210 |
+| midday | Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue | 8% | 15% | 13% | 9% | 210 |
+| midday | Onto the freeway at the ramps, via Benvenue Avenue | 5% | 1% | 2% | 5% | 210 |
+| midday | From the freeway at the ramps, via College Avenue | 10% | 28% | 12% | 10% | 212 |
+| midday | From the freeway at the ramps, via Martin Street | 10% | 13% | 18% | 10% | 212 |
+| midday | From the freeway at the ramps, via Colby Street | 8% | 13% | 14% | 10% | 212 |
+| midday | From the freeway at the ramps, via Hillegass Avenue | 5% | 12% | 11% | 8% | 212 |
+| midday | From the freeway at the ramps, via Benvenue Avenue | 3% | 2% | 1% | 3% | 212 |
+| pm_peak | Hillegass Avenue NB, trips from the freeway | 47% | 82% | 65% | 53% | 360 |
+| pm_peak | Colby Street NB, trips from the freeway | 47% | 61% | 60% | 47% | 417 |
+| pm_peak | Hillegass Avenue SB, trips to the freeway | 68% | 81% | 70% | 63% | 417 |
+| pm_peak | Colby Street SB, trips to the freeway | 45% | 75% | 61% | 43% | 685 |
+| pm_peak | Onto the freeway at the ramps, via College Avenue | 16% | 31% | 19% | 16% | 217 |
+| pm_peak | Onto the freeway at the ramps, via Hillegass Avenue | 12% | 13% | 26% | 15% | 217 |
+| pm_peak | Onto the freeway at the ramps, via Martin Street | 10% | 23% | 17% | 11% | 217 |
+| pm_peak | Onto the freeway at the ramps, via Colby Street | 8% | 13% | 17% | 10% | 217 |
+| pm_peak | Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue | 8% | 16% | 12% | 10% | 217 |
+| pm_peak | Onto the freeway at the ramps, via Benvenue Avenue | 5% | 2% | 2% | 5% | 217 |
+| pm_peak | From the freeway at the ramps, via College Avenue | 10% | 26% | 14% | 10% | 224 |
+| pm_peak | From the freeway at the ramps, via Martin Street | 10% | 14% | 18% | 12% | 224 |
+| pm_peak | From the freeway at the ramps, via Colby Street | 8% | 15% | 15% | 9% | 224 |
+| pm_peak | From the freeway at the ramps, via Hillegass Avenue | 5% | 12% | 10% | 8% | 224 |
+| pm_peak | From the freeway at the ramps, via Benvenue Avenue | 3% | 2% | 1% | 3% | 224 |
 
 Select-link shares with simulated membership (round 51): "simulated" takes each pair's share of trips on the block from seed runs of the simulator, "static" keeps the fit's own routes (ramp via-street shares, blocks without a simulated trip). The figures in parentheses are the same share on the static routes, at the same volumes.
 
-Share am_peak Hillegass Avenue NB, trips from the freeway: simulated; target 47%; offered 56% (57%); final 43% (42%); 594 flows.
-Share am_peak Colby Street NB, trips from the freeway: simulated; target 47%; offered 64% (70%); final 46% (50%); 464 flows.
-Share am_peak Hillegass Avenue SB, trips to the freeway: simulated; target 57%; offered 77% (74%); final 58% (58%); 285 flows.
-Share am_peak Colby Street SB, trips to the freeway: simulated; target 45%; offered 70% (77%); final 39% (50%); 708 flows.
-Share am_peak Onto the freeway at the ramps, via College Avenue: static; target 16%; offered 22% (22%); final 16% (16%); 232 flows.
-Share am_peak Onto the freeway at the ramps, via Hillegass Avenue: static; target 12%; offered 9% (9%); final 11% (11%); 232 flows.
-Share am_peak Onto the freeway at the ramps, via Martin Street: static; target 10%; offered 28% (28%); final 10% (10%); 232 flows.
-Share am_peak Onto the freeway at the ramps, via Colby Street: static; target 8%; offered 17% (17%); final 12% (12%); 232 flows.
-Share am_peak Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue: static; target 8%; offered 14% (14%); final 6% (6%); 232 flows.
-Share am_peak Onto the freeway at the ramps, via Benvenue Avenue: static; target 5%; offered 1% (1%); final 5% (5%); 232 flows.
-Share am_peak From the freeway at the ramps, via College Avenue: static; target 10%; offered 35% (35%); final 11% (11%); 219 flows.
-Share am_peak From the freeway at the ramps, via Martin Street: static; target 10%; offered 18% (18%); final 12% (12%); 219 flows.
-Share am_peak From the freeway at the ramps, via Colby Street: static; target 8%; offered 8% (8%); final 9% (9%); 219 flows.
-Share am_peak From the freeway at the ramps, via Hillegass Avenue: static; target 5%; offered 9% (9%); final 6% (6%); 219 flows.
-Share am_peak From the freeway at the ramps, via Benvenue Avenue: static; target 3%; offered 2% (2%); final 3% (3%); 219 flows.
-Share midday Hillegass Avenue NB, trips from the freeway: static; target 47%; offered 60% (60%); final 46% (46%); 415 flows.
-Share midday Colby Street NB, trips from the freeway: static; target 47%; offered 69% (69%); final 46% (46%); 357 flows.
-Share midday Hillegass Avenue SB, trips to the freeway: static; target 57%; offered 82% (82%); final 54% (54%); 137 flows.
-Share midday Colby Street SB, trips to the freeway: static; target 45%; offered 81% (81%); final 42% (42%); 399 flows.
-Share midday Onto the freeway at the ramps, via College Avenue: static; target 16%; offered 28% (28%); final 16% (16%); 216 flows.
-Share midday Onto the freeway at the ramps, via Hillegass Avenue: static; target 12%; offered 11% (11%); final 14% (14%); 216 flows.
-Share midday Onto the freeway at the ramps, via Martin Street: static; target 10%; offered 20% (20%); final 10% (10%); 216 flows.
-Share midday Onto the freeway at the ramps, via Colby Street: static; target 8%; offered 17% (17%); final 10% (10%); 216 flows.
-Share midday Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue: static; target 8%; offered 13% (13%); final 8% (8%); 216 flows.
-Share midday Onto the freeway at the ramps, via Benvenue Avenue: static; target 5%; offered 2% (2%); final 5% (5%); 216 flows.
-Share midday From the freeway at the ramps, via College Avenue: static; target 10%; offered 30% (30%); final 10% (10%); 203 flows.
-Share midday From the freeway at the ramps, via Martin Street: static; target 10%; offered 14% (14%); final 10% (10%); 203 flows.
-Share midday From the freeway at the ramps, via Colby Street: static; target 8%; offered 9% (9%); final 9% (9%); 203 flows.
-Share midday From the freeway at the ramps, via Hillegass Avenue: static; target 5%; offered 10% (10%); final 6% (6%); 203 flows.
-Share midday From the freeway at the ramps, via Benvenue Avenue: static; target 3%; offered 2% (2%); final 3% (3%); 203 flows.
-Share pm_peak Hillegass Avenue NB, trips from the freeway: simulated; target 47%; offered 59% (60%); final 45% (45%); 571 flows.
-Share pm_peak Colby Street NB, trips from the freeway: simulated; target 47%; offered 73% (76%); final 44% (47%); 580 flows.
-Share pm_peak Hillegass Avenue SB, trips to the freeway: simulated; target 68%; offered 80% (84%); final 64% (79%); 416 flows.
-Share pm_peak Colby Street SB, trips to the freeway: simulated; target 45%; offered 74% (80%); final 43% (62%); 868 flows.
-Share pm_peak Onto the freeway at the ramps, via College Avenue: static; target 16%; offered 31% (31%); final 17% (17%); 224 flows.
-Share pm_peak Onto the freeway at the ramps, via Hillegass Avenue: static; target 12%; offered 11% (11%); final 14% (14%); 224 flows.
-Share pm_peak Onto the freeway at the ramps, via Martin Street: static; target 10%; offered 24% (24%); final 11% (11%); 224 flows.
-Share pm_peak Onto the freeway at the ramps, via Colby Street: static; target 8%; offered 15% (15%); final 11% (11%); 224 flows.
-Share pm_peak Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue: static; target 8%; offered 14% (14%); final 9% (9%); 224 flows.
-Share pm_peak Onto the freeway at the ramps, via Benvenue Avenue: static; target 5%; offered 1% (1%); final 4% (4%); 224 flows.
-Share pm_peak From the freeway at the ramps, via College Avenue: static; target 10%; offered 24% (24%); final 10% (10%); 211 flows.
-Share pm_peak From the freeway at the ramps, via Martin Street: static; target 10%; offered 18% (18%); final 11% (11%); 211 flows.
-Share pm_peak From the freeway at the ramps, via Colby Street: static; target 8%; offered 12% (12%); final 9% (9%); 211 flows.
-Share pm_peak From the freeway at the ramps, via Hillegass Avenue: static; target 5%; offered 9% (9%); final 6% (6%); 211 flows.
-Share pm_peak From the freeway at the ramps, via Benvenue Avenue: static; target 3%; offered 1% (1%); final 3% (3%); 211 flows.
+Share am_peak Hillegass Avenue NB, trips from the freeway: simulated; target 47%; offered 84% (83%); final 57% (57%); 331 flows.
+Share am_peak Colby Street NB, trips from the freeway: simulated; target 47%; offered 68% (76%); final 53% (58%); 310 flows.
+Share am_peak Hillegass Avenue SB, trips to the freeway: simulated; target 57%; offered 86% (88%); final 57% (58%); 276 flows.
+Share am_peak Colby Street SB, trips to the freeway: simulated; target 45%; offered 82% (87%); final 45% (50%); 479 flows.
+Share am_peak Onto the freeway at the ramps, via College Avenue: static; target 16%; offered 26% (26%); final 16% (16%); 219 flows.
+Share am_peak Onto the freeway at the ramps, via Hillegass Avenue: static; target 12%; offered 12% (12%); final 12% (12%); 219 flows.
+Share am_peak Onto the freeway at the ramps, via Martin Street: static; target 10%; offered 20% (20%); final 11% (11%); 219 flows.
+Share am_peak Onto the freeway at the ramps, via Colby Street: static; target 8%; offered 16% (16%); final 11% (11%); 219 flows.
+Share am_peak Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue: static; target 8%; offered 16% (16%); final 6% (6%); 219 flows.
+Share am_peak Onto the freeway at the ramps, via Benvenue Avenue: static; target 5%; offered 1% (1%); final 5% (5%); 219 flows.
+Share am_peak From the freeway at the ramps, via College Avenue: static; target 10%; offered 34% (34%); final 10% (10%); 216 flows.
+Share am_peak From the freeway at the ramps, via Martin Street: static; target 10%; offered 12% (12%); final 13% (13%); 216 flows.
+Share am_peak From the freeway at the ramps, via Colby Street: static; target 8%; offered 9% (9%); final 8% (8%); 216 flows.
+Share am_peak From the freeway at the ramps, via Hillegass Avenue: static; target 5%; offered 12% (12%); final 9% (9%); 216 flows.
+Share am_peak From the freeway at the ramps, via Benvenue Avenue: static; target 3%; offered 2% (2%); final 3% (3%); 216 flows.
+Share midday Hillegass Avenue NB, trips from the freeway: static; target 47%; offered 85% (85%); final 50% (50%); 103 flows.
+Share midday Colby Street NB, trips from the freeway: static; target 47%; offered 72% (72%); final 47% (47%); 160 flows.
+Share midday Hillegass Avenue SB, trips to the freeway: static; target 57%; offered 89% (89%); final 53% (53%); 143 flows.
+Share midday Colby Street SB, trips to the freeway: static; target 45%; offered 90% (90%); final 44% (44%); 176 flows.
+Share midday Onto the freeway at the ramps, via College Avenue: static; target 16%; offered 28% (28%); final 16% (16%); 210 flows.
+Share midday Onto the freeway at the ramps, via Hillegass Avenue: static; target 12%; offered 14% (14%); final 14% (14%); 210 flows.
+Share midday Onto the freeway at the ramps, via Martin Street: static; target 10%; offered 19% (19%); final 11% (11%); 210 flows.
+Share midday Onto the freeway at the ramps, via Colby Street: static; target 8%; offered 15% (15%); final 10% (10%); 210 flows.
+Share midday Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue: static; target 8%; offered 15% (15%); final 9% (9%); 210 flows.
+Share midday Onto the freeway at the ramps, via Benvenue Avenue: static; target 5%; offered 1% (1%); final 5% (5%); 210 flows.
+Share midday From the freeway at the ramps, via College Avenue: static; target 10%; offered 28% (28%); final 10% (10%); 212 flows.
+Share midday From the freeway at the ramps, via Martin Street: static; target 10%; offered 13% (13%); final 10% (10%); 212 flows.
+Share midday From the freeway at the ramps, via Colby Street: static; target 8%; offered 13% (13%); final 10% (10%); 212 flows.
+Share midday From the freeway at the ramps, via Hillegass Avenue: static; target 5%; offered 12% (12%); final 8% (8%); 212 flows.
+Share midday From the freeway at the ramps, via Benvenue Avenue: static; target 3%; offered 2% (2%); final 3% (3%); 212 flows.
+Share pm_peak Hillegass Avenue NB, trips from the freeway: simulated; target 47%; offered 82% (83%); final 53% (61%); 360 flows.
+Share pm_peak Colby Street NB, trips from the freeway: simulated; target 47%; offered 61% (74%); final 47% (51%); 417 flows.
+Share pm_peak Hillegass Avenue SB, trips to the freeway: simulated; target 68%; offered 81% (89%); final 63% (73%); 417 flows.
+Share pm_peak Colby Street SB, trips to the freeway: simulated; target 45%; offered 75% (86%); final 43% (55%); 685 flows.
+Share pm_peak Onto the freeway at the ramps, via College Avenue: static; target 16%; offered 31% (31%); final 16% (16%); 217 flows.
+Share pm_peak Onto the freeway at the ramps, via Hillegass Avenue: static; target 12%; offered 13% (13%); final 15% (15%); 217 flows.
+Share pm_peak Onto the freeway at the ramps, via Martin Street: static; target 10%; offered 23% (23%); final 11% (11%); 217 flows.
+Share pm_peak Onto the freeway at the ramps, via Colby Street: static; target 8%; offered 13% (13%); final 10% (10%); 217 flows.
+Share pm_peak Onto the freeway at the ramps, via Telegraph Avenue north of Alcatraz Avenue: static; target 8%; offered 16% (16%); final 10% (10%); 217 flows.
+Share pm_peak Onto the freeway at the ramps, via Benvenue Avenue: static; target 5%; offered 2% (2%); final 5% (5%); 217 flows.
+Share pm_peak From the freeway at the ramps, via College Avenue: static; target 10%; offered 26% (26%); final 10% (10%); 224 flows.
+Share pm_peak From the freeway at the ramps, via Martin Street: static; target 10%; offered 14% (14%); final 12% (12%); 224 flows.
+Share pm_peak From the freeway at the ramps, via Colby Street: static; target 8%; offered 15% (15%); final 9% (9%); 224 flows.
+Share pm_peak From the freeway at the ramps, via Hillegass Avenue: static; target 5%; offered 12% (12%); final 8% (8%); 224 flows.
+Share pm_peak From the freeway at the ramps, via Benvenue Avenue: static; target 3%; offered 2% (2%); final 3% (3%); 224 flows.
 
 ## Station fit by family
 
@@ -209,30 +209,30 @@ Within own tolerance = gates 10%, ramps 5%, turning-movement legs and Caltrans s
 
 | Period | Family | Stations | Within own tolerance | Within +/-15% | Sum of targets | Sum assigned before | Sum assigned after the fit | Sum assigned final | Final / target |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | caltrans | 6 | 3 | 3 | 5432 | 2068 | 4724 | 4639 | 0.85 |
-| am_peak | count block | 77 | 40 | 32 | 4097 | 5262 | 4037 | 3805 | 0.93 |
-| am_peak | count move | 17 | 10 | 9 | 1146 | 1457 | 1121 | 1037 | 0.91 |
-| am_peak | gate entering | 1 | 1 | 1 | 1242 | 1220 | 1243 | 1239 | 1.00 |
-| am_peak | gate leaving | 1 | 1 | 1 | 900 | 880 | 904 | 903 | 1.00 |
-| am_peak | ramp off | 8 | 4 | 8 | 2930 | 5453 | 2911 | 2945 | 1.01 |
-| am_peak | ramp on | 12 | 5 | 9 | 5148 | 7404 | 5121 | 5083 | 0.99 |
-| am_peak | tmc | 96 | 41 | 40 | 45235 | 39183 | 41745 | 41502 | 0.92 |
-| midday | caltrans | 6 | 6 | 6 | 3962 | 2324 | 3819 | 3845 | 0.97 |
-| midday | count block | 91 | 43 | 35 | 3284 | 4277 | 3049 | 2964 | 0.90 |
-| midday | count move | 15 | 7 | 3 | 722 | 634 | 586 | 535 | 0.74 |
-| midday | gate entering | 1 | 1 | 1 | 781 | 773 | 778 | 781 | 1.00 |
-| midday | gate leaving | 1 | 1 | 1 | 781 | 770 | 780 | 781 | 1.00 |
-| midday | ramp off | 8 | 8 | 8 | 2137 | 4171 | 2097 | 2140 | 1.00 |
-| midday | ramp on | 12 | 11 | 11 | 3755 | 6036 | 3797 | 3782 | 1.01 |
-| midday | tmc | 141 | 84 | 80 | 41536 | 48852 | 41290 | 41785 | 1.01 |
-| pm_peak | caltrans | 6 | 2 | 2 | 6390 | 2595 | 4996 | 4862 | 0.76 |
-| pm_peak | count block | 89 | 37 | 30 | 5160 | 9342 | 5179 | 4976 | 0.96 |
-| pm_peak | count move | 15 | 5 | 3 | 1164 | 1288 | 990 | 930 | 0.80 |
-| pm_peak | gate entering | 1 | 1 | 1 | 1134 | 1101 | 1144 | 1136 | 1.00 |
-| pm_peak | gate leaving | 1 | 1 | 1 | 1386 | 1362 | 1387 | 1377 | 0.99 |
-| pm_peak | ramp off | 8 | 5 | 7 | 3447 | 6674 | 3465 | 3466 | 1.01 |
-| pm_peak | ramp on | 12 | 5 | 11 | 6057 | 9236 | 5906 | 5904 | 0.97 |
-| pm_peak | tmc | 141 | 67 | 60 | 66994 | 69637 | 62805 | 62233 | 0.93 |
+| am_peak | caltrans | 6 | 3 | 3 | 5432 | 1934 | 4642 | 4392 | 0.81 |
+| am_peak | count block | 77 | 40 | 34 | 4097 | 4498 | 3922 | 3649 | 0.89 |
+| am_peak | count move | 17 | 7 | 7 | 1146 | 1422 | 1206 | 1102 | 0.96 |
+| am_peak | gate entering | 1 | 1 | 1 | 1242 | 1235 | 1241 | 1231 | 0.99 |
+| am_peak | gate leaving | 1 | 1 | 1 | 900 | 882 | 901 | 895 | 0.99 |
+| am_peak | ramp off | 8 | 2 | 8 | 2930 | 5370 | 2881 | 2906 | 0.99 |
+| am_peak | ramp on | 12 | 7 | 11 | 5148 | 7547 | 5339 | 5279 | 1.03 |
+| am_peak | tmc | 96 | 62 | 60 | 45235 | 41383 | 42570 | 41920 | 0.93 |
+| midday | caltrans | 6 | 6 | 6 | 3962 | 2469 | 3851 | 3848 | 0.97 |
+| midday | count block | 91 | 43 | 36 | 3284 | 3760 | 3127 | 2971 | 0.90 |
+| midday | count move | 15 | 7 | 5 | 722 | 742 | 683 | 652 | 0.90 |
+| midday | gate entering | 1 | 1 | 1 | 781 | 782 | 781 | 781 | 1.00 |
+| midday | gate leaving | 1 | 1 | 1 | 781 | 769 | 782 | 782 | 1.00 |
+| midday | ramp off | 8 | 7 | 8 | 2137 | 4084 | 2148 | 2191 | 1.03 |
+| midday | ramp on | 12 | 9 | 10 | 3755 | 5591 | 3698 | 3728 | 0.99 |
+| midday | tmc | 141 | 95 | 90 | 41536 | 49135 | 41400 | 41606 | 1.00 |
+| pm_peak | caltrans | 6 | 2 | 2 | 6390 | 2493 | 4798 | 4658 | 0.73 |
+| pm_peak | count block | 89 | 39 | 36 | 5160 | 9198 | 5187 | 4946 | 0.96 |
+| pm_peak | count move | 15 | 6 | 4 | 1164 | 1713 | 1141 | 1083 | 0.93 |
+| pm_peak | gate entering | 1 | 1 | 1 | 1134 | 1125 | 1133 | 1121 | 0.99 |
+| pm_peak | gate leaving | 1 | 1 | 1 | 1386 | 1361 | 1382 | 1371 | 0.99 |
+| pm_peak | ramp off | 8 | 2 | 7 | 3447 | 6686 | 3277 | 3272 | 0.95 |
+| pm_peak | ramp on | 12 | 5 | 9 | 6057 | 9337 | 5796 | 5745 | 0.95 |
+| pm_peak | tmc | 141 | 69 | 65 | 66994 | 70804 | 62096 | 61123 | 0.91 |
 
 ## Stations, am_peak
 
@@ -254,28 +254,28 @@ Freeway-related volume on a street = ramp volume x the street's share of the ram
 
 | Block | Arithmetic | Implied (B to A) | Target | Assigned before | After the count fit | Final |
 | --- | --- | --- | --- | --- | --- | --- |
-| Hillegass Avenue SB, implied volume | 750 veh/h on-ramps x 12% via Hillegass Avenue (x 87% from the north side, reading B) = 78 to 90 freeway-related; / 57% freeway share = 138 to 158 veh/h | 138 to 158 | 148 | 69 | 53 | 81 |
-| Colby Street SB, implied volume | 750 veh/h on-ramps x 8% via Colby Street (x 87% from the north side, reading B) = 52 to 60 freeway-related; / 45% freeway share = 116 to 133 veh/h | 116 to 133 | 125 | 246 | 180 | 138 |
-| Colby Street NB, implied volume | 826 veh/h off-ramps x 8% via Colby Street (x 92% from the north side, reading B) = 61 to 66 freeway-related; / 47% freeway share = 129 to 141 veh/h | 129 to 141 | 135 | 124 | 121 | 115 |
-| Hillegass Avenue NB, implied volume | 826 veh/h off-ramps x 5% via Hillegass Avenue (x 92% from the north side, reading B) = 38 to 41 freeway-related; / 47% freeway share = 81 to 88 veh/h | 81 to 88 | 84 | 112 | 80 | 71 |
+| Hillegass Avenue SB, implied volume | 750 veh/h on-ramps x 12% via Hillegass Avenue (x 87% from the north side, reading B) = 78 to 90 freeway-related; / 57% freeway share = 137 to 158 veh/h | 137 to 158 | 148 | 67 | 60 | 89 |
+| Colby Street SB, implied volume | 750 veh/h on-ramps x 8% via Colby Street (x 87% from the north side, reading B) = 52 to 60 freeway-related; / 45% freeway share = 116 to 133 veh/h | 116 to 133 | 125 | 171 | 148 | 136 |
+| Colby Street NB, implied volume | 826 veh/h off-ramps x 8% via Colby Street (x 92% from the north side, reading B) = 61 to 66 freeway-related; / 47% freeway share = 129 to 141 veh/h | 129 to 141 | 135 | 127 | 143 | 106 |
+| Hillegass Avenue NB, implied volume | 826 veh/h off-ramps x 5% via Hillegass Avenue (x 92% from the north side, reading B) = 38 to 41 freeway-related; / 47% freeway share = 81 to 88 veh/h | 81 to 88 | 84 | 89 | 58 | 89 |
 
 ### midday
 
 | Block | Arithmetic | Implied (B to A) | Target | Assigned before | After the count fit | Final |
 | --- | --- | --- | --- | --- | --- | --- |
-| Hillegass Avenue SB, implied volume | 547 veh/h on-ramps x 12% via Hillegass Avenue (x 90% from the north side, reading B) = 59 to 66 freeway-related; / 57% freeway share = 103 to 115 veh/h | 103 to 115 | 109 | 73 | 76 | 80 |
-| Colby Street SB, implied volume | 547 veh/h on-ramps x 8% via Colby Street (x 90% from the north side, reading B) = 39 to 44 freeway-related; / 45% freeway share = 87 to 97 veh/h | 87 to 97 | 92 | 164 | 94 | 82 |
-| Colby Street NB, implied volume | 603 veh/h off-ramps x 8% via Colby Street (x 92% from the north side, reading B) = 44 to 48 freeway-related; / 47% freeway share = 94 to 103 veh/h | 94 to 103 | 98 | 113 | 113 | 95 |
-| Hillegass Avenue NB, implied volume | 603 veh/h off-ramps x 5% via Hillegass Avenue (x 92% from the north side, reading B) = 28 to 30 freeway-related; / 47% freeway share = 59 to 64 veh/h | 59 to 64 | 62 | 72 | 49 | 49 |
+| Hillegass Avenue SB, implied volume | 547 veh/h on-ramps x 12% via Hillegass Avenue (x 89% from the north side, reading B) = 58 to 66 freeway-related; / 57% freeway share = 102 to 115 veh/h | 102 to 115 | 109 | 67 | 70 | 72 |
+| Colby Street SB, implied volume | 547 veh/h on-ramps x 8% via Colby Street (x 89% from the north side, reading B) = 39 to 44 freeway-related; / 45% freeway share = 86 to 97 veh/h | 86 to 97 | 92 | 126 | 90 | 85 |
+| Colby Street NB, implied volume | 603 veh/h off-ramps x 8% via Colby Street (x 91% from the north side, reading B) = 44 to 48 freeway-related; / 47% freeway share = 93 to 103 veh/h | 93 to 103 | 98 | 154 | 116 | 114 |
+| Hillegass Avenue NB, implied volume | 603 veh/h off-ramps x 5% via Hillegass Avenue (x 91% from the north side, reading B) = 27 to 30 freeway-related; / 47% freeway share = 58 to 64 veh/h | 58 to 64 | 61 | 74 | 49 | 61 |
 
 ### pm_peak
 
 | Block | Arithmetic | Implied (B to A) | Target | Assigned before | After the count fit | Final |
 | --- | --- | --- | --- | --- | --- | --- |
-| Hillegass Avenue SB, implied volume | 882 veh/h on-ramps x 12% via Hillegass Avenue (x 91% from the north side, reading B) = 96 to 106 freeway-related; / 68% freeway share = 142 to 156 veh/h | 142 to 156 | 149 | 98 | 79 | 79 |
-| Colby Street SB, implied volume | 882 veh/h on-ramps x 8% via Colby Street (x 91% from the north side, reading B) = 64 to 71 freeway-related; / 45% freeway share = 143 to 157 veh/h | 143 to 157 | 150 | 259 | 126 | 117 |
-| Colby Street NB, implied volume | 972 veh/h off-ramps x 8% via Colby Street (x 93% from the north side, reading B) = 72 to 78 freeway-related; / 47% freeway share = 154 to 165 veh/h | 154 to 165 | 159 | 251 | 177 | 158 |
-| Hillegass Avenue NB, implied volume | 972 veh/h off-ramps x 5% via Hillegass Avenue (x 93% from the north side, reading B) = 45 to 49 freeway-related; / 47% freeway share = 96 to 103 veh/h | 96 to 103 | 100 | 107 | 64 | 60 |
+| Hillegass Avenue SB, implied volume | 882 veh/h on-ramps x 12% via Hillegass Avenue (x 91% from the north side, reading B) = 96 to 106 freeway-related; / 68% freeway share = 142 to 156 veh/h | 142 to 156 | 149 | 99 | 90 | 91 |
+| Colby Street SB, implied volume | 882 veh/h on-ramps x 8% via Colby Street (x 91% from the north side, reading B) = 64 to 71 freeway-related; / 45% freeway share = 143 to 157 veh/h | 143 to 157 | 150 | 177 | 115 | 107 |
+| Colby Street NB, implied volume | 972 veh/h off-ramps x 8% via Colby Street (x 92% from the north side, reading B) = 71 to 78 freeway-related; / 47% freeway share = 152 to 165 veh/h | 152 to 165 | 159 | 253 | 180 | 160 |
+| Hillegass Avenue NB, implied volume | 972 veh/h off-ramps x 5% via Hillegass Avenue (x 92% from the north side, reading B) = 45 to 49 freeway-related; / 47% freeway share = 95 to 103 veh/h | 95 to 103 | 99 | 116 | 70 | 92 |
 
 
 ## Who uses the interior streets: composition of the assigned traffic
@@ -284,18 +284,18 @@ Mean assigned volume per block (veh/h) on the links of a street inside the study
 
 | Period | Street | Direction | Links | Offered local-end | Offered through | Offered freeway | Offered total | Final local-end | Final through | Final freeway | Final total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | Colby Street | north half | 8 | 17 | 0 | 54 | 71 | 36 | 0 | 53 | 89 |
-| am_peak | Colby Street | south half | 8 | 28 | 0 | 134 | 162 | 54 | 0 | 59 | 114 |
-| am_peak | Hillegass Avenue | north half | 4 | 39 | 1 | 72 | 113 | 41 | 2 | 39 | 82 |
-| am_peak | Hillegass Avenue | south half | 4 | 12 | 0 | 53 | 65 | 26 | 0 | 45 | 71 |
-| midday | Colby Street | north half | 8 | 13 | 0 | 38 | 51 | 35 | 0 | 41 | 77 |
-| midday | Colby Street | south half | 8 | 14 | 0 | 86 | 101 | 39 | 0 | 38 | 77 |
-| midday | Hillegass Avenue | north half | 4 | 23 | 1 | 49 | 73 | 31 | 1 | 29 | 60 |
-| midday | Hillegass Avenue | south half | 4 | 8 | 0 | 63 | 71 | 29 | 0 | 52 | 81 |
-| pm_peak | Colby Street | north half | 8 | 33 | 4 | 107 | 144 | 60 | 0 | 68 | 128 |
-| pm_peak | Colby Street | south half | 8 | 22 | 1 | 127 | 150 | 28 | 0 | 58 | 86 |
-| pm_peak | Hillegass Avenue | north half | 4 | 41 | 2 | 73 | 115 | 42 | 1 | 38 | 82 |
-| pm_peak | Hillegass Avenue | south half | 4 | 12 | 0 | 90 | 103 | 16 | 0 | 71 | 87 |
+| am_peak | Colby Street | north half | 8 | 5 | 18 | 70 | 93 | 19 | 18 | 60 | 97 |
+| am_peak | Colby Street | south half | 8 | 8 | 1 | 89 | 98 | 39 | 1 | 57 | 97 |
+| am_peak | Hillegass Avenue | north half | 4 | 5 | 11 | 86 | 102 | 26 | 11 | 61 | 98 |
+| am_peak | Hillegass Avenue | south half | 4 | 6 | 0 | 60 | 66 | 29 | 0 | 52 | 81 |
+| midday | Colby Street | north half | 8 | 7 | 27 | 83 | 117 | 24 | 27 | 55 | 106 |
+| midday | Colby Street | south half | 8 | 5 | 0 | 67 | 72 | 30 | 0 | 41 | 71 |
+| midday | Hillegass Avenue | north half | 4 | 4 | 7 | 64 | 75 | 20 | 7 | 41 | 67 |
+| midday | Hillegass Avenue | south half | 4 | 6 | 0 | 67 | 73 | 29 | 1 | 50 | 79 |
+| pm_peak | Colby Street | north half | 8 | 9 | 46 | 133 | 187 | 28 | 46 | 78 | 152 |
+| pm_peak | Colby Street | south half | 8 | 10 | 1 | 103 | 114 | 28 | 1 | 59 | 87 |
+| pm_peak | Hillegass Avenue | north half | 4 | 5 | 17 | 95 | 118 | 17 | 17 | 58 | 92 |
+| pm_peak | Hillegass Avenue | south half | 4 | 9 | 0 | 100 | 108 | 24 | 0 | 80 | 103 |
 
 
 ## Stations that cannot be met
@@ -304,128 +304,129 @@ A station is listed when the last fitting iteration ended more than 5% off its t
 
 ### am_peak
 
-204 stations; the 20 furthest from their target are listed (the full list of every station is in the table of its period above).
+163 stations; the 20 furthest from their target are listed (the full list of every station is in the table of its period above).
 
 | Station | Target | Assigned | Error | Pinned | Opposing stations |
 | --- | --- | --- | --- | --- | --- |
-| Colby Street from south to Alcatraz Avenue toward west at Colby Street / Alcatraz Avenue | 78 | 2 | -97% | 51% | Martin Street from southeast to 58th Street toward west at Martin Stre (22%, 2 veh/h); 60th Street Canning Street to Telegraph Avenue, WB (link 1869) (62%, 2 veh/h) |
-| North Street Colby Street to Dana Street, WB (link 1906) | 25 | 1 | -97% | 63% | 61st Street Canning Street to Telegraph Avenue, WB (link 2015) (18%, 0 veh/h); 60th Street Colby Street to Howell Street, WB (link 1865) (66%, 0 veh/h) |
-| gate 269 Market Street leaving (ceiling) | 0 | 0 | 1197% | 100% at the lower bound | - |
-| gate 286 Adeline Street entering (ceiling) | 0 | 0 | 1197% | 100% at the lower bound | - |
-| Martin Luther King Jr Way and 55th St, EB approach to the S leg | 219 | 20 | -91% | 26% | MarketSt_55thSt E leg leaving (4%, 20 veh/h); MarketSt_55thSt S leg leaving (21%, 18 veh/h) |
-| Telegraph Ave and 51st St, NB approach to the E leg | 58 | 8 | -86% | 39% | Telegraph Ave and 51st St, 51st Street (E leg) leaving (2%, 8 veh/h); Shattuck Ave and 52nd St, Shattuck Avenue (S leg) entering (25%, 5 veh/h) |
-| Canning Street 58th Street to 59th Street, SB (link 1895) | 19 | 3 | -86% | 52% | Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (lin (88%, 2 veh/h); Martin Street Claremont Avenue to Ayala Avenue, EB (link 1828) (27%, 2 veh/h) |
-| 61st Street Hillegass Avenue to Colby Street, EB (link 2620) | 15 | 3 | -81% | 66% | 62nd Street Hillegass Avenue to Colby Street, EB (link 2678) (17%, 2 veh/h); 63rd Street Hillegass Avenue to Colby Street, EB (link 2628) (141%, 2 veh/h) |
-| Telegraph Ave, 52nd St and Claremont Ave, 52nd Street (W leg) entering | 12 | 63 | 427% | 24% | Telegraph Ave and 51st St, Telegraph Avenue (N leg) leaving (-29%, 48 veh/h); Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (S leg) ent (-29%, 48 veh/h) |
-| 60th Street Canning Street to Telegraph Avenue, EB (link 1870) | 8 | 39 | 388% | 37% | AlcatrazAve S leg leaving (-5%, 31 veh/h); Shattuck Ave and 55th St, Shattuck Avenue (N leg) entering (-15%, 24 veh/h) |
-| Telegraph Ave and 51st St, SB approach to the E leg | 146 | 35 | -76% | 38% | Telegraph Ave and 51st St, 51st Street (E leg) leaving (2%, 35 veh/h); Telegraph Ave and 51st St, 51st Street (W leg) entering (5%, 23 veh/h) |
-| Hermann Street Ayala Avenue to Martin Street / 58th Street, NB (link 1823) | 7 | 2 | -70% | 23% | Martin Street from southeast to 58th Street toward west at Martin Stre (22%, 2 veh/h); Ayala Avenue Hermann Street to Martin Street, SB (link 1830) (16%, 2 veh/h) |
-| McAuley Street Canning Street to Telegraph Avenue, EB (link 1935) | 7 | 23 | 230% | 34% | AlcatrazAve S leg leaving (-5%, 18 veh/h); Shattuck Ave and 55th St, Shattuck Avenue (N leg) entering (-15%, 17 veh/h) |
-| 60th Street Hillegass Avenue / Claremont Avenue to Colby Street, EB (link 1864) | 4 | 13 | 216% | 43% | Colby Street 60th Street to 61st Street, SB (link 2596) (-23%, 8 veh/h); Colby Street Forest Street / Claremont Avenue to McAuley Street, SB (l (-30%, 8 veh/h) |
-| 61st Street Hillegass Avenue to Colby Street, WB (link 2619) | 9 | 28 | 206% | 13% | Colby Street 60th Street to 61st Street, NB (link 2595) (-27%, 15 veh/h); Colby Street Forest Street / Claremont Avenue to McAuley Street, NB (l (-1%, 15 veh/h) |
-| Martin Luther King Jr Way and 55th St, NB approach to the E leg | 49 | 17 | -65% | 13% | Martin Luther King Jr Way and 55th St, 55th Street (E leg) leaving (9%, 17 veh/h); Shattuck Ave and 55th St, 55th Street (W leg) entering (14%, 16 veh/h) |
-| Dana Street from north to 63rd Street toward east (Colby side) at Dana Street / 63rd Street | 37 | 14 | -61% | 100% at the upper bound | Colby Street SB, implied volume (12%, 12 veh/h); 62nd Street Hillegass Avenue to Colby Street, EB (link 2678) (17%, 4 veh/h) |
-| 63rd Street Hillegass Avenue to Colby Street, EB (link 2628) | 13 | 31 | 141% | 89% at the lower bound | Colby Street 62nd Street to 63rd Street, NB (link 2599) (-12%, 13 veh/h); Hillegass Avenue 63rd Street to 62nd Street, NB (link 2672) (-16%, 9 veh/h) |
-| Martin Luther King Jr Way and 52nd St, WB approach to the S leg | 63 | 150 | 139% | 7% | Shattuck Ave and 52nd St, 52nd Street (W leg) leaving (-15%, 120 veh/h); SR-24 ramps and 52nd St, 52nd Street (E leg) entering (-15%, 118 veh/h) |
-| gate 299 42nd Street entering (ceiling) | 0 | 0 | 138% | 100% at the lower bound | on-ramp at node 280 (Martin Luther King Junior Way) (-6%, 0 veh/h) |
+| Dana Street from north to 63rd Street toward east (Colby side) at Dana Street / 63rd Street | 37 | 1 | -96% | 92% at the upper bound | 63rd Street Canning Street to Telegraph Avenue, WB (link 1859) (1%, 1 veh/h); 62nd Street Canning Street to Telegraph Avenue, WB (link 1847) (9%, 1 veh/h) |
+| North Street Colby Street to Dana Street, WB (link 1906) | 25 | 1 | -96% | 83% at the upper bound | Dana Street North Street to Alcatraz Avenue, NB (link 1926) (3%, 1 veh/h); Colby Street North Street to Alcatraz Avenue, NB (link 2605) (5%, 1 veh/h) |
+| Martin Luther King Jr Way and 55th St, EB approach to the S leg | 219 | 16 | -93% | 16% | MarketSt_55thSt S leg leaving (15%, 16 veh/h); on-ramp at node 679 (Martin Luther King Junior Way) (12%, 11 veh/h) |
+| Telegraph Ave and 51st St, NB approach to the E leg | 58 | 5 | -91% | 17% | Telegraph Ave and 51st St, 51st Street (E leg) leaving (12%, 5 veh/h); gate 763 Telegraph Avenue entering (ceiling) (1%, 4 veh/h) |
+| Canning Street 58th Street to 59th Street, SB (link 1895) | 19 | 2 | -88% | 9% | Martin Street Claremont Avenue to Ayala Avenue, EB (link 1828) (2%, 2 veh/h); Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (lin (62%, 2 veh/h) |
+| Alcatraz Avenue from west (Telegraph side) to Dana Street toward south at Alcatraz Avenue / Dana Street | 37 | 6 | -84% | 89% at the upper bound | North Street Colby Street to Dana Street, EB (link 1907) (20%, 5 veh/h); 63rd Street Canning Street to Telegraph Avenue, EB (link 1860) (0%, 5 veh/h) |
+| Martin Luther King Jr Way and 55th St, NB approach to the E leg | 49 | 10 | -80% | 4% | Martin Luther King Jr Way and 55th St, 55th Street (E leg) leaving (8%, 10 veh/h); Shattuck Ave and 55th St, 55th Street (W leg) entering (7%, 9 veh/h) |
+| 62nd Street Hillegass Avenue to Colby Street, WB (link 2677) | 17 | 4 | -77% | 37% | 61st Street Hillegass Avenue to Colby Street, WB (link 2619) (176%, 3 veh/h); Hillegass Avenue 61st Street to 60th Street / Claremont Avenue, NB (li (58%, 2 veh/h) |
+| Telegraph Ave, 52nd St and Claremont Ave, 52nd Street (W leg) entering | 12 | 49 | 312% | 38% | Telegraph Ave and 51st St, Telegraph Avenue (N leg) leaving (-30%, 23 veh/h); Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (S leg) ent (-30%, 23 veh/h) |
+| 60th Street Canning Street to Telegraph Avenue, EB (link 1870) | 8 | 33 | 310% | 32% | AlcatrazAve S leg leaving (-5%, 27 veh/h); Shattuck Ave and 55th St, Shattuck Avenue (N leg) entering (-8%, 19 veh/h) |
+| 61st Street Hillegass Avenue to Colby Street, EB (link 2620) | 15 | 4 | -73% | 38% | 60th Street Hillegass Avenue / Claremont Avenue to Colby Street, EB (l (204%, 3 veh/h); Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (lin (62%, 3 veh/h) |
+| Martin Luther King Jr Way and 52nd St, EB approach to the S leg | 100 | 27 | -73% | 11% | gate 675 (unnamed) leaving (ceiling) (0%, 17 veh/h); on-ramp at node 679 (Martin Luther King Junior Way) (12%, 16 veh/h) |
+| 60th Street Hillegass Avenue / Claremont Avenue to Colby Street, EB (link 1864) | 4 | 12 | 204% | 17% | Colby Street 60th Street to 61st Street, SB (link 2596) (-21%, 8 veh/h); Colby Street Forest Street / Claremont Avenue to McAuley Street, SB (l (-14%, 8 veh/h) |
+| 61st Street Hillegass Avenue to Colby Street, WB (link 2619) | 9 | 25 | 176% | 42% | Colby Street Forest Street / Claremont Avenue to McAuley Street, NB (l (-7%, 12 veh/h); Colby Street 60th Street to 61st Street, NB (link 2595) (-27%, 12 veh/h) |
+| McAuley Street Canning Street to Telegraph Avenue, EB (link 1935) | 7 | 17 | 149% | 29% | AlcatrazAve S leg leaving (-5%, 15 veh/h); Colby Street Forest Street / Claremont Avenue to McAuley Street, SB (l (-14%, 13 veh/h) |
+| Hermann Street Ayala Avenue to Martin Street / 58th Street, NB (link 1823) | 7 | 3 | -59% | 25% | Martin Street from southeast to 58th Street toward west at Martin Stre (8%, 2 veh/h); Ayala Avenue Hermann Street to Martin Street, SB (link 1830) (14%, 2 veh/h) |
+| on-ramp at node 1711 (Caldecott Lane) | 52 | 125 | 142% | 88% at the lower bound | Telegraph Ave and 55th St, Telegraph Avenue (N leg) entering (-9%, 34 veh/h); Shattuck Ave and 55th St, 55th Street (W leg) leaving (-14%, 24 veh/h) |
+| Shattuck Ave and 55th St, SB approach to the W leg | 28 | 60 | 114% | 5% | Shattuck Ave and 55th St, 55th Street (W leg) leaving (-14%, 60 veh/h); Shattuck Ave and 55th St, Shattuck Avenue (N leg) entering (-8%, 60 veh/h) |
+| Dana Street North Street to Alcatraz Avenue, SB (link 1927) | 45 | 21 | -53% | 85% at the upper bound | gate 1219 College Avenue entering (ceiling) (1%, 13 veh/h); North Street Colby Street to Dana Street, EB (link 1907) (20%, 5 veh/h) |
+| Telegraph Ave, 52nd St and Claremont Ave, WB approach to the N leg | 154 | 74 | -52% | 29% | Telegraph Ave and 55th St, Telegraph Avenue (S leg) entering (8%, 74 veh/h); Telegraph Ave and 51st St, 51st Street (E leg) entering (6%, 69 veh/h) |
 
 ### midday
 
-190 stations; the 20 furthest from their target are listed (the full list of every station is in the table of its period above).
+183 stations; the 20 furthest from their target are listed (the full list of every station is in the table of its period above).
 
 | Station | Target | Assigned | Error | Pinned | Opposing stations |
 | --- | --- | --- | --- | --- | --- |
-| Colby Street from north to Claremont Avenue toward northeast (College side) at Colby Street / Claremont Avenue | 47 | 2 | -96% | 100% at the upper bound | Ayala Avenue Forest Street to McAuley Street, SB (link 2801) (44%, 1 veh/h); Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (lin (15%, 1 veh/h) |
-| Telegraph Ave and 51st St, NB approach to the E leg | 61 | 8 | -88% | 92% at the upper bound | Telegraph Ave and 51st St, 51st Street (E leg) leaving (26%, 8 veh/h); Shattuck Ave and 52nd St, Shattuck Avenue (S leg) entering (30%, 4 veh/h) |
-| Telegraph Ave, 52nd St and Claremont Ave, WB approach to the S leg | 55 | 10 | -81% | 38% | Telegraph Ave, 52nd St and Claremont Ave, Claremont Avenue (E leg) ent (16%, 10 veh/h); Telegraph Ave, 52nd St and Claremont Ave, 52nd Street (W leg) leaving (31%, 10 veh/h) |
-| SR-24 eastbound off-ramp, Clifton St and Claremont Ave, NB approach to the E leg | 42 | 9 | -79% | 78% | Martin Luther King Jr Way and 52nd St, 52nd Street (E leg) leaving (9%, 5 veh/h); Telegraph Ave and 51st St, 51st Street (E leg) leaving (26%, 5 veh/h) |
-| Ashby Ave and Claremont Ave, EB approach to the N leg | 61 | 14 | -77% | 4% | Ashby Ave and Claremont Ave, Ashby Avenue (W leg) entering (22%, 14 veh/h); Ashby Ave and Claremont Ave, Ashby Avenue (E leg) leaving (17%, 14 veh/h) |
-| Ashby Ave and Claremont Ave, SB approach to the E leg | 169 | 42 | -75% | 73% | tunnel station, link 3462 outward (5 m from the station) (1%, 42 veh/h); Ashby Ave and Claremont Ave, Ashby Avenue (E leg) leaving (17%, 42 veh/h) |
-| Hermann Street Ayala Avenue to Martin Street / 58th Street, NB (link 1823) | 3 | 1 | -75% | 66% | 58th Street Vicente Street to Telegraph Avenue, EB (link 1992) (14%, 1 veh/h); 57th Street Vicente Street to Telegraph Avenue, EB (link 1919) (1%, 1 veh/h) |
-| Canning Street 62nd Street to 63rd Street, NB (link 1904) | 11 | 3 | -73% | 1% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (22%, 3 veh/h); 63rd Street Canning Street to Telegraph Avenue, EB (link 1860) (110%, 3 veh/h) |
-| Canning Street 58th Street to 59th Street, SB (link 1895) | 14 | 4 | -72% | 45% | 59th Street Canning Street to Telegraph Avenue, WB (link 1888) (2%, 4 veh/h); Telegraph Ave and 55th St, Telegraph Avenue (N leg) entering (2%, 2 veh/h) |
-| Colby Street from south to Alcatraz Avenue toward west at Colby Street / Alcatraz Avenue | 81 | 23 | -71% | 96% at the upper bound | 63rd Street Colby Street to Dana Street, WB (link 1855) (119%, 7 veh/h); Dana Street North Street to Alcatraz Avenue, NB (link 1926) (118%, 5 veh/h) |
-| Telegraph Ave, 52nd St and Claremont Ave, 52nd Street (W leg) entering | 25 | 86 | 248% | 16% | Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (S leg) ent (-23%, 64 veh/h); Telegraph Ave and 51st St, Telegraph Avenue (N leg) leaving (-25%, 64 veh/h) |
-| Shattuck Ave and 52nd St, WB approach to the S leg | 22 | 68 | 212% | 7% | Telegraph Ave and 51st St, Telegraph Avenue (S leg) leaving (-41%, 61 veh/h); Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (S leg) lea (-20%, 61 veh/h) |
-| Colby Street from south to Alcatraz Avenue toward east at Colby Street / Alcatraz Avenue | 20 | 7 | -65% | 98% at the upper bound | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (22%, 4 veh/h); Alcatraz Ave and College Ave, Alcatraz Avenue (E leg) entering (19%, 3 veh/h) |
-| 63rd Street Hillegass Avenue to Colby Street, EB (link 2628) | 4 | 12 | 179% | 84% at the lower bound | Alcatraz Ave and College Ave, Alcatraz Avenue (W leg) entering (-1%, 5 veh/h); Hillegass Avenue 63rd Street to 62nd Street, NB (link 2672) (-29%, 3 veh/h) |
-| Ashby Ave and Claremont Ave, NB approach to the W leg | 33 | 12 | -63% | 98% at the upper bound | Alcatraz Ave and College Ave, Alcatraz Avenue (E leg) entering (19%, 4 veh/h); Ashby Ave and Claremont Ave, Ashby Avenue (E leg) entering (37%, 4 veh/h) |
-| 61st Street Hillegass Avenue to Colby Street, WB (link 2619) | 7 | 18 | 147% | 20% | Colby Street 60th Street to 61st Street, NB (link 2595) (-22%, 12 veh/h); Colby Street Forest Street / Claremont Avenue to McAuley Street, NB (l (-19%, 10 veh/h) |
-| 61st Street Hillegass Avenue to Colby Street, EB (link 2620) | 7 | 3 | -59% | 51% | Hillegass Avenue 61st Street to 60th Street / Claremont Avenue, NB (li (8%, 1 veh/h); Claremont Avenue from southwest to Hillegass Avenue toward north at Hi (12%, 1 veh/h) |
-| Martin Luther King Jr Way and 52nd St, SB approach to the E leg | 89 | 36 | -59% | 87% at the upper bound | Martin Luther King Jr Way and 52nd St, 52nd Street (E leg) leaving (9%, 36 veh/h); Shattuck Ave and 52nd St, EB approach to the S leg (18%, 30 veh/h) |
-| Howell Street 59th Street to McAuley Street, SB (link 2055) | 11 | 24 | 129% | 41% | Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (N leg) ent (-1%, 12 veh/h); Telegraph Ave and 55th St, Telegraph Avenue (S leg) leaving (-2%, 12 veh/h) |
-| 60th Street Hillegass Avenue / Claremont Avenue to Colby Street, EB (link 1864) | 11 | 5 | -55% | 61% | Alcatraz Ave and College Ave, College Avenue (N leg) leaving (6%, 3 veh/h); Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (lin (15%, 3 veh/h) |
+| SR-24 eastbound off-ramp, Clifton St and Claremont Ave, NB approach to the E leg | 42 | 0 | -100% | 0% | Telegraph Ave and 55th St, Telegraph Avenue (S leg) leaving (3%, 0 veh/h); Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (N leg) ent (4%, 0 veh/h) |
+| Telegraph Ave and 51st St, NB approach to the E leg | 61 | 5 | -92% | 100% at the upper bound | Telegraph Ave and 51st St, 51st Street (E leg) leaving (10%, 5 veh/h); Shattuck Ave and 52nd St, Shattuck Avenue (S leg) entering (30%, 3 veh/h) |
+| North Street Colby Street to Dana Street, WB (link 1906) | 7 | 1 | -88% | 97% at the upper bound | 63rd Street Colby Street to Dana Street, WB (link 1855) (28%, 1 veh/h); Dana Street North Street to Alcatraz Avenue, NB (link 1926) (62%, 1 veh/h) |
+| SR-24 westbound on-ramp, Hudson St and Claremont Ave, SB approach to the E leg | 30 | 5 | -82% | 20% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (43%, 5 veh/h); off-ramp at node 1743 (Miles Avenue) (0%, 4 veh/h) |
+| Telegraph Ave and 55th St, NB approach to the E leg | 33 | 7 | -80% | 0% | Shattuck Ave and 52nd St, EB approach to the N leg (4%, 5 veh/h); Shattuck Ave and 55th St, NB approach to the E leg (89%, 5 veh/h) |
+| Dana Street North Street to Alcatraz Avenue, SB (link 1927) | 27 | 6 | -76% | 97% at the upper bound | AlcatrazAve W leg entering (0%, 5 veh/h); North Street Colby Street to Dana Street, EB (link 1907) (45%, 3 veh/h) |
+| Ashby Ave and Claremont Ave, NB approach to the W leg | 33 | 8 | -74% | 96% at the upper bound | gate 265 Ashby Avenue leaving (0%, 8 veh/h); Ashby Ave and Claremont Ave, Ashby Avenue (E leg) leaving (26%, 1 veh/h) |
+| Telegraph Ave, 52nd St and Claremont Ave, 52nd Street (W leg) entering | 25 | 96 | 289% | 20% | Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (S leg) ent (-29%, 75 veh/h); Telegraph Ave and 51st St, Telegraph Avenue (N leg) leaving (-30%, 75 veh/h) |
+| McAuley Street Colby Street to Ayala Avenue, EB (link 1929) | 12 | 3 | -73% | 12% | McAuley Street Ayala Avenue to Howell Street, EB (link 1931) (41%, 3 veh/h); Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (lin (4%, 3 veh/h) |
+| Canning Street 58th Street to 59th Street, SB (link 1895) | 14 | 4 | -69% | 29% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (43%, 3 veh/h); SR-24 westbound on-ramp, Hudson St and Claremont Ave, SB approach to t (72%, 3 veh/h) |
+| Martin Luther King Jr Way and 55th St, EB approach to the S leg | 100 | 32 | -68% | 48% | Martin Luther King Jr Way and 52nd St, EB approach to the S leg (10%, 28 veh/h); MarketSt_55thSt S leg leaving (7%, 28 veh/h) |
+| Alcatraz Ave and Claremont Ave, EB approach to the S leg | 40 | 14 | -65% | 100% at the upper bound | Alcatraz Ave and College Ave, College Avenue (N leg) entering (2%, 11 veh/h); AlcatrazAve W leg entering (0%, 2 veh/h) |
+| Ashby Ave and Claremont Ave, SB approach to the E leg | 169 | 65 | -62% | 74% | tunnel station, link 3462 outward (5 m from the station) (1%, 65 veh/h); Ashby Ave and Claremont Ave, Ashby Avenue (E leg) leaving (26%, 65 veh/h) |
+| Telegraph Ave, 52nd St and Claremont Ave, WB approach to the S leg | 55 | 22 | -60% | 76% | Telegraph Ave, 52nd St and Claremont Ave, Claremont Avenue (E leg) ent (7%, 22 veh/h); SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (43%, 14 veh/h) |
+| Martin Luther King Jr Way and 52nd St, SB approach to the E leg | 89 | 36 | -60% | 52% | Martin Luther King Jr Way and 52nd St, 52nd Street (E leg) leaving (12%, 36 veh/h); Telegraph Ave and 51st St, 51st Street (E leg) leaving (10%, 29 veh/h) |
+| Martin Luther King Jr Way and 55th St, NB approach to the E leg | 54 | 23 | -57% | 47% | Shattuck Ave and 55th St, 55th Street (W leg) entering (12%, 23 veh/h); Martin Luther King Jr Way and 52nd St, 52nd Street (E leg) leaving (12%, 16 veh/h) |
+| Shattuck Ave and 52nd St, WB approach to the S leg | 22 | 50 | 131% | 5% | Telegraph Ave and 51st St, Telegraph Avenue (S leg) leaving (-8%, 49 veh/h); Telegraph Ave, 52nd St and Claremont Ave, Telegraph Avenue (S leg) lea (-12%, 49 veh/h) |
+| Alcatraz Avenue from west to Colby Street toward south at Colby Street / Alcatraz Avenue | 47 | 22 | -52% | 91% at the upper bound | AlcatrazAve W leg entering (0%, 12 veh/h); SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (43%, 12 veh/h) |
+| Howell Street 59th Street to McAuley Street, SB (link 2055) | 11 | 22 | 107% | 43% | Martin Street Claremont Avenue to Ayala Avenue, EB (link 1828) (-18%, 12 veh/h); Onto the freeway at the ramps, via Hillegass Avenue (20%, 10 veh/h) |
+| Howell Street McAuley Street to 60th Street, SB (link 2057) | 10 | 20 | 105% | 50% | Martin Street Claremont Avenue to Ayala Avenue, EB (link 1828) (-18%, 14 veh/h); Onto the freeway at the ramps, via Hillegass Avenue (20%, 12 veh/h) |
 
 ### pm_peak
 
-253 stations; the 20 furthest from their target are listed (the full list of every station is in the table of its period above).
+241 stations; the 20 furthest from their target are listed (the full list of every station is in the table of its period above).
 
 | Station | Target | Assigned | Error | Pinned | Opposing stations |
 | --- | --- | --- | --- | --- | --- |
-| gate 29 53rd Street leaving (ceiling) | 0 | 0 | 7878658316% | 100% at the lower bound | - |
-| gate 326 52nd Street entering (ceiling) | 0 | 0 | 7878658316% | 100% at the lower bound | - |
-| SR-24 eastbound off-ramp, Clifton St and Claremont Ave, NB approach to the E leg | 67 | 1 | -99% | 27% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (8%, 0 veh/h); SR-24 eastbound off-ramp, Clifton St and Claremont Ave, Claremont Aven (9%, 0 veh/h) |
-| Colby Street from north to Claremont Avenue toward northeast (College side) at Colby Street / Claremont Avenue | 75 | 2 | -97% | 93% at the upper bound | 62nd Street Florio Street / Claremont Avenue / +1 to Hillegass Avenue, (47%, 1 veh/h); Alcatraz Ave and Claremont Ave, EB approach to the N leg (8%, 0 veh/h) |
-| Telegraph Ave and 51st St, NB approach to the E leg | 99 | 3 | -97% | 32% | Telegraph Ave and 51st St, 51st Street (E leg) leaving (6%, 3 veh/h); gate 763 Telegraph Avenue entering (ceiling) (1%, 3 veh/h) |
-| Martin Luther King Jr Way and 55th St, EB approach to the S leg | 161 | 17 | -90% | 38% | MarketSt_55thSt E leg leaving (19%, 16 veh/h); MarketSt_55thSt S leg leaving (1%, 16 veh/h) |
-| Martin Luther King Jr Way and 55th St, NB approach to the E leg | 87 | 11 | -87% | 9% | Martin Luther King Jr Way and 55th St, 55th Street (E leg) leaving (3%, 11 veh/h); Shattuck Ave and 55th St, 55th Street (W leg) entering (5%, 11 veh/h) |
-| North Street Colby Street to Dana Street, WB (link 1906) | 11 | 2 | -86% | 28% | Dana Street 63rd Street to North Street, SB (link 1925) (20%, 1 veh/h); 63rd Street Colby Street to Dana Street, WB (link 1855) (79%, 1 veh/h) |
-| Colby Street from south to Alcatraz Avenue toward east at Colby Street / Alcatraz Avenue | 32 | 6 | -81% | 14% | Hillegass Avenue Alcatraz Avenue to 63rd Street, NB (link 2670) (17%, 5 veh/h); SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (2%, 5 veh/h) |
-| Colby Street from south to Alcatraz Avenue toward west at Colby Street / Alcatraz Avenue | 131 | 27 | -80% | 71% | 63rd Street Colby Street to Dana Street, WB (link 1855) (79%, 8 veh/h); Dana Street North Street to Alcatraz Avenue, NB (link 1926) (120%, 6 veh/h) |
-| SR-24 eastbound off-ramp, Clifton St and Claremont Ave, WB approach to the N leg | 32 | 131 | 309% | 1% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Hudson Street (E (-11%, 90 veh/h); Telegraph Ave and 51st St, Telegraph Avenue (N leg) leaving (-26%, 71 veh/h) |
-| 63rd Street Hillegass Avenue to Colby Street, EB (link 2628) | 7 | 28 | 294% | 70% | Alcatraz Ave and College Ave, Alcatraz Avenue (W leg) entering (-8%, 20 veh/h); Colby Street 61st Street to 62nd Street, NB (link 2597) (-4%, 15 veh/h) |
-| Telegraph Ave and 55th St, SB approach to the E leg | 26 | 7 | -73% | 0% | off-ramp at node 702 (Telegraph Avenue / Aileen Street) (19%, 7 veh/h); Ayala Avenue Hermann Street to Martin Street, NB (link 1829) (11%, 0 veh/h) |
-| Ashby Ave and Claremont Ave, SB approach to the E leg | 272 | 75 | -73% | 96% at the upper bound | uncounted links over their limit (guard, 71 veh/h); gate 1398 Claremont Boulevard entering (ceiling) (2%, 65 veh/h) |
-| Howell Street McAuley Street to 60th Street, NB (link 2056) | 6 | 21 | 254% | 25% | 58th Street Hermann Street / Martin Street to Canning Street, WB (link (-13%, 16 veh/h); Martin Street Claremont Avenue to Ayala Avenue, WB (link 1827) (-10%, 16 veh/h) |
-| Telegraph Ave, 52nd St and Claremont Ave, WB approach to the S leg | 88 | 26 | -70% | 55% | Telegraph Ave and 51st St, 51st Street (E leg) entering (16%, 25 veh/h); Telegraph Ave and 51st St, WB approach to the S leg (11%, 24 veh/h) |
-| Ashby Ave and Claremont Ave, NB approach to the W leg | 53 | 18 | -66% | 77% | Alcatraz Ave and College Ave, College Avenue (N leg) leaving (2%, 15 veh/h); Ashby Ave and Claremont Ave, Ashby Avenue (E leg) entering (8%, 6 veh/h) |
-| Howell Street 59th Street to McAuley Street, NB (link 2054) | 7 | 20 | 191% | 26% | Martin Street Claremont Avenue to Ayala Avenue, WB (link 1827) (-10%, 16 veh/h); 58th Street Hermann Street / Martin Street to Canning Street, WB (link (-13%, 15 veh/h) |
-| 62nd Street Hillegass Avenue to Colby Street, WB (link 2677) | 12 | 4 | -64% | 21% | 61st Street Hillegass Avenue to Colby Street, WB (link 2619) (135%, 4 veh/h); Hillegass Avenue 61st Street to 60th Street / Claremont Avenue, NB (li (6%, 3 veh/h) |
-| Ayala Avenue Forest Street to McAuley Street, SB (link 2801) | 20 | 55 | 173% | 50% | Colby Street Forest Street / Claremont Avenue to McAuley Street, SB (l (-22%, 29 veh/h); Martin Street Claremont Avenue to Ayala Avenue, EB (link 1828) (-7%, 28 veh/h) |
+| SR-24 eastbound off-ramp, Clifton St and Claremont Ave, NB approach to the E leg | 67 | 0 | -100% | 0% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (6%, 0 veh/h); SR-24 eastbound off-ramp, Clifton St and Claremont Ave, Claremont Aven (7%, 0 veh/h) |
+| Colby Street from north to Claremont Avenue toward northeast (College side) at Colby Street / Claremont Avenue | 75 | 0 | -99% | 62% | 62nd Street Hillegass Avenue to Colby Street, EB (link 2678) (102%, 0 veh/h); 62nd Street Florio Street / Claremont Avenue / +1 to Hillegass Avenue, (53%, 0 veh/h) |
+| Telegraph Ave and 51st St, NB approach to the E leg | 99 | 4 | -96% | 28% | Telegraph Ave and 51st St, 51st Street (E leg) leaving (3%, 4 veh/h); SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (6%, 3 veh/h) |
+| Martin Luther King Jr Way and 55th St, EB approach to the S leg | 161 | 18 | -89% | 7% | MarketSt_55thSt E leg leaving (6%, 18 veh/h); Martin Luther King Jr Way and 55th St, Martin Luther King Junior Way ( (2%, 17 veh/h) |
+| North Street Colby Street to Dana Street, WB (link 1906) | 11 | 1 | -88% | 71% | Dana Street North Street to Alcatraz Avenue, NB (link 1926) (80%, 1 veh/h); 63rd Street Colby Street to Dana Street, WB (link 1855) (17%, 1 veh/h) |
+| Martin Luther King Jr Way and 55th St, NB approach to the E leg | 87 | 18 | -79% | 19% | Martin Luther King Jr Way and 55th St, 55th Street (E leg) leaving (10%, 18 veh/h); Shattuck Ave and 55th St, 55th Street (W leg) entering (17%, 18 veh/h) |
+| 63rd Street Hillegass Avenue to Colby Street, EB (link 2628) | 7 | 27 | 280% | 64% | Alcatraz Ave and College Ave, Alcatraz Avenue (W leg) entering (-9%, 15 veh/h); Colby Street North Street to Alcatraz Avenue, SB (link 2606) (-21%, 12 veh/h) |
+| Dana Street North Street to Alcatraz Avenue, SB (link 1927) | 43 | 12 | -73% | 82% at the upper bound | North Street Colby Street to Dana Street, EB (link 1907) (118%, 10 veh/h); 63rd Street Canning Street to Telegraph Avenue, EB (link 1860) (156%, 9 veh/h) |
+| SR-24 eastbound off-ramp, Clifton St and Claremont Ave, WB approach to the N leg | 32 | 116 | 261% | 7% | Telegraph Ave and 51st St, 51st Street (E leg) entering (-1%, 82 veh/h); SR-24 westbound on-ramp, Hudson St and Claremont Ave, Hudson Street (E (-9%, 67 veh/h) |
+| Ashby Ave and Claremont Ave, SB approach to the E leg | 272 | 83 | -70% | 95% at the upper bound | gate 1398 Claremont Boulevard entering (ceiling) (2%, 59 veh/h); gate 1674 Warren Freeway leaving (ceiling) (0%, 30 veh/h) |
+| Shattuck Ave and 55th St, EB approach to the S leg | 43 | 125 | 191% | 2% | Martin Luther King Jr Way and 52nd St, Martin Luther King Junior Way ( (-21%, 107 veh/h); SR-24 ramps and 52nd St, 52nd Street (W leg) entering (-11%, 99 veh/h) |
+| SR-24 westbound on-ramp, Hudson St and Claremont Ave, NB approach to the W leg | 62 | 172 | 177% | 1% | on-ramp at node 725 (52nd Street) (-8%, 158 veh/h); Shattuck Ave and 52nd St, 52nd Street (W leg) leaving (-1%, 144 veh/h) |
+| Dana Street 63rd Street to North Street, NB (link 1924) | 11 | 30 | 172% | 54% | Colby Street 61st Street to 62nd Street, NB (link 2597) (-3%, 20 veh/h); Colby Street NB, trips from the freeway (1%, 17 veh/h) |
+| Howell Street McAuley Street to 60th Street, NB (link 2056) | 6 | 16 | 172% | 17% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (-5%, 15 veh/h); Martin Street Claremont Avenue to Ayala Avenue, WB (link 1827) (-19%, 14 veh/h) |
+| 61st Street Hillegass Avenue to Colby Street, WB (link 2619) | 12 | 32 | 169% | 59% | SR-24 westbound on-ramp, Hudson St and Claremont Ave, Claremont Avenue (-5%, 16 veh/h); Colby Street 61st Street to 62nd Street, NB (link 2597) (-3%, 14 veh/h) |
+| Ayala Avenue Forest Street to McAuley Street, SB (link 2801) | 20 | 53 | 163% | 38% | Colby Street Forest Street / Claremont Avenue to McAuley Street, SB (l (-20%, 32 veh/h); AlcatrazAve S leg leaving (-3%, 31 veh/h) |
+| on-ramp at node 1695 (Caldecott Lane) | 61 | 23 | -62% | 28% | gate 1719 Grove Shafter Freeway entering (ceiling) (3%, 20 veh/h); off-ramp at node 702 (Telegraph Avenue / Aileen Street) (2%, 11 veh/h) |
+| 63rd Street Canning Street to Telegraph Avenue, EB (link 1860) | 27 | 69 | 156% | 68% | Colby Street NB, trips from the freeway (1%, 40 veh/h); Colby Street 61st Street to 62nd Street, NB (link 2597) (-3%, 32 veh/h) |
+| Howell Street 59th Street to McAuley Street, SB (link 2055) | 17 | 43 | 154% | 50% | Martin Street Claremont Avenue to Ayala Avenue, EB (link 1828) (-5%, 32 veh/h); AlcatrazAve S leg leaving (-3%, 27 veh/h) |
+| Telegraph Ave, 52nd St and Claremont Ave, WB approach to the S leg | 88 | 35 | -60% | 32% | Telegraph Ave and 51st St, Telegraph Avenue (S leg) leaving (2%, 34 veh/h); Telegraph Ave and 51st St, WB approach to the S leg (13%, 33 veh/h) |
 
 
 ## Capacity guard
 
 ### am_peak
 
-The guard removed 298 veh/h net compared with the count-only fit; 5022 flows are more than 0.1% smaller. Links the count-only solution puts above capacity x 1.10 (5), worst first, up to 20, with the volume after the guard:
+The guard removed 233 veh/h net compared with the count-only fit; 3985 flows are more than 0.1% smaller. Links the count-only solution puts above capacity x 1.10 (6), worst first, up to 20, with the volume after the guard:
 
 | Link | Street | Rule | Capacity | Assigned before | After |
 | --- | --- | --- | --- | --- | --- |
-| 4132 | Market Street | all_way_stop | 473 | 646 | 612 |
-| 3361 | Tunnel Road | signal | 837 | 1092 | 1045 |
-| 576 | Adeline Street | all_way_stop | 473 | 599 | 531 |
-| 729 | Adeline Street | all_way_stop | 473 | 590 | 528 |
-| 562 | Market Street | all_way_stop | 473 | 525 | 519 |
+| 3361 | Tunnel Road | signal | 837 | 1242 | 1130 |
+| 4132 | Market Street | all_way_stop | 473 | 683 | 650 |
+| 4402 | Ashby Avenue | signal | 837 | 1032 | 968 |
+| 562 | Market Street | all_way_stop | 473 | 566 | 546 |
+| 729 | Adeline Street | all_way_stop | 473 | 525 | 518 |
+| 576 | Adeline Street | all_way_stop | 473 | 524 | 514 |
 
-After the final count refit 4 uncounted link(s) remain above their limit (worst: link 4132 Market Street 612 against 520; link 3361 Tunnel Road 1045 against 921; link 576 Adeline Street 531 against 520; link 729 Adeline Street 528 against 520); counted flows use them and the counts (weight 1) won over the guard (weight 0.5).
+After the final count refit 4 uncounted link(s) remain above their limit (worst: link 4132 Market Street 650 against 520; link 3361 Tunnel Road 1130 against 921; link 4402 Ashby Avenue 968 against 921; link 562 Market Street 546 against 520); counted flows use them and the counts (weight 1) won over the guard (weight 0.5).
 
 ### midday
 
-The guard removed -531 veh/h net compared with the count-only fit; 5230 flows are more than 0.1% smaller. Links the count-only solution puts above capacity x 1.10 (1), worst first, up to 20, with the volume after the guard:
+The guard removed -52 veh/h net compared with the count-only fit; 2425 flows are more than 0.1% smaller. Links the count-only solution puts above capacity x 1.10 (0), worst first, up to 20, with the volume after the guard:
 
-| Link | Street | Rule | Capacity | Assigned before | After |
-| --- | --- | --- | --- | --- | --- |
-| 576 | Adeline Street | all_way_stop | 473 | 527 | 516 |
 
 After the final count refit 0 uncounted link(s) remain above their limit; counted flows use them and the counts (weight 1) won over the guard (weight 0.5).
 
 ### pm_peak
 
-The guard removed 223 veh/h net compared with the count-only fit; 4183 flows are more than 0.1% smaller. Links the count-only solution puts above capacity x 1.10 (8), worst first, up to 20, with the volume after the guard:
+The guard removed 235 veh/h net compared with the count-only fit; 4632 flows are more than 0.1% smaller. Links the count-only solution puts above capacity x 1.10 (11), worst first, up to 20, with the volume after the guard:
 
 | Link | Street | Rule | Capacity | Assigned before | After |
 | --- | --- | --- | --- | --- | --- |
-| 4132 | Market Street | all_way_stop | 473 | 691 | 643 |
-| 3431 | Claremont Avenue | all_way_stop | 473 | 586 | 568 |
-| 4127 | Market Street | all_way_stop | 473 | 580 | 559 |
-| 729 | Adeline Street | all_way_stop | 473 | 577 | 555 |
-| 576 | Adeline Street | all_way_stop | 473 | 563 | 543 |
-| 4402 | Ashby Avenue | signal | 837 | 987 | 928 |
-| 3361 | Tunnel Road | signal | 837 | 986 | 953 |
-| 3434 | Claremont Avenue | all_way_stop | 473 | 535 | 520 |
+| 4132 | Market Street | all_way_stop | 473 | 644 | 616 |
+| 4127 | Market Street | all_way_stop | 473 | 599 | 599 |
+| 576 | Adeline Street | all_way_stop | 473 | 568 | 542 |
+| 3361 | Tunnel Road | signal | 837 | 994 | 948 |
+| 3431 | Claremont Avenue | all_way_stop | 473 | 545 | 535 |
+| 3434 | Claremont Avenue | all_way_stop | 473 | 533 | 524 |
+| 562 | Market Street | all_way_stop | 473 | 533 | 526 |
+| 729 | Adeline Street | all_way_stop | 473 | 530 | 508 |
+| 3464 | Tunnel Road | uncontrolled | 1656 | 1824 | 1758 |
+| 3469 | Tunnel Road | uncontrolled | 1656 | 1824 | 1758 |
+| 4376 | Tunnel Road | uncontrolled | 1656 | 1822 | 1757 |
 
-After the final count refit 7 uncounted link(s) remain above their limit (worst: link 4132 Market Street 643 against 520; link 3431 Claremont Avenue 568 against 520; link 4127 Market Street 559 against 520; link 729 Adeline Street 555 against 520; link 576 Adeline Street 543 against 520); counted flows use them and the counts (weight 1) won over the guard (weight 0.5).
+After the final count refit 7 uncounted link(s) remain above their limit (worst: link 4132 Market Street 616 against 520; link 4127 Market Street 599 against 520; link 576 Adeline Street 542 against 520; link 3361 Tunnel Road 948 against 921; link 3431 Claremont Avenue 535 against 520); counted flows use them and the counts (weight 1) won over the guard (weight 0.5).
 
 ## Notes
 
@@ -457,27 +458,29 @@ After the final count refit 7 uncounted link(s) remain above their limit (worst:
 - No comparable unique-corridor through counts enter this fit. Whole-street traversal counts are scored on the end-to-end path.
 - Simulated membership from target/membership/rockridge.membership-training.json (training view)
 - node prior ceilings (ASSUMPTION, round 52): in a period whose stations take simulated membership, every gate direction and every non-gate node direction outside the study area that no gate station in the fit counts is held to at most its car total in the static fit of the same view and period plus 0% (weight 10); non-gate nodes inside the study area have no ceiling; no count value sets a ceiling
-- assumed movement colby-nb-left-alcatraz-west: its whole-street count overlaps a held block and is withheld; not assumed in the training view
-- assumed movement colby-nb-right-alcatraz-east: its whole-street count overlaps a held block and is withheld; not assumed in the training view
-- assumed movement intents, am_peak: 153.0 veh/h taken from plain flows between the same pairs
-- assumed movements, am_peak (ASSUMPTION, round 26): 394.7 veh/h taken from plain flows of other pairs whose best route makes a counted turn that the pinned flows already fill
-- assumed movement intents, midday: 136.2 veh/h taken from plain flows between the same pairs
-- assumed movements, midday (ASSUMPTION, round 26): 292.7 veh/h taken from plain flows of other pairs whose best route makes a counted turn that the pinned flows already fill
-- assumed movement intents, pm_peak: 218.9 veh/h taken from plain flows between the same pairs
-- assumed movements, pm_peak (ASSUMPTION, round 26): 492.2 veh/h taken from plain flows of other pairs whose best route makes a counted turn that the pinned flows already fill
-- assumed movement flows: hillegass-nb-left-alcatraz-west am_peak 108 flows, 18 through and 24 local veh/h; hillegass-nb-right-alcatraz-east am_peak 155 flows, 23 through and 30 local veh/h; alcatraz-west-hillegass-south am_peak 1 flows, 13 through and 0 local veh/h; alcatraz-east-hillegass-south am_peak 5 flows, 21 through and 0 local veh/h; alcatraz-west-colby-south am_peak 8 flows, 30 through and 0 local veh/h; alcatraz-east-colby-south am_peak 0 flows, 0 through and 0 local veh/h; hillegass-nb-left-alcatraz-west midday 88 flows, 12 through and 15 local veh/h; hillegass-nb-right-alcatraz-east midday 134 flows, 15 through and 19 local veh/h; alcatraz-west-hillegass-south midday 2 flows, 24 through and 0 local veh/h; alcatraz-east-hillegass-south midday 10 flows, 30 through and 0 local veh/h; alcatraz-west-colby-south midday 8 flows, 17 through and 0 local veh/h; alcatraz-east-colby-south midday 6 flows, 11 through and 0 local veh/h; hillegass-nb-left-alcatraz-west pm_peak 117 flows, 19 through and 24 local veh/h; hillegass-nb-right-alcatraz-east pm_peak 144 flows, 24 through and 30 local veh/h; alcatraz-west-hillegass-south pm_peak 2 flows, 38 through and 0 local veh/h; alcatraz-east-hillegass-south pm_peak 24 flows, 49 through and 0 local veh/h; alcatraz-west-colby-south pm_peak 8 flows, 28 through and 0 local veh/h; alcatraz-east-colby-south pm_peak 6 flows, 18 through and 0 local veh/h
-- ramp choice made upstream (ASSUMPTION), am_peak: 900 off-ramp flows got a ramp movement, 271 of them divided over two ramps or more; volume by ramp link 4161 1558, 4160 890, 1573 854, 4277 378, 3753 311, 1945 228, 4289 159, 3778 110, 4280 99, 3744 44, 4063 14, 3984 3, 4081 1, 3975 0, 4362 0 veh/h
-- ramp choice made upstream (ASSUMPTION), midday: 1150 off-ramp flows got a ramp movement, 326 of them divided over two ramps or more; volume by ramp link 4161 1012, 4160 608, 1573 607, 4277 277, 3753 277, 1945 215, 4289 198, 4280 171, 4362 114, 3744 52, 4063 46, 3778 44, 3984 17, 4081 2 veh/h
-- ramp choice made upstream (ASSUMPTION), pm_peak: 1238 off-ramp flows got a ramp movement, 403 of them divided over two ramps or more; volume by ramp link 4161 1825, 4160 986, 1573 930, 1945 509, 4277 421, 4362 411, 4289 273, 4280 208, 3753 206, 3778 133, 4063 22, 3744 13, 3984 5, 4081 1, 3975 0 veh/h
-- am_peak: stations whose membership comes from simulated trips (30 runs; 212 of 218 fitted stations; their assigned volumes in the station tables use it): tmc AlcatrazAve N entering, tmc AlcatrazAve N leaving, tmc AlcatrazAve S entering, tmc AlcatrazAve S leaving, tmc AlcatrazAve W entering, tmc AlcatrazAve W leaving, tmc MarketSt_55thSt N entering, tmc MarketSt_55thSt N leaving, tmc MarketSt_55thSt E entering, tmc MarketSt_55thSt E leaving, tmc MarketSt_55thSt S entering, tmc MarketSt_55thSt S leaving, caltrans ashby 544,1277 in, caltrans ashby 544,1277 out, caltrans tunnel 734,1282 in, caltrans tunnel 734,1282 out, caltrans sanpablo -2703,-608 in, caltrans sanpablo -2703,-608 out, ramp on 280, ramp on 701, ramp off 702, ramp off 1133, ramp on 1312, ramp on 1320, ramp off 1350, ramp off 1556, ramp on 1556, ramp off 1577, ramp on 1669, ramp off 1695, ramp on 1695, ramp on 1711, ramp on 1741, ramp off 1743, count block 1927, count block 1926, count block 1925, count block 1924, count block 2606, count block 2605, count block 2600, count block 2599, count block 2598, count block 2597, count block 2596, count block 2595, count block 2592, count block 2591, count block 1906, count block 1907, count block 1855, count block 1856, count block 1859, count block 1860, count block 2627, count block 2628, count block 2625, count block 2626, count block 1847, count block 1848, count block 2677, count block 2678, count block 2621, count block 2622, count block 1904, count block 1905, count block 1902, count block 1903, count block 1900, count block 1901, count block 1898, count block 1899, count block 1894, count block 1895, count block 2015, count block 2016, count block 2619, count block 2620, count block 1869, count block 1870, count block 1865, count block 1866, count block 1863, count block 1864, count block 2669, count block 2670, count block 2671, count block 2672, count block 2675, count block 2676, count block 1928, count block 1929, count block 1934, count block 1935, count block 1886, count block 1887, count block 1888, count block 1889, count block 1987, count block 1988, count block 1989, count block 1823, count block 1824, count block 1825, count block 1826, count block 1827, count block 1828, count block 1830, count block 1829, count block 2696, count block 2697, count move 2776>2591, count move 2730>2591, count move 2605>2035, count move 2034>2606, count move 1856>2600, count move 2592>2777, count move 2752>2676, count move 2670>2765, count move 2670>2766, count move 2764>2669, count move 2767>2669, count move 2675>2753, count move 2812>1827, count move 1825>1987, count move 1828>2758, count move 4189>1927, count move 1925>1856, ix mlk-55th N entering, ix mlk-55th S leaving, ix mlk-55th E entering, ix mlk-55th E leaving, ix mlk-55th W entering, ix mlk-55th W leaving, ix mlk-55th move 834>713, ix mlk-55th move 712>705, ix mlk-55th move 764>714, ix mlk-55th move 764>713, ix mlk-55th move 715>765, ix shattuck-55th N entering, ix shattuck-55th S entering, ix shattuck-55th S leaving, ix shattuck-55th E entering, ix shattuck-55th W entering, ix shattuck-55th W leaving, ix shattuck-55th move 1751>1578, ix shattuck-55th move 1751>710, ix shattuck-55th move 1577>1750, ix shattuck-55th move 1660>710, ix shattuck-55th move 711>1661, ix telegraph-55th N entering, ix telegraph-55th S entering, ix telegraph-55th S leaving, ix telegraph-55th E entering, ix telegraph-55th W entering, ix telegraph-55th W leaving, ix telegraph-55th move 1678>1565, ix telegraph-55th move 1564>1676, ix telegraph-55th move 1677>1575, ix telegraph-55th move 1677>1565, ix telegraph-55th move 1576>1679, ix mlk-52nd N entering, ix mlk-52nd N leaving, ix mlk-52nd S entering, ix mlk-52nd E leaving, ix mlk-52nd W leaving, ix mlk-52nd move 704>4131, ix mlk-52nd move 758>831, ix mlk-52nd move 761>759, ix mlk-52nd move 761>4131, ix mlk-52nd move 760>811, ix mlk-52nd move 760>831, ix sr24-52nd S entering, ix sr24-52nd E entering, ix sr24-52nd W entering, ix sr24-52nd W leaving, ix sr24-52nd move 1665>4165, ix sr24-52nd move 4160>1749, ix shattuck-52nd N entering, ix shattuck-52nd N leaving, ix shattuck-52nd S entering, ix shattuck-52nd E entering, ix shattuck-52nd W leaving, ix shattuck-52nd move 1653>1571, ix shattuck-52nd move 1653>1663, ix shattuck-52nd move 1666>1652, ix shattuck-52nd move 1705>1663, ix shattuck-52nd move 1662>1652, ix shattuck-52nd move 1662>1706, ix telegraph-52nd-claremont N entering, ix telegraph-52nd-claremont S entering, ix telegraph-52nd-claremont S leaving, ix telegraph-52nd-claremont E entering, ix telegraph-52nd-claremont E leaving, ix telegraph-52nd-claremont W entering, ix telegraph-52nd-claremont W leaving, ix telegraph-52nd-claremont move 1630>1462, ix telegraph-52nd-claremont move 1646>4170, ix telegraph-52nd-claremont move 1646>1631, ix telegraph-51st N entering, ix telegraph-51st N leaving, ix telegraph-51st S entering, ix telegraph-51st S leaving, ix telegraph-51st E entering, ix telegraph-51st E leaving, ix telegraph-51st W entering, ix telegraph-51st W leaving, ix telegraph-51st move 4170>1704, ix telegraph-51st move 1700>1628, ix telegraph-51st move 1629>1704, ix telegraph-51st move 1763>1628, ix sr24-mlk E entering
-- am_peak: select-link shares take simulated membership (30 runs; 4 of 4 share constraints; the denominator is each pair's simulated share of trips on the block with the static fraction as a prior of 5 trips, the numerator the same for pairs with a freeway end; blocks without a simulated trip keep static routes; ramp via-street shares keep static routes)
-- am_peak: assignment by successive averages (10 passes x 2 draws of perceived costs, BPR alpha 0.15 beta 4, route-choice dispersion 2 s), 2 round(s) with the table refitted and reassigned at its own volumes; relative link-volume change at the last pass 0.026
-- am_peak: the guard cut 5 veh/h from flows that touch no count (after the median rule)
+- assumed movement colby-nb-left-alcatraz-west: its intent shares come from count route 2591>2605, withheld in the training view; one neutral intent replaces them
+- assumed movement colby-nb-right-alcatraz-east: its intent shares come from count route 2591>2605, withheld in the training view; one neutral intent replaces them
+- assumed movement hillegass-nb-left-alcatraz-west: its intent shares come from count route 2676>2670, withheld in the training view; one neutral intent replaces them
+- assumed movement hillegass-nb-right-alcatraz-east: its intent shares come from count route 2676>2670, withheld in the training view; one neutral intent replaces them
+- assumed movement intents, am_peak: 236.3 veh/h taken from plain flows between the same pairs
+- assumed movements, am_peak (ASSUMPTION, round 26): 325.5 veh/h taken from plain flows of other pairs whose best route makes a counted turn that the pinned flows already fill
+- assumed movement intents, midday: 243.7 veh/h taken from plain flows between the same pairs
+- assumed movements, midday (ASSUMPTION, round 26): 245.9 veh/h taken from plain flows of other pairs whose best route makes a counted turn that the pinned flows already fill
+- assumed movement intents, pm_peak: 393.0 veh/h taken from plain flows between the same pairs
+- assumed movements, pm_peak (ASSUMPTION, round 26): 380.9 veh/h taken from plain flows of other pairs whose best route makes a counted turn that the pinned flows already fill
+- assumed movement flows: colby-nb-left-alcatraz-west am_peak 15 flows, 76 through and 2 local veh/h; colby-nb-right-alcatraz-east am_peak 0 flows, 0 through and 0 local veh/h; hillegass-nb-left-alcatraz-west am_peak 9 flows, 42 through and 0 local veh/h; hillegass-nb-right-alcatraz-east am_peak 19 flows, 53 through and 0 local veh/h; alcatraz-west-hillegass-south am_peak 1 flows, 13 through and 0 local veh/h; alcatraz-east-hillegass-south am_peak 4 flows, 21 through and 0 local veh/h; alcatraz-west-colby-south am_peak 7 flows, 30 through and 0 local veh/h; alcatraz-east-colby-south am_peak 0 flows, 0 through and 0 local veh/h; colby-nb-left-alcatraz-west midday 16 flows, 80 through and 1 local veh/h; colby-nb-right-alcatraz-east midday 6 flows, 20 through and 0 local veh/h; hillegass-nb-left-alcatraz-west midday 8 flows, 27 through and 0 local veh/h; hillegass-nb-right-alcatraz-east midday 7 flows, 33 through and 0 local veh/h; alcatraz-west-hillegass-south midday 1 flows, 24 through and 0 local veh/h; alcatraz-east-hillegass-south midday 9 flows, 30 through and 0 local veh/h; alcatraz-west-colby-south midday 6 flows, 17 through and 0 local veh/h; alcatraz-east-colby-south midday 6 flows, 11 through and 0 local veh/h; colby-nb-left-alcatraz-west pm_peak 25 flows, 130 through and 1 local veh/h; colby-nb-right-alcatraz-east pm_peak 8 flows, 32 through and 0 local veh/h; hillegass-nb-left-alcatraz-west pm_peak 9 flows, 43 through and 0 local veh/h; hillegass-nb-right-alcatraz-east pm_peak 15 flows, 54 through and 0 local veh/h; alcatraz-west-hillegass-south pm_peak 2 flows, 38 through and 0 local veh/h; alcatraz-east-hillegass-south pm_peak 28 flows, 49 through and 0 local veh/h; alcatraz-west-colby-south pm_peak 7 flows, 28 through and 0 local veh/h; alcatraz-east-colby-south pm_peak 6 flows, 18 through and 0 local veh/h
+- ramp choice made upstream (ASSUMPTION), am_peak: 1402 off-ramp flows got a ramp movement, 308 of them divided over two ramps or more; volume by ramp link 4161 1519, 1573 879, 4160 866, 4362 434, 4277 380, 3753 289, 4289 232, 1945 227, 4280 207, 3778 121, 3744 74, 4063 49, 3984 10, 4081 3, 3975 0 veh/h
+- ramp choice made upstream (ASSUMPTION), midday: 1412 off-ramp flows got a ramp movement, 268 of them divided over two ramps or more; volume by ramp link 4161 1004, 4160 638, 1573 632, 4277 288, 4362 253, 1945 219, 4280 188, 3753 181, 4289 170, 3744 84, 3778 79, 4063 34, 3984 9, 4081 2, 3975 0 veh/h
+- ramp choice made upstream (ASSUMPTION), pm_peak: 1455 off-ramp flows got a ramp movement, 257 of them divided over two ramps or more; volume by ramp link 4161 1860, 4160 970, 1573 957, 3753 431, 4277 410, 1945 328, 4289 269, 4280 231, 3778 111, 4362 107, 4063 35, 3744 35, 3984 9, 4081 2, 3975 0 veh/h
+- am_peak: stations whose membership comes from simulated trips (80 runs; 212 of 218 fitted stations; their assigned volumes in the station tables use it): tmc AlcatrazAve N entering, tmc AlcatrazAve N leaving, tmc AlcatrazAve S entering, tmc AlcatrazAve S leaving, tmc AlcatrazAve W entering, tmc AlcatrazAve W leaving, tmc MarketSt_55thSt N entering, tmc MarketSt_55thSt N leaving, tmc MarketSt_55thSt E entering, tmc MarketSt_55thSt E leaving, tmc MarketSt_55thSt S entering, tmc MarketSt_55thSt S leaving, caltrans ashby 544,1277 in, caltrans ashby 544,1277 out, caltrans tunnel 734,1282 in, caltrans tunnel 734,1282 out, caltrans sanpablo -2703,-608 in, caltrans sanpablo -2703,-608 out, ramp on 280, ramp on 701, ramp off 702, ramp off 1133, ramp on 1312, ramp on 1320, ramp off 1350, ramp off 1556, ramp on 1556, ramp off 1577, ramp on 1669, ramp off 1695, ramp on 1695, ramp on 1711, ramp on 1741, ramp off 1743, count block 1927, count block 1926, count block 1925, count block 1924, count block 2606, count block 2605, count block 2600, count block 2599, count block 2598, count block 2597, count block 2596, count block 2595, count block 2592, count block 2591, count block 1906, count block 1907, count block 1855, count block 1856, count block 1859, count block 1860, count block 2627, count block 2628, count block 2625, count block 2626, count block 1847, count block 1848, count block 2677, count block 2678, count block 2621, count block 2622, count block 1904, count block 1905, count block 1902, count block 1903, count block 1900, count block 1901, count block 1898, count block 1899, count block 1894, count block 1895, count block 2015, count block 2016, count block 2619, count block 2620, count block 1869, count block 1870, count block 1865, count block 1866, count block 1863, count block 1864, count block 2669, count block 2670, count block 2671, count block 2672, count block 2675, count block 2676, count block 1928, count block 1929, count block 1934, count block 1935, count block 1886, count block 1887, count block 1888, count block 1889, count block 1987, count block 1988, count block 1989, count block 1823, count block 1824, count block 1825, count block 1826, count block 1827, count block 1828, count block 1830, count block 1829, count block 2696, count block 2697, count move 2776>2591, count move 2730>2591, count move 2605>2035, count move 2034>2606, count move 1856>2600, count move 2592>2777, count move 2752>2676, count move 2670>2765, count move 2670>2766, count move 2764>2669, count move 2767>2669, count move 2675>2753, count move 2812>1827, count move 1825>1987, count move 1828>2758, count move 4189>1927, count move 1925>1856, ix mlk-55th N entering, ix mlk-55th S leaving, ix mlk-55th E entering, ix mlk-55th E leaving, ix mlk-55th W entering, ix mlk-55th W leaving, ix mlk-55th move 834>713, ix mlk-55th move 712>705, ix mlk-55th move 764>714, ix mlk-55th move 764>713, ix mlk-55th move 715>765, ix shattuck-55th N entering, ix shattuck-55th S entering, ix shattuck-55th S leaving, ix shattuck-55th E entering, ix shattuck-55th W entering, ix shattuck-55th W leaving, ix shattuck-55th move 1751>1578, ix shattuck-55th move 1751>710, ix shattuck-55th move 1577>1750, ix shattuck-55th move 1660>710, ix shattuck-55th move 711>1661, ix telegraph-55th N entering, ix telegraph-55th S entering, ix telegraph-55th S leaving, ix telegraph-55th E entering, ix telegraph-55th W entering, ix telegraph-55th W leaving, ix telegraph-55th move 1678>1565, ix telegraph-55th move 1564>1676, ix telegraph-55th move 1677>1575, ix telegraph-55th move 1677>1565, ix telegraph-55th move 1576>1679, ix mlk-52nd N entering, ix mlk-52nd N leaving, ix mlk-52nd S entering, ix mlk-52nd E leaving, ix mlk-52nd W leaving, ix mlk-52nd move 704>4131, ix mlk-52nd move 758>831, ix mlk-52nd move 761>759, ix mlk-52nd move 761>4131, ix mlk-52nd move 760>811, ix mlk-52nd move 760>831, ix sr24-52nd S entering, ix sr24-52nd E entering, ix sr24-52nd W entering, ix sr24-52nd W leaving, ix sr24-52nd move 1665>4165, ix sr24-52nd move 4160>1749, ix shattuck-52nd N entering, ix shattuck-52nd N leaving, ix shattuck-52nd S entering, ix shattuck-52nd E entering, ix shattuck-52nd W leaving, ix shattuck-52nd move 1653>1571, ix shattuck-52nd move 1653>1663, ix shattuck-52nd move 1666>1652, ix shattuck-52nd move 1705>1663, ix shattuck-52nd move 1662>1652, ix shattuck-52nd move 1662>1706, ix telegraph-52nd-claremont N entering, ix telegraph-52nd-claremont S entering, ix telegraph-52nd-claremont S leaving, ix telegraph-52nd-claremont E entering, ix telegraph-52nd-claremont E leaving, ix telegraph-52nd-claremont W entering, ix telegraph-52nd-claremont W leaving, ix telegraph-52nd-claremont move 1630>1462, ix telegraph-52nd-claremont move 1646>4170, ix telegraph-52nd-claremont move 1646>1631, ix telegraph-51st N entering, ix telegraph-51st N leaving, ix telegraph-51st S entering, ix telegraph-51st S leaving, ix telegraph-51st E entering, ix telegraph-51st E leaving, ix telegraph-51st W entering, ix telegraph-51st W leaving, ix telegraph-51st move 4170>1704, ix telegraph-51st move 1700>1628, ix telegraph-51st move 1629>1704, ix telegraph-51st move 1763>1628, ix sr24-mlk E entering
+- am_peak: select-link shares take simulated membership (80 runs; 4 of 4 share constraints; the denominator is each pair's simulated share of trips on the block with the static fraction as a prior of 5 trips, the numerator the same for pairs with a freeway end; blocks without a simulated trip keep static routes; ramp via-street shares keep static routes)
+- am_peak: assignment by successive averages (10 passes x 2 draws of perceived costs, BPR alpha 0.15 beta 4, route-choice dispersion 2 s), 2 round(s) with the table refitted and reassigned at its own volumes; relative link-volume change at the last pass 0.031
+- am_peak: the guard cut 45 veh/h from flows that touch no count (after the median rule)
 - midday: assignment by successive averages (10 passes x 2 draws of perceived costs, BPR alpha 0.15 beta 4, route-choice dispersion 2 s), 2 round(s) with the table refitted and reassigned at its own volumes; relative link-volume change at the last pass 0.026
 - midday: the guard cut 0 veh/h from flows that touch no count (after the median rule)
-- pm_peak: stations whose membership comes from simulated trips (30 runs; 267 of 273 fitted stations; their assigned volumes in the station tables use it): tmc AlcatrazAve N entering, tmc AlcatrazAve N leaving, tmc AlcatrazAve S entering, tmc AlcatrazAve S leaving, tmc AlcatrazAve W entering, tmc AlcatrazAve W leaving, tmc MarketSt_55thSt N entering, tmc MarketSt_55thSt N leaving, tmc MarketSt_55thSt E entering, tmc MarketSt_55thSt E leaving, tmc MarketSt_55thSt S entering, tmc MarketSt_55thSt S leaving, caltrans ashby 544,1277 in, caltrans ashby 544,1277 out, caltrans tunnel 734,1282 in, caltrans tunnel 734,1282 out, caltrans sanpablo -2703,-608 in, caltrans sanpablo -2703,-608 out, ramp on 280, ramp on 701, ramp off 702, ramp off 1133, ramp on 1312, ramp on 1320, ramp off 1350, ramp off 1556, ramp on 1556, ramp off 1577, ramp on 1669, ramp off 1695, ramp on 1695, ramp on 1711, ramp on 1741, ramp off 1743, count block 1927, count block 1926, count block 1925, count block 1924, count block 2606, count block 2605, count block 2600, count block 2599, count block 2598, count block 2597, count block 2596, count block 2595, count block 2592, count block 2591, count block 1906, count block 1907, count block 1855, count block 1856, count block 1859, count block 1860, count block 2627, count block 2628, count block 2625, count block 2626, count block 1847, count block 1848, count block 2677, count block 2678, count block 2621, count block 2622, count block 1904, count block 1905, count block 1902, count block 1903, count block 1900, count block 1901, count block 1898, count block 1899, count block 1894, count block 2015, count block 2016, count block 2619, count block 2620, count block 1869, count block 1870, count block 1865, count block 1866, count block 1863, count block 1864, count block 2669, count block 2670, count block 2671, count block 2672, count block 2675, count block 2676, count block 1928, count block 1929, count block 1934, count block 1935, count block 1886, count block 1887, count block 1888, count block 1889, count block 1987, count block 1988, count block 1823, count block 1824, count block 1825, count block 1826, count block 1827, count block 1828, count block 1830, count block 1829, count block 2696, count block 2697, count block 2057, count block 2056, count block 2055, count block 2054, count block 1930, count block 1931, count block 1991, count block 1992, count block 1918, count block 1919, count block 2801, count block 2800, count block 2059, count block 2058, count move 2776>2591, count move 2730>2591, count move 2605>2035, count move 2605>2762, count move 2034>2606, count move 2763>2606, count move 2592>2777, count move 2592>2750, count move 2752>2676, count move 2670>2765, count move 2670>2766, count move 2764>2669, count move 2767>2669, count move 2671>2622, count move 2675>2753, ix mlk-55th N entering, ix mlk-55th S leaving, ix mlk-55th E entering, ix mlk-55th E leaving, ix mlk-55th W entering, ix mlk-55th W leaving, ix mlk-55th move 834>713, ix mlk-55th move 712>705, ix mlk-55th move 764>714, ix mlk-55th move 764>713, ix mlk-55th move 715>765, ix shattuck-55th N entering, ix shattuck-55th S entering, ix shattuck-55th S leaving, ix shattuck-55th E entering, ix shattuck-55th W entering, ix shattuck-55th W leaving, ix shattuck-55th move 1577>1750, ix shattuck-55th move 1660>710, ix shattuck-55th move 711>1661, ix shattuck-55th move 1660>1578, ix telegraph-55th N entering, ix telegraph-55th S entering, ix telegraph-55th S leaving, ix telegraph-55th E entering, ix telegraph-55th W entering, ix telegraph-55th W leaving, ix telegraph-55th move 1678>1565, ix telegraph-55th move 1564>1676, ix telegraph-55th move 1677>1575, ix telegraph-55th move 1677>1565, ix telegraph-55th move 1576>1679, ix mlk-52nd N entering, ix mlk-52nd N leaving, ix mlk-52nd S entering, ix mlk-52nd E leaving, ix mlk-52nd W leaving, ix mlk-52nd move 704>4131, ix mlk-52nd move 758>831, ix mlk-52nd move 761>759, ix mlk-52nd move 761>4131, ix mlk-52nd move 760>811, ix mlk-52nd move 760>831, ix sr24-52nd S entering, ix sr24-52nd E entering, ix sr24-52nd W entering, ix sr24-52nd W leaving, ix sr24-52nd move 1665>4165, ix sr24-52nd move 4160>1749, ix shattuck-52nd N entering, ix shattuck-52nd N leaving, ix shattuck-52nd S entering, ix shattuck-52nd E entering, ix shattuck-52nd W leaving, ix shattuck-52nd move 1653>1571, ix shattuck-52nd move 1653>1663, ix shattuck-52nd move 1666>1652, ix shattuck-52nd move 1705>1663, ix shattuck-52nd move 1662>1652, ix shattuck-52nd move 1662>1706, ix shattuck-52nd move 1666>1706, ix telegraph-52nd-claremont N entering, ix telegraph-52nd-claremont S entering, ix telegraph-52nd-claremont S leaving, ix telegraph-52nd-claremont E entering, ix telegraph-52nd-claremont E leaving, ix telegraph-52nd-claremont W entering, ix telegraph-52nd-claremont W leaving, ix telegraph-52nd-claremont move 1630>1462, ix telegraph-52nd-claremont move 1646>4170, ix telegraph-52nd-claremont move 1646>1631, ix telegraph-51st N entering, ix telegraph-51st N leaving, ix telegraph-51st S entering, ix telegraph-51st S leaving, ix telegraph-51st E entering, ix telegraph-51st E leaving, ix telegraph-51st W entering, ix telegraph-51st W leaving, ix telegraph-51st move 4170>1704, ix telegraph-51st move 1700>1628, ix telegraph-51st move 1629>1704, ix telegraph-51st move 1763>1628, ix sr24-mlk E entering, ix ashby-claremont N leaving, ix ashby-claremont S entering, ix ashby-claremont S leaving, ix ashby-claremont E entering, ix ashby-claremont E leaving, ix ashby-claremont W entering, ix ashby-claremont move 3447>3425, ix ashby-claremont move 3426>4328, ix ashby-claremont move 4329>3396, ix ashby-claremont move 3395>3446, ix ashby-claremont move 3395>4328, ix alcatraz-college N entering, ix alcatraz-college N leaving, ix alcatraz-college S entering, ix alcatraz-college S leaving, ix alcatraz-college E entering, ix alcatraz-college E leaving, ix alcatraz-college W entering, ix alcatraz-college W leaving, ix alcatraz-college move 3008>4239, ix alcatraz-college move 4238>3009, ix alcatraz-claremont N entering, ix alcatraz-claremont S entering, ix alcatraz-claremont S leaving, ix alcatraz-claremont W entering, ix alcatraz-claremont move 2794>2956, ix alcatraz-claremont move 2955>2795, ix alcatraz-claremont move 2955>2796, ix sr24-hudson-claremont N entering, ix sr24-hudson-claremont N leaving, ix sr24-hudson-claremont S entering, ix sr24-hudson-claremont S leaving, ix sr24-hudson-claremont E entering, ix sr24-hudson-claremont move 4187>2818, ix sr24-hudson-claremont move 4187>1938, ix sr24-hudson-claremont move 2817>2812, ix sr24-hudson-claremont move 2021>1938, ix sr24-clifton-claremont N entering, ix sr24-clifton-claremont N leaving, ix sr24-clifton-claremont S entering, ix sr24-clifton-claremont S leaving, ix sr24-clifton-claremont move 1770>1632, ix sr24-clifton-claremont move 1600>1771, ix sr24-clifton-claremont move 1573>1632, ix sr24-clifton-claremont move 1573>1599
-- pm_peak: select-link shares take simulated membership (30 runs; 4 of 4 share constraints; the denominator is each pair's simulated share of trips on the block with the static fraction as a prior of 5 trips, the numerator the same for pairs with a freeway end; blocks without a simulated trip keep static routes; ramp via-street shares keep static routes)
-- pm_peak: assignment by successive averages (10 passes x 2 draws of perceived costs, BPR alpha 0.15 beta 4, route-choice dispersion 2 s), 2 round(s) with the table refitted and reassigned at its own volumes; relative link-volume change at the last pass 0.025
+- pm_peak: stations whose membership comes from simulated trips (80 runs; 267 of 273 fitted stations; their assigned volumes in the station tables use it): tmc AlcatrazAve N entering, tmc AlcatrazAve N leaving, tmc AlcatrazAve S entering, tmc AlcatrazAve S leaving, tmc AlcatrazAve W entering, tmc AlcatrazAve W leaving, tmc MarketSt_55thSt N entering, tmc MarketSt_55thSt N leaving, tmc MarketSt_55thSt E entering, tmc MarketSt_55thSt E leaving, tmc MarketSt_55thSt S entering, tmc MarketSt_55thSt S leaving, caltrans ashby 544,1277 in, caltrans ashby 544,1277 out, caltrans tunnel 734,1282 in, caltrans tunnel 734,1282 out, caltrans sanpablo -2703,-608 in, caltrans sanpablo -2703,-608 out, ramp on 280, ramp on 701, ramp off 702, ramp off 1133, ramp on 1312, ramp on 1320, ramp off 1350, ramp off 1556, ramp on 1556, ramp off 1577, ramp on 1669, ramp off 1695, ramp on 1695, ramp on 1711, ramp on 1741, ramp off 1743, count block 1927, count block 1926, count block 1925, count block 1924, count block 2606, count block 2605, count block 2600, count block 2599, count block 2598, count block 2597, count block 2596, count block 2595, count block 2592, count block 2591, count block 1906, count block 1907, count block 1855, count block 1856, count block 1859, count block 1860, count block 2627, count block 2628, count block 2625, count block 2626, count block 1847, count block 1848, count block 2677, count block 2678, count block 2621, count block 2622, count block 1904, count block 1905, count block 1902, count block 1903, count block 1900, count block 1901, count block 1898, count block 1899, count block 1894, count block 2015, count block 2016, count block 2619, count block 2620, count block 1869, count block 1870, count block 1865, count block 1866, count block 1863, count block 1864, count block 2669, count block 2670, count block 2671, count block 2672, count block 2675, count block 2676, count block 1928, count block 1929, count block 1934, count block 1935, count block 1886, count block 1887, count block 1888, count block 1889, count block 1987, count block 1988, count block 1823, count block 1824, count block 1825, count block 1826, count block 1827, count block 1828, count block 1830, count block 1829, count block 2696, count block 2697, count block 2057, count block 2056, count block 2055, count block 2054, count block 1930, count block 1931, count block 1991, count block 1992, count block 1918, count block 1919, count block 2801, count block 2800, count block 2059, count block 2058, count move 2776>2591, count move 2730>2591, count move 2605>2035, count move 2605>2762, count move 2034>2606, count move 2763>2606, count move 2592>2777, count move 2592>2750, count move 2752>2676, count move 2670>2765, count move 2670>2766, count move 2764>2669, count move 2767>2669, count move 2671>2622, count move 2675>2753, ix mlk-55th N entering, ix mlk-55th S leaving, ix mlk-55th E entering, ix mlk-55th E leaving, ix mlk-55th W entering, ix mlk-55th W leaving, ix mlk-55th move 834>713, ix mlk-55th move 712>705, ix mlk-55th move 764>714, ix mlk-55th move 764>713, ix mlk-55th move 715>765, ix shattuck-55th N entering, ix shattuck-55th S entering, ix shattuck-55th S leaving, ix shattuck-55th E entering, ix shattuck-55th W entering, ix shattuck-55th W leaving, ix shattuck-55th move 1577>1750, ix shattuck-55th move 1660>710, ix shattuck-55th move 711>1661, ix shattuck-55th move 1660>1578, ix telegraph-55th N entering, ix telegraph-55th S entering, ix telegraph-55th S leaving, ix telegraph-55th E entering, ix telegraph-55th W entering, ix telegraph-55th W leaving, ix telegraph-55th move 1678>1565, ix telegraph-55th move 1564>1676, ix telegraph-55th move 1677>1575, ix telegraph-55th move 1677>1565, ix telegraph-55th move 1576>1679, ix mlk-52nd N entering, ix mlk-52nd N leaving, ix mlk-52nd S entering, ix mlk-52nd E leaving, ix mlk-52nd W leaving, ix mlk-52nd move 704>4131, ix mlk-52nd move 758>831, ix mlk-52nd move 761>759, ix mlk-52nd move 761>4131, ix mlk-52nd move 760>811, ix mlk-52nd move 760>831, ix sr24-52nd S entering, ix sr24-52nd E entering, ix sr24-52nd W entering, ix sr24-52nd W leaving, ix sr24-52nd move 1665>4165, ix sr24-52nd move 4160>1749, ix shattuck-52nd N entering, ix shattuck-52nd N leaving, ix shattuck-52nd S entering, ix shattuck-52nd E entering, ix shattuck-52nd W leaving, ix shattuck-52nd move 1653>1571, ix shattuck-52nd move 1653>1663, ix shattuck-52nd move 1666>1652, ix shattuck-52nd move 1705>1663, ix shattuck-52nd move 1662>1652, ix shattuck-52nd move 1662>1706, ix shattuck-52nd move 1666>1706, ix telegraph-52nd-claremont N entering, ix telegraph-52nd-claremont S entering, ix telegraph-52nd-claremont S leaving, ix telegraph-52nd-claremont E entering, ix telegraph-52nd-claremont E leaving, ix telegraph-52nd-claremont W entering, ix telegraph-52nd-claremont W leaving, ix telegraph-52nd-claremont move 1630>1462, ix telegraph-52nd-claremont move 1646>4170, ix telegraph-52nd-claremont move 1646>1631, ix telegraph-51st N entering, ix telegraph-51st N leaving, ix telegraph-51st S entering, ix telegraph-51st S leaving, ix telegraph-51st E entering, ix telegraph-51st E leaving, ix telegraph-51st W entering, ix telegraph-51st W leaving, ix telegraph-51st move 4170>1704, ix telegraph-51st move 1700>1628, ix telegraph-51st move 1629>1704, ix telegraph-51st move 1763>1628, ix sr24-mlk E entering, ix ashby-claremont N leaving, ix ashby-claremont S entering, ix ashby-claremont S leaving, ix ashby-claremont E entering, ix ashby-claremont E leaving, ix ashby-claremont W entering, ix ashby-claremont move 3447>3425, ix ashby-claremont move 3426>4328, ix ashby-claremont move 4329>3396, ix ashby-claremont move 3395>3446, ix ashby-claremont move 3395>4328, ix alcatraz-college N entering, ix alcatraz-college N leaving, ix alcatraz-college S entering, ix alcatraz-college S leaving, ix alcatraz-college E entering, ix alcatraz-college E leaving, ix alcatraz-college W entering, ix alcatraz-college W leaving, ix alcatraz-college move 3008>4239, ix alcatraz-college move 4238>3009, ix alcatraz-claremont N entering, ix alcatraz-claremont S entering, ix alcatraz-claremont S leaving, ix alcatraz-claremont W entering, ix alcatraz-claremont move 2794>2956, ix alcatraz-claremont move 2955>2795, ix alcatraz-claremont move 2955>2796, ix sr24-hudson-claremont N entering, ix sr24-hudson-claremont N leaving, ix sr24-hudson-claremont S entering, ix sr24-hudson-claremont S leaving, ix sr24-hudson-claremont E entering, ix sr24-hudson-claremont move 4187>2818, ix sr24-hudson-claremont move 4187>1938, ix sr24-hudson-claremont move 2817>2812, ix sr24-hudson-claremont move 2021>1938, ix sr24-clifton-claremont N entering, ix sr24-clifton-claremont N leaving, ix sr24-clifton-claremont S entering, ix sr24-clifton-claremont S leaving, ix sr24-clifton-claremont move 1770>1632, ix sr24-clifton-claremont move 1600>1771, ix sr24-clifton-claremont move 1573>1632, ix sr24-clifton-claremont move 1573>1599
+- pm_peak: select-link shares take simulated membership (80 runs; 4 of 4 share constraints; the denominator is each pair's simulated share of trips on the block with the static fraction as a prior of 5 trips, the numerator the same for pairs with a freeway end; blocks without a simulated trip keep static routes; ramp via-street shares keep static routes)
+- pm_peak: assignment by successive averages (10 passes x 2 draws of perceived costs, BPR alpha 0.15 beta 4, route-choice dispersion 2 s), 2 round(s) with the table refitted and reassigned at its own volumes; relative link-volume change at the last pass 0.028
 - pm_peak: the guard cut 9 veh/h from flows that touch no count (after the median rule)
 
 
@@ -531,8 +534,8 @@ Study-area blocks only. The count implies trip ends as vehicles entering (leavin
 
 | Period | Entering | Leaving | Through (whole streets) | Implied destinations | Implied origins | Offered destinations | Offered origins | Factor destinations | Factor origins |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | 888 | 947 | 0 | 888 | 947 | 118 | 156 | 7.54 | 6.07 |
-| pm_peak | 1195 | 1208 | 0 | 1195 | 1208 | 174 | 132 | 6.86 | 9.18 |
+| am_peak | 888 | 947 | 303 | 585 | 644 | 118 | 156 | 4.97 | 4.13 |
+| pm_peak | 1195 | 1208 | 406 | 789 | 802 | 174 | 132 | 4.53 | 6.10 |
 
 ASSUMPTION, am_peak: 7 entries or exits were not counted in this period and take the other period's count times the AM-to-PM ratio of the entries counted in both (entering 0.74, leaving 0.78), instead of counting as zero: Telegraph Avenue / 60th Street entering; Telegraph Avenue / McAuley Street entering; Telegraph Avenue / 59th Street entering; Telegraph Avenue / 58th Street entering; Telegraph Avenue / 57th Street entering; Telegraph Avenue / 58th Street leaving; Telegraph Avenue / 57th Street leaving.
 
@@ -542,24 +545,30 @@ A counted turning movement that the trip table cannot reach gets flows that must
 
 | Movement | Period | Counted (veh/h) | Candidate flows (through / local) | Candidate volume | Assumed flows | Through (veh/h) | Local (veh/h) | Median detour | Largest detour used |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | am_peak | 42 | 994 (866 / 128) | 2504 | 108 | 18 | 24 | 1.19 | 1.30 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | am_peak | 53 | 737 (638 / 99) | 2496 | 155 | 23 | 30 | 1.19 | 1.30 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | am_peak | 26 | 722 (616 / 106) | 2400 | 1 | 13 | 0 | 1.20 | 1.11 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | am_peak | 41 | 810 (710 / 100) | 2197 | 5 | 21 | 0 | 1.20 | 1.23 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | am_peak | 81 | 935 (820 / 115) | 3157 | 8 | 30 | 0 | 1.21 | 1.30 |
+| Colby St northbound, left onto Alcatraz Ave westbound | am_peak | 78 | 838 (756 / 82) | 2282 | 15 | 76 | 2 | 1.21 | 1.30 |
+| Colby St northbound, right onto Alcatraz Ave eastbound | am_peak | 23 | 0 (0 / 0) | 0 | 0 | 0 | 0 | - | 0.00 |
+| Hillegass Ave northbound, left onto Alcatraz Ave westbound | am_peak | 42 | 970 (890 / 80) | 2468 | 9 | 42 | 0 | 1.19 | 1.29 |
+| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | am_peak | 53 | 615 (568 / 47) | 2244 | 19 | 53 | 0 | 1.19 | 1.24 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | am_peak | 26 | 643 (584 / 59) | 2096 | 1 | 13 | 0 | 1.20 | 1.11 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | am_peak | 41 | 772 (712 / 60) | 2197 | 4 | 21 | 0 | 1.20 | 1.20 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | am_peak | 81 | 848 (786 / 62) | 2911 | 7 | 30 | 0 | 1.22 | 1.29 |
 | Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | am_peak | 18 | 0 (0 / 0) | 0 | 0 | 0 | 0 | - | 0.00 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | midday | 27 | 1161 (1007 / 154) | 2216 | 88 | 12 | 15 | 1.17 | 1.30 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | midday | 33 | 728 (657 / 71) | 1918 | 134 | 15 | 19 | 1.19 | 1.30 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | midday | 47 | 783 (696 / 87) | 1885 | 2 | 24 | 0 | 1.20 | 1.20 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | midday | 61 | 970 (851 / 119) | 1932 | 10 | 30 | 0 | 1.20 | 1.25 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | midday | 47 | 1015 (914 / 101) | 2453 | 8 | 17 | 0 | 1.21 | 1.30 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | midday | 31 | 1114 (972 / 142) | 2302 | 6 | 11 | 0 | 1.20 | 1.23 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | pm_peak | 43 | 1201 (1052 / 149) | 3783 | 117 | 19 | 24 | 1.17 | 1.30 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | pm_peak | 54 | 803 (729 / 74) | 3219 | 144 | 24 | 30 | 1.19 | 1.30 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | pm_peak | 76 | 858 (770 / 88) | 3221 | 2 | 38 | 0 | 1.20 | 1.20 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | pm_peak | 98 | 1014 (901 / 113) | 3390 | 24 | 49 | 0 | 1.20 | 1.25 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | pm_peak | 76 | 1079 (969 / 110) | 4152 | 8 | 28 | 0 | 1.21 | 1.30 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | pm_peak | 50 | 1172 (1035 / 137) | 4050 | 6 | 18 | 0 | 1.19 | 1.23 |
+| Colby St northbound, left onto Alcatraz Ave westbound | midday | 81 | 1004 (915 / 89) | 2099 | 16 | 80 | 1 | 1.20 | 1.29 |
+| Colby St northbound, right onto Alcatraz Ave eastbound | midday | 20 | 783 (737 / 46) | 1938 | 6 | 20 | 0 | 1.22 | 1.30 |
+| Hillegass Ave northbound, left onto Alcatraz Ave westbound | midday | 27 | 1125 (1045 / 80) | 2233 | 8 | 27 | 0 | 1.18 | 1.29 |
+| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | midday | 33 | 734 (686 / 48) | 1835 | 7 | 33 | 0 | 1.20 | 1.24 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | midday | 47 | 762 (718 / 44) | 1718 | 1 | 24 | 0 | 1.21 | 1.11 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | midday | 61 | 916 (867 / 49) | 1949 | 9 | 30 | 0 | 1.21 | 1.23 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | midday | 47 | 1001 (950 / 51) | 2321 | 6 | 17 | 0 | 1.22 | 1.29 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | midday | 31 | 1047 (982 / 65) | 2226 | 6 | 11 | 0 | 1.20 | 1.23 |
+| Colby St northbound, left onto Alcatraz Ave westbound | pm_peak | 131 | 1052 (961 / 91) | 3701 | 25 | 130 | 1 | 1.20 | 1.30 |
+| Colby St northbound, right onto Alcatraz Ave eastbound | pm_peak | 32 | 815 (766 / 49) | 3289 | 8 | 32 | 0 | 1.22 | 1.30 |
+| Hillegass Ave northbound, left onto Alcatraz Ave westbound | pm_peak | 43 | 1204 (1104 / 100) | 3937 | 9 | 43 | 0 | 1.18 | 1.29 |
+| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | pm_peak | 54 | 760 (715 / 45) | 3102 | 15 | 54 | 0 | 1.20 | 1.24 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | pm_peak | 76 | 800 (761 / 39) | 2943 | 2 | 38 | 0 | 1.21 | 1.19 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | pm_peak | 98 | 953 (890 / 63) | 3386 | 28 | 49 | 0 | 1.20 | 1.24 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | pm_peak | 76 | 1006 (955 / 51) | 3876 | 7 | 28 | 0 | 1.21 | 1.29 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | pm_peak | 50 | 1095 (1012 / 83) | 3888 | 6 | 18 | 0 | 1.19 | 1.23 |
 
 ### Intents of the assumed movements (ASSUMPTION)
 
@@ -567,105 +576,120 @@ An intent names where the cars that make the movement come from and go to (appro
 
 | Movement | Period | Intent | Volume (veh/h) | Candidate flows | Flows kept | Assigned (veh/h) | Taken from plain flows (veh/h) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | am_peak | SR-24 off-ramp traffic using Hillegass Ave to reach Alcatraz Ave west and Telegraph Ave north | 15.5 | 42 | 6 | 15.5 | 15.5 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | am_peak | Telegraph Ave and south-side traffic using Hillegass Ave to reach Alcatraz Ave west | 2.9 | 74 | 74 | 2.9 | 2.9 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | am_peak | Hillegass Ave and side-street residents leaving by Alcatraz Ave west | 23.5 | 34 | 28 | 23.5 | 23.5 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | am_peak | SR-24 off-ramp traffic using Hillegass Ave to reach College Ave and Berkeley | 19.6 | 86 | 4 | 19.6 | 19.6 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | am_peak | Telegraph Ave and south-side traffic using Hillegass Ave to reach College Ave and Berkeley | 3.7 | 135 | 135 | 3.7 | 3.7 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | am_peak | Hillegass Ave and side-street residents leaving by Alcatraz Ave east | 29.7 | 17 | 16 | 29.7 | 24.3 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | am_peak | Telegraph Ave, Alcatraz Ave west and West Berkeley traffic turning onto Hillegass Ave to reach SR-24 | 13.0 | 2 | 1 | 13.0 | 13.0 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | am_peak | College Ave and Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | 20.5 | 77 | 5 | 20.5 | 20.5 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | am_peak | Southbound Telegraph Ave traffic using Colby St to reach SR-24 | 13.9 | 4 | 3 | 13.9 | 13.9 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | am_peak | Alcatraz Ave west, Ashby Ave and West Berkeley traffic using Colby St to reach SR-24 | 16.0 | 70 | 5 | 16.0 | 16.0 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | midday | SR-24 off-ramp traffic using Hillegass Ave to reach Alcatraz Ave west and Telegraph Ave north | 9.9 | 43 | 4 | 9.9 | 9.9 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | midday | Telegraph Ave and south-side traffic using Hillegass Ave to reach Alcatraz Ave west | 1.9 | 80 | 80 | 1.9 | 1.9 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | midday | Hillegass Ave and side-street residents leaving by Alcatraz Ave west | 14.9 | 46 | 4 | 14.9 | 9.9 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | midday | SR-24 off-ramp traffic using Hillegass Ave to reach College Ave and Berkeley | 12.4 | 74 | 4 | 12.4 | 12.4 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | midday | Telegraph Ave and south-side traffic using Hillegass Ave to reach College Ave and Berkeley | 2.3 | 114 | 114 | 2.3 | 2.3 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | midday | Hillegass Ave and side-street residents leaving by Alcatraz Ave east | 18.7 | 17 | 16 | 18.7 | 17.4 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | midday | Telegraph Ave, Alcatraz Ave west and West Berkeley traffic turning onto Hillegass Ave to reach SR-24 | 23.6 | 3 | 2 | 23.6 | 23.6 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | midday | College Ave and Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | 30.4 | 65 | 10 | 30.4 | 30.4 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | midday | Southbound Telegraph Ave traffic using Colby St to reach SR-24 | 8.1 | 5 | 3 | 8.1 | 8.1 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | midday | Alcatraz Ave west, Ashby Ave and West Berkeley traffic using Colby St to reach SR-24 | 9.3 | 58 | 5 | 9.3 | 9.3 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | midday | College Ave and Berkeley traffic turning off Alcatraz Ave onto Colby St to reach SR-24 | 11.2 | 95 | 6 | 11.2 | 11.2 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | pm_peak | SR-24 off-ramp traffic using Hillegass Ave to reach Alcatraz Ave west and Telegraph Ave north | 15.9 | 43 | 6 | 15.9 | 15.9 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | pm_peak | Telegraph Ave and south-side traffic using Hillegass Ave to reach Alcatraz Ave west | 3.0 | 93 | 93 | 3.0 | 3.0 |
-| Hillegass Ave northbound, left onto Alcatraz Ave westbound | pm_peak | Hillegass Ave and side-street residents leaving by Alcatraz Ave west | 24.1 | 48 | 18 | 24.1 | 24.1 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | pm_peak | SR-24 off-ramp traffic using Hillegass Ave to reach College Ave and Berkeley | 20.0 | 74 | 5 | 20.0 | 20.0 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | pm_peak | Telegraph Ave and south-side traffic using Hillegass Ave to reach College Ave and Berkeley | 3.8 | 128 | 128 | 3.8 | 3.8 |
-| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | pm_peak | Hillegass Ave and side-street residents leaving by Alcatraz Ave east | 30.2 | 14 | 12 | 30.2 | 19.1 |
+| Colby St northbound, left onto Alcatraz Ave westbound | am_peak | All traffic that can make the movement, shares not derived from a withheld count | 78.0 | 143 | 15 | 78.0 | 78.0 |
+| Hillegass Ave northbound, left onto Alcatraz Ave westbound | am_peak | All traffic that can make the movement, shares not derived from a withheld count | 42.0 | 130 | 9 | 42.0 | 42.0 |
+| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | am_peak | All traffic that can make the movement, shares not derived from a withheld count | 53.0 | 214 | 19 | 53.0 | 53.0 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | am_peak | Telegraph Ave, Alcatraz Ave west and West Berkeley traffic turning onto Hillegass Ave to reach SR-24 | 13.0 | 5 | 1 | 13.0 | 13.0 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | am_peak | College Ave and Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | 20.5 | 102 | 4 | 20.5 | 20.5 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | am_peak | Southbound Telegraph Ave traffic using Colby St to reach SR-24 | 13.9 | 4 | 2 | 13.9 | 13.9 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | am_peak | Alcatraz Ave west, Ashby Ave and West Berkeley traffic using Colby St to reach SR-24 | 16.0 | 80 | 5 | 16.0 | 16.0 |
+| Colby St northbound, left onto Alcatraz Ave westbound | midday | All traffic that can make the movement, shares not derived from a withheld count | 81.2 | 159 | 16 | 81.2 | 81.2 |
+| Colby St northbound, right onto Alcatraz Ave eastbound | midday | All traffic that can make the movement, shares not derived from a withheld count | 19.8 | 228 | 6 | 19.8 | 19.8 |
+| Hillegass Ave northbound, left onto Alcatraz Ave westbound | midday | All traffic that can make the movement, shares not derived from a withheld count | 26.7 | 138 | 8 | 26.7 | 26.7 |
+| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | midday | All traffic that can make the movement, shares not derived from a withheld count | 33.5 | 231 | 7 | 33.5 | 33.5 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | midday | Telegraph Ave, Alcatraz Ave west and West Berkeley traffic turning onto Hillegass Ave to reach SR-24 | 23.6 | 6 | 1 | 23.6 | 23.6 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | midday | College Ave and Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | 30.4 | 90 | 9 | 30.4 | 30.4 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | midday | Southbound Telegraph Ave traffic using Colby St to reach SR-24 | 8.1 | 5 | 2 | 8.1 | 8.1 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | midday | Alcatraz Ave west, Ashby Ave and West Berkeley traffic using Colby St to reach SR-24 | 9.3 | 77 | 4 | 9.3 | 9.3 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | midday | College Ave and Berkeley traffic turning off Alcatraz Ave onto Colby St to reach SR-24 | 11.2 | 126 | 6 | 11.2 | 11.2 |
+| Colby St northbound, left onto Alcatraz Ave westbound | pm_peak | All traffic that can make the movement, shares not derived from a withheld count | 131.0 | 160 | 25 | 131.0 | 131.0 |
+| Colby St northbound, right onto Alcatraz Ave eastbound | pm_peak | All traffic that can make the movement, shares not derived from a withheld count | 32.0 | 237 | 8 | 32.0 | 32.0 |
+| Hillegass Ave northbound, left onto Alcatraz Ave westbound | pm_peak | All traffic that can make the movement, shares not derived from a withheld count | 43.0 | 144 | 9 | 43.0 | 43.0 |
+| Hillegass Ave northbound, right onto Alcatraz Ave eastbound | pm_peak | All traffic that can make the movement, shares not derived from a withheld count | 54.0 | 233 | 15 | 54.0 | 54.0 |
 | Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound | pm_peak | Telegraph Ave, Alcatraz Ave west and West Berkeley traffic turning onto Hillegass Ave to reach SR-24 | 38.0 | 3 | 2 | 38.0 | 38.0 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | pm_peak | College Ave and Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | 49.0 | 72 | 24 | 49.0 | 49.0 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | pm_peak | Southbound Telegraph Ave traffic using Colby St to reach SR-24 | 13.0 | 6 | 3 | 13.0 | 13.0 |
-| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | pm_peak | Alcatraz Ave west, Ashby Ave and West Berkeley traffic using Colby St to reach SR-24 | 15.0 | 45 | 5 | 15.0 | 15.0 |
-| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | pm_peak | College Ave and Berkeley traffic turning off Alcatraz Ave onto Colby St to reach SR-24 | 18.0 | 105 | 6 | 18.0 | 18.0 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound | pm_peak | College Ave and Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | 49.0 | 78 | 28 | 49.0 | 49.0 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | pm_peak | Southbound Telegraph Ave traffic using Colby St to reach SR-24 | 13.0 | 5 | 2 | 13.0 | 13.0 |
+| Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound | pm_peak | Alcatraz Ave west, Ashby Ave and West Berkeley traffic using Colby St to reach SR-24 | 15.0 | 51 | 5 | 15.0 | 15.0 |
+| Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound | pm_peak | College Ave and Berkeley traffic turning off Alcatraz Ave onto Colby St to reach SR-24 | 18.0 | 111 | 6 | 18.0 | 18.0 |
 
-Hillegass Ave northbound, left onto Alcatraz Ave westbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 60 flows, 95.6 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+Colby St northbound, left onto Alcatraz Ave westbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 28 flows, 38.0 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
 
-Hillegass Ave northbound, left onto Alcatraz Ave westbound, am_peak: largest origins (unnamed) (602) 9, (unnamed) (1719) 7, 62nd Street (1086) 4, 63rd Street (1089) 4, Florio Street (1080) 3, Colby Street (1070) 2; largest destinations Ward Street (943) 17, San Pablo Avenue (179) 6, San Pablo Avenue (74) 4, Ashby Avenue (265) 4, Alcatraz Avenue (184) 4, Marshall Street (40) 2.
+Colby St northbound, left onto Alcatraz Ave westbound, am_peak: largest origins (unnamed) (602) 32, Telegraph Avenue (763) 21, (unnamed) (1719) 13, Market Street (275) 6, Broadway (974) 1, Miles Avenue (637) 1; largest destinations Ward Street (943) 57, Ashby Avenue (265) 7, Shattuck Avenue (953) 4, Alcatraz Avenue (184) 3, Florence Street (882) 1, Martin Luther King Junior Way (577) 1.
 
-Hillegass Ave northbound, right onto Alcatraz Ave eastbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 5 flows, 5.7 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+Colby St northbound, right onto Alcatraz Ave eastbound, am_peak: counted 23 veh/h, below the count fit's minimum of 25 veh/h for a turning movement, so the fit has no station for it and no trips are assigned to it in this period.
 
-Hillegass Ave northbound, right onto Alcatraz Ave eastbound, am_peak: largest origins (unnamed) (602) 20, 62nd Street (786) 5, McAuley Street (829) 5, North Street (821) 4, 61st Street (1085) 4, McAuley Street (831) 2; largest destinations Tunnel Road (1717) 13, Claremont Avenue (1756) 10, College Avenue (1219) 7, Claremont Boulevard (1398) 6, Tunnel Road (1548) 5, Lewiston Avenue (1192) 4.
+Hillegass Ave northbound, left onto Alcatraz Ave westbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 40 flows, 75.0 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 49 flows, 86.1 veh/h after the intent carve, cut to 13.0 veh/h so that the turn is no more than its count.
+Hillegass Ave northbound, left onto Alcatraz Ave westbound, am_peak: largest origins (unnamed) (602) 21, (unnamed) (1719) 17, Market Street (275) 4; largest destinations Ward Street (943) 29, Ashby Avenue (265) 4, San Pablo Avenue (179) 4, Shattuck Avenue (953) 2, Alcatraz Avenue (184) 2, Florence Street (882) 1.
+
+Hillegass Ave northbound, right onto Alcatraz Ave eastbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 1 flows, 2.0 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+
+Hillegass Ave northbound, right onto Alcatraz Ave eastbound, am_peak: largest origins (unnamed) (602) 40, Market Street (275) 7, Telegraph Avenue (763) 5, (unnamed) (1719) 1; largest destinations Claremont Avenue (1756) 17, College Avenue (1219) 10, Claremont Boulevard (1398) 9, Lewiston Avenue (1192) 7, Woolsey Street (1216) 1, Webster Street (964) 1.
+
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 30 flows, 41.8 veh/h after the intent carve, cut to 13.0 veh/h so that the turn is no more than its count.
 
 Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, am_peak: largest origins Ward Street (943) 13; largest destinations (unnamed) (675) 13.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 5 flows, 6.8 veh/h after the intent carve, cut to 6.8 veh/h so that the turn is no more than its count.
+Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 3 flows, 2.3 veh/h after the intent carve, cut to 2.3 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, am_peak: largest origins Claremont Avenue (1756) 7, College Avenue (1219) 5, Lewiston Avenue (1192) 4, Claremont Boulevard (1398) 4; largest destinations (unnamed) (675) 20, (unnamed) (1726) 1.
+Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, am_peak: largest origins Claremont Avenue (1756) 8, College Avenue (1219) 5, Claremont Boulevard (1398) 4, Lewiston Avenue (1192) 3; largest destinations (unnamed) (675) 21.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 48 flows, 290.5 veh/h after the intent carve, cut to 51.2 veh/h so that the turn is no more than its count.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, am_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 31 flows, 247.6 veh/h after the intent carve, cut to 51.2 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, am_peak: largest origins Ward Street (943) 14, Shattuck Avenue (952) 6, Ashby Avenue (265) 6, Alcatraz Avenue (184) 3; largest destinations (unnamed) (675) 16, (unnamed) (1674) 7, (unnamed) (1726) 7.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, am_peak: largest origins Ward Street (943) 14, Shattuck Avenue (952) 6, Ashby Avenue (265) 6, Alcatraz Avenue (184) 3; largest destinations (unnamed) (675) 18, (unnamed) (1726) 7, (unnamed) (1674) 5.
 
 Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, am_peak: counted 18 veh/h, below the count fit's minimum of 25 veh/h for a turning movement, so the fit has no station for it and no trips are assigned to it in this period.
 
-Hillegass Ave northbound, left onto Alcatraz Ave westbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 62 flows, 83.9 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+Colby St northbound, left onto Alcatraz Ave westbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 26 flows, 28.1 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
 
-Hillegass Ave northbound, left onto Alcatraz Ave westbound, midday: largest origins (unnamed) (602) 7, Florio Street (1080) 5, 63rd Street (793) 4, (unnamed) (1719) 3, 63rd Street (794) 3, 63rd Street (1089) 3; largest destinations Ashby Avenue (265) 9, Ward Street (943) 8, Doyle Street (26) 5, San Pablo Avenue (74) 3, San Pablo Avenue (179) 1, Alcatraz Avenue (184) 0.
+Colby St northbound, left onto Alcatraz Ave westbound, midday: largest origins (unnamed) (602) 29, Telegraph Avenue (763) 20, (unnamed) (1719) 11, Broadway (974) 7, Market Street (275) 5, Martin Luther King Junior Way (276) 3; largest destinations Ward Street (943) 58, Ashby Avenue (265) 12, Shattuck Avenue (953) 3, Alcatraz Avenue (184) 3, Martin Luther King Junior Way (577) 2, San Pablo Avenue (179) 1.
 
-Hillegass Ave northbound, right onto Alcatraz Ave eastbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 2 flows, 2.0 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+Colby St northbound, right onto Alcatraz Ave eastbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 4 flows, 7.7 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
 
-Hillegass Ave northbound, right onto Alcatraz Ave eastbound, midday: largest origins (unnamed) (602) 12, 61st Street (1085) 5, Florio Street (1080) 3, 63rd Street (1089) 3, 62nd Street (786) 2, 62nd Street (1086) 2; largest destinations Claremont Avenue (1756) 7, Tunnel Road (1717) 6, College Avenue (1219) 5, Tunnel Road (1548) 5, Claremont Boulevard (1398) 4, Lewiston Avenue (1192) 3.
+Colby St northbound, right onto Alcatraz Ave eastbound, midday: largest origins (unnamed) (602) 18, Market Street (275) 2; largest destinations Claremont Avenue (1756) 8, College Avenue (1219) 4, Lewiston Avenue (1192) 3, 66th Street (886) 3, 65th Street (869) 3.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 40 flows, 55.6 veh/h after the intent carve, cut to 23.6 veh/h so that the turn is no more than its count.
+Hillegass Ave northbound, left onto Alcatraz Ave westbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 51 flows, 68.8 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, midday: largest origins Ward Street (943) 23, Florence Street (882) 1; largest destinations (unnamed) (675) 24.
+Hillegass Ave northbound, left onto Alcatraz Ave westbound, midday: largest origins (unnamed) (602) 13, (unnamed) (1719) 10, Market Street (275) 2, Martin Luther King Junior Way (276) 1; largest destinations Ward Street (943) 20, Ashby Avenue (265) 2, San Pablo Avenue (179) 2, Shattuck Avenue (953) 1, Alcatraz Avenue (184) 1.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 6 flows, 3.4 veh/h after the intent carve, cut to 3.4 veh/h so that the turn is no more than its count.
+Hillegass Ave northbound, right onto Alcatraz Ave eastbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 2 flows, 2.2 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, midday: largest origins Claremont Avenue (1756) 9, Lewiston Avenue (1192) 6, College Avenue (1219) 6, Claremont Boulevard (1398) 5, Benvenue Avenue (1178) 1, Palm Court (1225) 1; largest destinations (unnamed) (675) 29, (unnamed) (1726) 1.
+Hillegass Ave northbound, right onto Alcatraz Ave eastbound, midday: largest origins (unnamed) (602) 27, Market Street (275) 4, Telegraph Avenue (763) 2; largest destinations Claremont Avenue (1756) 15, Claremont Boulevard (1398) 7, College Avenue (1219) 6, Lewiston Avenue (1192) 4.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 44 flows, 216.5 veh/h after the intent carve, cut to 29.8 veh/h so that the turn is no more than its count.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 25 flows, 24.6 veh/h after the intent carve, cut to 23.6 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, midday: largest origins Ward Street (943) 8, Shattuck Avenue (952) 4, Ashby Avenue (265) 3, Alcatraz Avenue (184) 2; largest destinations (unnamed) (675) 10, (unnamed) (1674) 4, (unnamed) (1726) 4.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, midday: largest origins Ward Street (943) 24; largest destinations (unnamed) (675) 24.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 15 flows, 20.7 veh/h after the intent carve, cut to 19.8 veh/h so that the turn is no more than its count.
+Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 2 flows, 1.9 veh/h after the intent carve, cut to 1.9 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, midday: largest origins Claremont Avenue (1756) 3, College Avenue (1219) 2, 66th Street (886) 2, 65th Street (869) 2, Claremont Boulevard (1398) 2, Lewiston Avenue (1192) 2; largest destinations (unnamed) (675) 11.
+Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, midday: largest origins Claremont Avenue (1756) 9, College Avenue (1219) 6, Lewiston Avenue (1192) 5, Claremont Boulevard (1398) 5, Woolsey Street (1216) 1, Benvenue Avenue (1178) 1; largest destinations (unnamed) (675) 29, (unnamed) (1726) 1.
 
-Hillegass Ave northbound, left onto Alcatraz Ave westbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 68 flows, 151.7 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 28 flows, 184.8 veh/h after the intent carve, cut to 29.8 veh/h so that the turn is no more than its count.
 
-Hillegass Ave northbound, left onto Alcatraz Ave westbound, pm_peak: largest origins (unnamed) (602) 9, 63rd Street (1089) 7, (unnamed) (1719) 6, 62nd Street (1086) 4, 61st Street (1085) 3, Florio Street (1080) 2; largest destinations Ward Street (943) 12, San Pablo Avenue (179) 5, Sacramento Street (253) 5, Ashby Avenue (265) 5, San Pablo Avenue (74) 3, California Street (545) 3.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, midday: largest origins Ward Street (943) 8, Shattuck Avenue (952) 5, Ashby Avenue (265) 4, Alcatraz Avenue (184) 1; largest destinations (unnamed) (675) 11, (unnamed) (1726) 3, (unnamed) (1674) 3.
 
-Hillegass Ave northbound, right onto Alcatraz Ave eastbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 2 flows, 3.3 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, midday: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 8 flows, 11.9 veh/h after the intent carve, cut to 11.9 veh/h so that the turn is no more than its count.
 
-Hillegass Ave northbound, right onto Alcatraz Ave eastbound, pm_peak: largest origins (unnamed) (602) 19, 61st Street (1085) 8, McAuley Street (828) 6, 63rd Street (1089) 5, Florio Street (1080) 5, 61st Street (842) 3; largest destinations Claremont Boulevard (1398) 10, Tunnel Road (1717) 9, Tunnel Road (1548) 9, Claremont Avenue (1756) 8, College Avenue (1219) 5, Lewiston Avenue (1192) 5.
+Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, midday: largest origins Claremont Avenue (1756) 3, College Avenue (1219) 2, Claremont Boulevard (1398) 2, 66th Street (886) 2, 65th Street (869) 1, Lewiston Avenue (1192) 1; largest destinations (unnamed) (675) 11.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 42 flows, 92.7 veh/h after the intent carve, cut to 38.0 veh/h so that the turn is no more than its count.
+Colby St northbound, left onto Alcatraz Ave westbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 24 flows, 42.9 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+
+Colby St northbound, left onto Alcatraz Ave westbound, pm_peak: largest origins (unnamed) (602) 41, Telegraph Avenue (763) 31, Broadway (974) 18, (unnamed) (1719) 16, Market Street (275) 7, Martin Luther King Junior Way (276) 6; largest destinations Ward Street (943) 89, Ashby Avenue (265) 26, Martin Luther King Junior Way (577) 4, Alcatraz Avenue (184) 4, Shattuck Avenue (953) 4, Florence Street (882) 1.
+
+Colby St northbound, right onto Alcatraz Ave eastbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 5 flows, 10.5 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+
+Colby St northbound, right onto Alcatraz Ave eastbound, pm_peak: largest origins (unnamed) (602) 26, Market Street (275) 2, Telegraph Avenue (763) 2, Adeline Street (288) 1; largest destinations Claremont Avenue (1756) 15, College Avenue (1219) 6, Lewiston Avenue (1192) 4, 66th Street (886) 4, 65th Street (869) 4.
+
+Hillegass Ave northbound, left onto Alcatraz Ave westbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 49 flows, 112.0 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+
+Hillegass Ave northbound, left onto Alcatraz Ave westbound, pm_peak: largest origins (unnamed) (602) 20, (unnamed) (1719) 15, Market Street (275) 4, Martin Luther King Junior Way (276) 3, Broadway (974) 2; largest destinations Ward Street (943) 33, Ashby Avenue (265) 4, San Pablo Avenue (179) 3, Alcatraz Avenue (184) 2, Shattuck Avenue (953) 2.
+
+Hillegass Ave northbound, right onto Alcatraz Ave eastbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 1 flows, 2.4 veh/h after the intent carve, cut to 0.0 veh/h so that the turn is no more than its count.
+
+Hillegass Ave northbound, right onto Alcatraz Ave eastbound, pm_peak: largest origins (unnamed) (602) 37, Market Street (275) 7, Telegraph Avenue (763) 6, Adeline Street (288) 2, Martin Luther King Junior Way (276) 2, (unnamed) (1719) 1; largest destinations Claremont Avenue (1756) 22, College Avenue (1219) 12, Claremont Boulevard (1398) 11, Lewiston Avenue (1192) 7, Dana Street (918) 2, Palm Court (1225) 1.
+
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 17 flows, 31.7 veh/h after the intent carve, cut to 31.7 veh/h so that the turn is no more than its count.
 
 Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Hillegass Ave southbound, pm_peak: largest origins Ward Street (943) 37, Florence Street (882) 1; largest destinations (unnamed) (675) 38.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 1 flows, 2.2 veh/h after the intent carve, cut to 2.2 veh/h so that the turn is no more than its count.
+Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 1 flows, 1.8 veh/h after the intent carve, cut to 1.8 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, pm_peak: largest origins Claremont Avenue (1756) 10, Lewiston Avenue (1192) 8, College Avenue (1219) 7, Claremont Boulevard (1398) 6, Benvenue Avenue (1178) 1, Regent Street (1168) 1; largest destinations (unnamed) (675) 47, (unnamed) (1726) 2.
+Alcatraz Ave westbound (from the College Ave side), left onto Hillegass Ave southbound, pm_peak: largest origins Claremont Avenue (1756) 9, Lewiston Avenue (1192) 6, College Avenue (1219) 6, Claremont Boulevard (1398) 5, Hillegass Avenue (1180) 1, Regent Street (1168) 1; largest destinations (unnamed) (675) 48, (unnamed) (1726) 1.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 51 flows, 357.5 veh/h after the intent carve, cut to 48.0 veh/h so that the turn is no more than its count.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 26 flows, 283.4 veh/h after the intent carve, cut to 48.0 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, pm_peak: largest origins Ward Street (943) 13, Shattuck Avenue (952) 7, Ashby Avenue (265) 5, Alcatraz Avenue (184) 3; largest destinations (unnamed) (675) 16, (unnamed) (1674) 6, (unnamed) (1726) 6.
+Alcatraz Ave eastbound (from the Telegraph Ave side), right onto Colby St southbound, pm_peak: largest origins Ward Street (943) 13, Shattuck Avenue (952) 7, Ashby Avenue (265) 5, Alcatraz Avenue (184) 3; largest destinations (unnamed) (675) 18, (unnamed) (1726) 6, (unnamed) (1674) 4.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 6 flows, 17.2 veh/h after the intent carve, cut to 17.2 veh/h so that the turn is no more than its count.
+Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, pm_peak: natural flows (plain flows whose best route makes this turn, within 1.05 of it, ASSUMPTION): 5 flows, 16.2 veh/h after the intent carve, cut to 16.2 veh/h so that the turn is no more than its count.
 
-Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, pm_peak: largest origins Claremont Avenue (1756) 4, College Avenue (1219) 3, 66th Street (886) 3, Lewiston Avenue (1192) 3, 65th Street (869) 3, Claremont Boulevard (1398) 3; largest destinations (unnamed) (675) 18.
+Alcatraz Ave westbound (from the College Ave side), left onto Colby St southbound, pm_peak: largest origins Claremont Avenue (1756) 5, College Avenue (1219) 3, Claremont Boulevard (1398) 3, 66th Street (886) 3, Lewiston Avenue (1192) 3, 65th Street (869) 2; largest destinations (unnamed) (675) 18.
