@@ -1660,7 +1660,7 @@
     "simulator": {
       "dirty": false,
       "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
-      "revision": "1cd4eb61b192977cba960af53a16d0718a56ec37",
+      "revision": "dbc2cc24880336b176d660408b616e3cfe6c7b34",
       "version": "0.1.0"
     }
   },
@@ -2566,7 +2566,7 @@
     "cyclist": {
       "encounters": 3316,
       "endpoint": "MAIS3+F",
-      "meanSeverity": 0.07965139695881245,
+      "meanSeverity": 0.0796513969642036,
       "passes": {
         "count": 1903,
         "meanVehicleSpeed": 8.761418555749405
