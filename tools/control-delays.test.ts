@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -33,7 +33,8 @@ describe('measured control delay in the static assignment', () => {
     const a = buildGraph(nodes, links, [], 'pm');
     const b = buildGraph(nodes, links, [], 'pm', undefined, Float64Array.of(35, NaN, NaN, NaN));
     const mv = (g: typeof a, from: number) => g.mvCost[g.mvStart[from]];
-    expect(mv(b, 0) - mv(a, 0)).toBeCloseTo(35 - 10);
+    const signalS: number = JSON.parse(readFileSync(new URL('../crates/sim/data/node-delays.json', import.meta.url), 'utf8')).signal;
+    expect(mv(b, 0) - mv(a, 0)).toBeCloseTo(35 - signalS);
     expect(mv(b, 1)).toBe(mv(a, 1));
     expect(mv(b, 2)).toBe(mv(a, 2));
   });
