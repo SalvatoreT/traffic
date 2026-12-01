@@ -9,7 +9,7 @@ Seeds are the fixed list above, none chosen; each run is 60 minutes from the sam
 | Cars cleared from gridlock near the study area (judged zone) | mean per hour below 1.00 | 0.00 (min 0.00, max 0.00) | yes |
 | Entry backlog | below 2.0% in at least 90% of seeds | 10 of 10 seeds | yes |
 | Runaway growth | no seed adds more than 2.0 points of backlog in the second half | none | yes |
-| Arterial speed | mean above 4.0 m/s | 10.05 m/s | yes |
+| Arterial speed | mean above 4.0 m/s | 10.12 m/s | yes |
 
 **Verdict: stable.** Old rule (zero removals, backlog under 2%, speed above 4 m/s, every seed): 10 of 10 seeds pass.
 
@@ -19,70 +19,70 @@ Seeds are the fixed list above, none chosen; each run is 60 minutes from the sam
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | health | gridlock removals | vehicles | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
 | health | gridlock removals per hour | veh/h | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
-| health | entry backlog | % of spawned | 0.01 | 0.01 | 0.00 | 0.03 | 0.01 to 0.02 |
-| health | backlog growth in the second half of the run | points of spawned | 0.00 | 0.01 | -0.01 | 0.02 | -0.00 to 0.01 |
-| health | completed trips | trips | 16388.80 | 143.35 | 16097.00 | 16595.00 | 16286.26 to 16491.34 |
-| health | arterial mean speed | m/s | 10.05 | 0.03 | 10.00 | 10.09 | 10.03 to 10.07 |
-| health | arterial mean speed, last 15 min | m/s | 10.08 | 0.08 | 9.95 | 10.23 | 10.02 to 10.14 |
-| junction recovery | courtesy admissions per hour | veh/h | 17.50 | 4.25 | 12.00 | 25.00 | 14.46 to 20.54 |
-| junction recovery | yield fallback admissions per hour | veh/h | 7.50 | 2.84 | 3.00 | 11.00 | 5.47 to 9.53 |
+| health | entry backlog | % of spawned | 0.01 | 0.01 | 0.00 | 0.02 | 0.00 to 0.01 |
+| health | backlog growth in the second half of the run | points of spawned | -0.00 | 0.01 | -0.02 | 0.01 | -0.01 to 0.01 |
+| health | completed trips | trips | 16372.50 | 84.72 | 16226.00 | 16513.00 | 16311.90 to 16433.10 |
+| health | arterial mean speed | m/s | 10.12 | 0.04 | 10.07 | 10.18 | 10.10 to 10.15 |
+| health | arterial mean speed, last 15 min | m/s | 10.11 | 0.11 | 9.96 | 10.31 | 10.03 to 10.19 |
+| junction recovery | courtesy admissions per hour | veh/h | 14.00 | 2.58 | 10.00 | 18.00 | 12.15 to 15.85 |
+| junction recovery | yield fallback admissions per hour | veh/h | 5.20 | 2.25 | 2.00 | 8.00 | 3.59 to 6.81 |
 | junction recovery | conflict bypass admissions per hour | veh/h | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
 | junction recovery | vehicles removed while held in a node, per hour | veh/h | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
 | gridlock by place | cars cleared from gridlock per hour, judged (near the study area, and far ones whose chain reaches it) | veh/h | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
 | gridlock by place | cars cleared from gridlock per hour, near the study area | veh/h | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
 | gridlock by place | cars cleared from gridlock per hour, farther out | veh/h | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
 | gridlock by place | cars cleared from gridlock per hour, farther out with a chain into the judged zone | veh/h | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 to 0.00 |
-| gridlock by place | trips waiting at origins in the judged zone at the end | trips | 0.80 | 1.32 | 0.00 | 4.00 | -0.14 to 1.74 |
-| cut-through | local vehicle-miles, surface gates to the freeway | veh-miles | 23.21 | 3.11 | 18.62 | 27.55 | 20.98 to 25.44 |
-| cut-through | share of local vehicle-miles, surface gates to the freeway | % | 9.0 | 1.1 | 7.0 | 10.5 | 8.3 to 9.8 |
-| cut-through | local vehicle-miles, freeway to the surface gates | veh-miles | 20.28 | 3.30 | 16.52 | 25.74 | 17.92 to 22.64 |
-| cut-through | share of local vehicle-miles, freeway to the surface gates | % | 7.9 | 1.3 | 6.3 | 10.1 | 7.0 to 8.9 |
-| bypass | corridor trips using the bypass, Hillegass Avenue vs College Avenue N | trips | 28.30 | 3.77 | 22.00 | 36.00 | 25.60 to 31.00 |
-| bypass | corridor trips, Hillegass Avenue vs College Avenue N | trips | 847.80 | 31.11 | 805.00 | 896.00 | 825.55 to 870.05 |
-| bypass | corridor trips using the bypass, Hillegass Avenue vs College Avenue S | trips | 39.30 | 6.68 | 29.00 | 49.00 | 34.52 to 44.08 |
-| bypass | corridor trips, Hillegass Avenue vs College Avenue S | trips | 911.10 | 22.18 | 870.00 | 940.00 | 895.23 to 926.97 |
-| headline share | Hillegass Avenue NB from freeway | % | 52.1 | 4.2 | 46.3 | 58.1 | 49.1 to 55.1 |
-| share | Hillegass Avenue NB to Benvenue Avenue | % | 3.6 | 2.0 | 0.9 | 6.5 | 2.2 to 5.0 |
-| share | Hillegass Avenue NB to College Avenue | % | 14.1 | 2.4 | 10.4 | 17.6 | 12.4 to 15.8 |
-| share | Hillegass Avenue NB to Alcatraz Avenue WB | % | 34.3 | 3.5 | 28.7 | 40.7 | 31.7 to 36.8 |
-| headline share | Colby Street NB from freeway | % | 50.6 | 6.0 | 42.1 | 58.1 | 46.4 to 54.9 |
-| share | Colby Street NB to Alcatraz Avenue WB | % | 49.0 | 2.8 | 45.5 | 54.5 | 47.0 to 51.0 |
-| share | Colby Street NB to Telegraph Avenue | % | 38.7 | 3.5 | 34.6 | 44.8 | 36.2 to 41.2 |
-| share | Colby Street NB to College Avenue | % | 4.1 | 2.3 | 0.6 | 6.5 | 2.4 to 5.7 |
-| share | Hillegass Avenue SB from Alcatraz Avenue WB | % | 34.3 | 4.5 | 26.4 | 42.1 | 31.1 to 37.5 |
-| share | Hillegass Avenue SB from Benvenue Avenue | % | 3.8 | 2.1 | 0.8 | 8.8 | 2.3 to 5.3 |
-| share | Hillegass Avenue SB from College Avenue | % | 19.8 | 2.5 | 16.1 | 24.4 | 18.0 to 21.6 |
-| headline share | Hillegass Avenue SB to freeway | % | 49.3 | 2.2 | 46.4 | 52.4 | 47.7 to 50.9 |
-| share | Colby Street SB from Alcatraz Avenue EB | % | 20.6 | 4.0 | 13.8 | 27.3 | 17.8 to 23.5 |
-| share | Colby Street SB from Alcatraz Avenue WB | % | 19.1 | 5.0 | 12.0 | 27.5 | 15.5 to 22.7 |
-| share | Colby Street SB from Telegraph Avenue | % | 16.8 | 4.0 | 11.2 | 24.0 | 14.0 to 19.6 |
-| headline share | Colby Street SB to freeway | % | 43.4 | 4.7 | 35.9 | 49.7 | 40.0 to 46.7 |
-| share | Colby Street SB to Forest Street | % | 16.1 | 2.7 | 11.7 | 19.7 | 14.1 to 18.0 |
-| ramp share | onto freeway via College Avenue | % | 19.4 | 2.3 | 16.7 | 23.6 | 17.8 to 21.0 |
-| ramp share | onto freeway via Hillegass Avenue | % | 16.6 | 1.7 | 13.3 | 18.9 | 15.4 to 17.8 |
-| ramp share | onto freeway via Martin Street | % | 15.6 | 2.5 | 12.0 | 20.1 | 13.8 to 17.3 |
-| ramp share | onto freeway via Colby Street | % | 13.8 | 1.6 | 10.8 | 16.1 | 12.6 to 15.0 |
-| ramp share | onto freeway via Telegraph Avenue north of Alcatraz Avenue | % | 11.1 | 2.1 | 7.9 | 15.2 | 9.6 to 12.6 |
-| ramp share | onto freeway via Benvenue Avenue | % | 4.2 | 1.0 | 2.8 | 5.6 | 3.5 to 4.9 |
-| ramp share | from freeway via College Avenue | % | 8.9 | 1.6 | 5.5 | 11.5 | 7.7 to 10.0 |
-| ramp share | from freeway via Martin Street | % | 13.8 | 1.8 | 11.8 | 17.0 | 12.5 to 15.0 |
-| ramp share | from freeway via Colby Street | % | 11.0 | 1.7 | 9.1 | 14.1 | 9.8 to 12.2 |
-| ramp share | from freeway via Hillegass Avenue | % | 8.8 | 1.4 | 7.2 | 11.9 | 7.8 to 9.8 |
-| ramp share | from freeway via Benvenue Avenue | % | 2.7 | 0.9 | 1.3 | 4.4 | 2.1 to 3.4 |
-| corridor flow | Telegraph N median link flow | veh/h | 663.36 | 44.68 | 591.60 | 729.60 | 631.40 to 695.32 |
-| corridor flow | Telegraph S median link flow | veh/h | 613.56 | 33.50 | 541.20 | 656.40 | 589.60 to 637.52 |
-| corridor flow | College N median link flow | veh/h | 209.04 | 23.67 | 183.60 | 259.20 | 192.11 to 225.97 |
-| corridor flow | College S median link flow | veh/h | 486.12 | 35.41 | 403.20 | 532.80 | 460.79 to 511.45 |
-| corridor flow | Claremont N median link flow | veh/h | 309.12 | 16.83 | 280.80 | 331.20 | 297.08 to 321.16 |
-| corridor flow | Claremont S median link flow | veh/h | 206.64 | 24.11 | 168.00 | 241.20 | 189.40 to 223.88 |
-| corridor flow | Alcatraz E median link flow | veh/h | 359.04 | 18.25 | 327.60 | 387.60 | 345.99 to 372.09 |
-| corridor flow | Alcatraz W median link flow | veh/h | 239.28 | 13.87 | 213.60 | 256.80 | 229.36 to 249.20 |
-| corridor flow | Hillegass N median link flow | veh/h | 70.20 | 7.23 | 57.60 | 81.60 | 65.03 to 75.37 |
-| corridor flow | Hillegass S median link flow | veh/h | 74.64 | 9.89 | 56.40 | 88.80 | 67.56 to 81.72 |
-| corridor flow | Colby N median link flow | veh/h | 77.64 | 10.72 | 62.40 | 94.80 | 69.97 to 85.31 |
-| corridor flow | Colby S median link flow | veh/h | 84.12 | 8.05 | 72.00 | 94.80 | 78.36 to 89.88 |
-| corridor flow | Martin E median link flow | veh/h | 83.52 | 13.27 | 63.60 | 112.80 | 74.03 to 93.01 |
-| corridor flow | Martin W median link flow | veh/h | 113.88 | 15.94 | 96.00 | 140.40 | 102.47 to 125.29 |
+| gridlock by place | trips waiting at origins in the judged zone at the end | trips | 0.30 | 0.67 | 0.00 | 2.00 | -0.18 to 0.78 |
+| cut-through | local vehicle-miles, surface gates to the freeway | veh-miles | 27.66 | 4.06 | 23.03 | 34.23 | 24.75 to 30.56 |
+| cut-through | share of local vehicle-miles, surface gates to the freeway | % | 10.5 | 1.5 | 8.8 | 13.0 | 9.4 to 11.6 |
+| cut-through | local vehicle-miles, freeway to the surface gates | veh-miles | 22.54 | 2.64 | 18.08 | 27.45 | 20.65 to 24.43 |
+| cut-through | share of local vehicle-miles, freeway to the surface gates | % | 8.5 | 0.9 | 7.3 | 10.0 | 7.9 to 9.1 |
+| bypass | corridor trips using the bypass, Hillegass Avenue vs College Avenue N | trips | 26.40 | 3.69 | 22.00 | 30.00 | 23.76 to 29.04 |
+| bypass | corridor trips, Hillegass Avenue vs College Avenue N | trips | 955.30 | 29.31 | 918.00 | 1011.00 | 934.33 to 976.27 |
+| bypass | corridor trips using the bypass, Hillegass Avenue vs College Avenue S | trips | 38.30 | 5.21 | 30.00 | 46.00 | 34.57 to 42.03 |
+| bypass | corridor trips, Hillegass Avenue vs College Avenue S | trips | 1033.00 | 42.09 | 964.00 | 1110.00 | 1002.89 to 1063.11 |
+| headline share | Hillegass Avenue NB from freeway | % | 48.7 | 4.3 | 42.1 | 55.3 | 45.6 to 51.8 |
+| share | Hillegass Avenue NB to Benvenue Avenue | % | 5.8 | 1.3 | 4.0 | 7.8 | 4.9 to 6.7 |
+| share | Hillegass Avenue NB to College Avenue | % | 17.4 | 2.4 | 14.2 | 21.9 | 15.6 to 19.1 |
+| share | Hillegass Avenue NB to Alcatraz Avenue WB | % | 30.3 | 3.6 | 25.5 | 35.5 | 27.6 to 32.9 |
+| headline share | Colby Street NB from freeway | % | 45.3 | 4.5 | 40.4 | 53.3 | 42.1 to 48.5 |
+| share | Colby Street NB to Alcatraz Avenue WB | % | 50.9 | 3.8 | 45.7 | 58.4 | 48.2 to 53.6 |
+| share | Colby Street NB to Telegraph Avenue | % | 39.1 | 3.2 | 34.2 | 44.6 | 36.8 to 41.4 |
+| share | Colby Street NB to College Avenue | % | 10.9 | 1.8 | 8.6 | 15.1 | 9.6 to 12.2 |
+| share | Hillegass Avenue SB from Alcatraz Avenue WB | % | 33.0 | 3.7 | 25.6 | 38.0 | 30.3 to 35.6 |
+| share | Hillegass Avenue SB from Benvenue Avenue | % | 3.7 | 1.0 | 1.7 | 5.4 | 3.0 to 4.4 |
+| share | Hillegass Avenue SB from College Avenue | % | 19.8 | 4.1 | 13.4 | 27.3 | 16.8 to 22.7 |
+| headline share | Hillegass Avenue SB to freeway | % | 54.8 | 4.3 | 48.8 | 63.1 | 51.8 to 57.9 |
+| share | Colby Street SB from Alcatraz Avenue EB | % | 24.1 | 3.9 | 19.6 | 30.7 | 21.4 to 26.9 |
+| share | Colby Street SB from Alcatraz Avenue WB | % | 24.6 | 3.7 | 19.9 | 30.7 | 22.0 to 27.3 |
+| share | Colby Street SB from Telegraph Avenue | % | 21.7 | 4.6 | 16.6 | 29.5 | 18.5 to 25.0 |
+| headline share | Colby Street SB to freeway | % | 47.1 | 5.9 | 37.7 | 55.2 | 42.9 to 51.3 |
+| share | Colby Street SB to Forest Street | % | 13.2 | 4.8 | 7.3 | 18.5 | 9.8 to 16.6 |
+| ramp share | onto freeway via College Avenue | % | 24.6 | 2.3 | 21.4 | 28.6 | 22.9 to 26.2 |
+| ramp share | onto freeway via Hillegass Avenue | % | 17.1 | 2.2 | 14.4 | 19.7 | 15.5 to 18.6 |
+| ramp share | onto freeway via Martin Street | % | 16.8 | 3.1 | 11.9 | 22.2 | 14.6 to 19.0 |
+| ramp share | onto freeway via Colby Street | % | 18.8 | 3.5 | 13.8 | 23.2 | 16.3 to 21.3 |
+| ramp share | onto freeway via Telegraph Avenue north of Alcatraz Avenue | % | 12.1 | 2.3 | 8.6 | 15.8 | 10.5 to 13.8 |
+| ramp share | onto freeway via Benvenue Avenue | % | 6.2 | 1.1 | 5.1 | 8.1 | 5.5 to 7.0 |
+| ramp share | from freeway via College Avenue | % | 10.4 | 1.3 | 7.8 | 12.2 | 9.4 to 11.3 |
+| ramp share | from freeway via Martin Street | % | 14.9 | 2.3 | 11.6 | 18.5 | 13.3 to 16.5 |
+| ramp share | from freeway via Colby Street | % | 12.5 | 2.1 | 9.8 | 16.7 | 11.0 to 13.9 |
+| ramp share | from freeway via Hillegass Avenue | % | 8.2 | 1.3 | 5.8 | 10.7 | 7.3 to 9.2 |
+| ramp share | from freeway via Benvenue Avenue | % | 3.1 | 0.8 | 2.0 | 4.0 | 2.6 to 3.7 |
+| corridor flow | Telegraph N median link flow | veh/h | 739.08 | 61.70 | 634.80 | 830.40 | 694.95 to 783.21 |
+| corridor flow | Telegraph S median link flow | veh/h | 600.48 | 15.58 | 565.20 | 621.60 | 589.34 to 611.62 |
+| corridor flow | College N median link flow | veh/h | 196.20 | 27.77 | 154.80 | 253.20 | 176.33 to 216.07 |
+| corridor flow | College S median link flow | veh/h | 449.64 | 27.17 | 418.80 | 507.60 | 430.20 to 469.08 |
+| corridor flow | Claremont N median link flow | veh/h | 277.44 | 38.08 | 222.00 | 351.60 | 250.20 to 304.68 |
+| corridor flow | Claremont S median link flow | veh/h | 207.24 | 17.55 | 186.00 | 243.60 | 194.69 to 219.79 |
+| corridor flow | Alcatraz E median link flow | veh/h | 357.84 | 24.55 | 324.00 | 400.80 | 340.28 to 375.40 |
+| corridor flow | Alcatraz W median link flow | veh/h | 218.52 | 17.24 | 194.40 | 242.40 | 206.19 to 230.85 |
+| corridor flow | Hillegass N median link flow | veh/h | 76.56 | 7.26 | 66.00 | 92.40 | 71.37 to 81.75 |
+| corridor flow | Hillegass S median link flow | veh/h | 69.48 | 6.82 | 58.80 | 82.80 | 64.60 to 74.36 |
+| corridor flow | Colby N median link flow | veh/h | 92.28 | 8.40 | 80.40 | 110.40 | 86.27 to 98.29 |
+| corridor flow | Colby S median link flow | veh/h | 89.88 | 17.03 | 67.20 | 110.40 | 77.70 to 102.06 |
+| corridor flow | Martin E median link flow | veh/h | 87.96 | 14.80 | 68.40 | 112.80 | 77.38 to 98.54 |
+| corridor flow | Martin W median link flow | veh/h | 101.04 | 12.92 | 80.40 | 121.20 | 91.80 to 110.28 |
 
 ## Intent map: through cars by where they come from and where they are going
 
@@ -96,32 +96,32 @@ Observed (PM): 182 cars entered at the south end, 102 drove the whole street, 16
 
 | Intent | Basis | Implied veh/h | Model veh/h | Position |
 | --- | --- | --- | --- | --- |
-| SR-24 off-ramp traffic using Colby St to reach Alcatraz Ave west, Telegraph Ave north and Ashby Ave | OBSERVED turn count x ASSUMPTION share (131 left turns x 0.40) | 52 (38 to 62) | 38 | within |
-| Telegraph Ave and south-side traffic using Colby St to reach Alcatraz Ave west, Telegraph Ave north and Ashby Ave | ASSUMPTION: the through left-turners (131 x 0.62 = 81) that are not off-ramp traffic | 29 (19 to 43) | 16 | below |
-| SR-24 off-ramp traffic using Colby St to reach College Ave and Berkeley (right at Alcatraz Ave) | OBSERVED turn count x ASSUMPTION share (32 right turns x 0.40) | 13 (9 to 15) | 4 | below |
-| Telegraph Ave and south-side traffic using Colby St to reach College Ave and Berkeley | ASSUMPTION: the through right-turners (32 x 0.62 = 20) that are not off-ramp traffic | 7 (5 to 11) | 19 | above |
-| Intents listed, together | | 101 (71 to 131) | 78 | |
-| Other through cars (no intent listed) | | | 2 | |
+| SR-24 off-ramp traffic using Colby St to reach Alcatraz Ave west, Telegraph Ave north and Ashby Ave | OBSERVED turn count x ASSUMPTION share (131 left turns x 0.40) | 52 (38 to 62) | 40 | within |
+| Telegraph Ave and south-side traffic using Colby St to reach Alcatraz Ave west, Telegraph Ave north and Ashby Ave | ASSUMPTION: the through left-turners (131 x 0.62 = 81) that are not off-ramp traffic | 29 (19 to 43) | 21 | within |
+| SR-24 off-ramp traffic using Colby St to reach College Ave and Berkeley (right at Alcatraz Ave) | OBSERVED turn count x ASSUMPTION share (32 right turns x 0.40) | 13 (9 to 15) | 7 | below |
+| Telegraph Ave and south-side traffic using Colby St to reach College Ave and Berkeley | ASSUMPTION: the through right-turners (32 x 0.62 = 20) that are not off-ramp traffic | 7 (5 to 11) | 11 | within |
+| Intents listed, together | | 101 (71 to 131) | 80 | |
+| Other through cars (no intent listed) | | | 4 | |
 
 Model through cars by origin and destination group (largest 12 of 32 pairs):
 
 | From | To | Model veh/h | Arterial otherwise used (free flow, local streets closed) |
 | --- | --- | --- | --- |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Telegraph Ave from the north (Berkeley) | 38.1 | Telegraph Avenue |
-| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 13.0 | Telegraph Avenue |
-| Telegraph Ave to the south (downtown Oakland) | Telegraph Ave from the north (Berkeley) | 7.7 | Telegraph Avenue |
-| West Oakland to the southwest (Adeline St, Market St) | Telegraph Ave from the north (Berkeley) | 3.9 | Telegraph Avenue |
-| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Ashby Ave from the west (Emeryville and I-80) | 3.4 | none near the study area |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | College Ave from the north (Berkeley) | 2.7 | SR-24 then Claremont Avenue then College Avenue |
-| Telegraph Ave to the south (downtown Oakland) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 1.5 | Telegraph Avenue |
-| West Oakland to the southwest (Adeline St, Market St) | College Ave from the north (Berkeley) | 1.0 | Claremont Avenue then College Avenue |
-| Telegraph Ave to the south (downtown Oakland) | Claremont Ave and Tunnel Rd toward the hills | 1.0 | Claremont Avenue |
-| West Oakland to the southwest (Adeline St, Market St) | Claremont Ave and Tunnel Rd toward the hills | 0.9 | Claremont Avenue |
-| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Alcatraz Ave from the west (Emeryville side) | 0.8 | none near the study area |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 0.8 | SR-24 then Claremont Avenue |
-| other pairs | | 4.9 | |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Telegraph Ave from the north (Berkeley) | 40.5 | Telegraph Avenue |
+| Telegraph Ave to the south (downtown Oakland) | Telegraph Ave from the north (Berkeley) | 7.3 | Telegraph Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 6.3 | Telegraph Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Telegraph Ave from the north (Berkeley) | 4.0 | Claremont Avenue then College Avenue |
+| West Oakland to the southwest (Adeline St, Market St) | Telegraph Ave from the north (Berkeley) | 3.8 | Telegraph Avenue |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | College Ave from the north (Berkeley) | 3.5 | SR-24 then Claremont Avenue then College Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Ashby Ave from the west (Emeryville and I-80) | 3.0 | none near the study area |
+| San Pablo Ave (Emeryville and West Oakland) | College Ave from the north (Berkeley) | 1.9 | Alcatraz Avenue then College Avenue |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 1.8 | SR-24 then Claremont Avenue then College Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Alcatraz Ave from the west (Emeryville side) | 1.5 | College Avenue then Alcatraz Avenue |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Claremont Ave and Tunnel Rd toward the hills | 1.4 | SR-24 |
+| Emeryville and West Oakland streets (55th to 67th Streets) | College Ave from the north (Berkeley) | 1.4 | Claremont Avenue then College Avenue |
+| other pairs | | 7.6 | |
 
-By the arterial these cars would otherwise use: Telegraph Avenue 65 veh/h; none near the study area 4 veh/h; SR-24 then Claremont Avenue then College Avenue 3 veh/h; Claremont Avenue 2 veh/h; Claremont Avenue then College Avenue 1 veh/h; SR-24 then Claremont Avenue 1 veh/h.
+By the arterial these cars would otherwise use: Telegraph Avenue 60 veh/h; Claremont Avenue then College Avenue 6 veh/h; SR-24 then Claremont Avenue then College Avenue 5 veh/h; none near the study area 3 veh/h; Claremont Avenue 3 veh/h; Alcatraz Avenue then College Avenue 2 veh/h.
 
 ### Hillegass Avenue NB
 
@@ -129,32 +129,32 @@ Observed (PM): 94 cars entered at the south end, 48 drove the whole street, 109 
 
 | Intent | Basis | Implied veh/h | Model veh/h | Position |
 | --- | --- | --- | --- | --- |
-| SR-24 off-ramp traffic using Hillegass Ave to reach Alcatraz Ave west and Telegraph Ave north | OBSERVED turn count x ASSUMPTION share (43 left turns x 0.37) | 16 (9 to 20) | 18 | within |
-| SR-24 off-ramp traffic using Hillegass Ave to reach College Ave and Berkeley | OBSERVED turn count x ASSUMPTION share (54 right turns x 0.37) | 20 (11 to 25) | 22 | within |
-| Telegraph Ave and south-side traffic using Hillegass Ave to reach Alcatraz Ave west | ASSUMPTION: through exits (43 x 0.44) that are not off-ramp traffic | 3 (0 to 10) | 5 | within |
-| Telegraph Ave and south-side traffic using Hillegass Ave to reach College Ave and Berkeley | ASSUMPTION: through exits (54 x 0.44) that are not off-ramp traffic | 4 (0 to 13) | 22 | above |
-| Intents listed, together | | 43 (20 to 68) | 67 | |
-| Other through cars (no intent listed) | | | 2 | |
+| SR-24 off-ramp traffic using Hillegass Ave to reach Alcatraz Ave west and Telegraph Ave north | OBSERVED turn count x ASSUMPTION share (43 left turns x 0.37) | 16 (9 to 20) | 14 | within |
+| SR-24 off-ramp traffic using Hillegass Ave to reach College Ave and Berkeley | OBSERVED turn count x ASSUMPTION share (54 right turns x 0.37) | 20 (11 to 25) | 26 | above |
+| Telegraph Ave and south-side traffic using Hillegass Ave to reach Alcatraz Ave west | ASSUMPTION: through exits (43 x 0.44) that are not off-ramp traffic | 3 (0 to 10) | 7 | within |
+| Telegraph Ave and south-side traffic using Hillegass Ave to reach College Ave and Berkeley | ASSUMPTION: through exits (54 x 0.44) that are not off-ramp traffic | 4 (0 to 13) | 14 | above |
+| Intents listed, together | | 43 (20 to 68) | 61 | |
+| Other through cars (no intent listed) | | | 5 | |
 
-Model through cars by origin and destination group (largest 12 of 33 pairs):
+Model through cars by origin and destination group (largest 12 of 37 pairs):
 
 | From | To | Model veh/h | Arterial otherwise used (free flow, local streets closed) |
 | --- | --- | --- | --- |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Telegraph Ave from the north (Berkeley) | 14.7 | Telegraph Avenue |
-| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 14.3 | Telegraph Avenue |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Claremont Ave and Tunnel Rd toward the hills | 9.5 | SR-24 |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | College Ave from the north (Berkeley) | 5.1 | SR-24 then Claremont Avenue then College Avenue |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 4.8 | SR-24 then Claremont Avenue |
-| SR-24 westbound off-ramps (arriving from the Caldecott Tunnel) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 2.2 | Claremont Avenue then Alcatraz Avenue |
-| Telegraph Ave to the south (downtown Oakland) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 2.1 | Telegraph Avenue |
-| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Alcatraz Ave from the west (Emeryville side) | 1.9 | College Avenue then Alcatraz Avenue |
-| SR-13 Warren Freeway (via SR-24 east) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 1.8 | Claremont Avenue then Alcatraz Avenue |
-| Telegraph Ave to the south (downtown Oakland) | College Ave from the north (Berkeley) | 1.8 | Telegraph Avenue |
-| SR-24 westbound off-ramps (arriving from the Caldecott Tunnel) | San Pablo Ave (Emeryville and West Oakland) | 1.3 | SR-24 |
-| SR-24 westbound off-ramps (arriving from the Caldecott Tunnel) | Telegraph Ave from the north (Berkeley) | 1.3 | none near the study area |
-| other pairs | | 8.6 | |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Claremont Ave and Tunnel Rd toward the hills | 12.3 | SR-24 |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Telegraph Ave from the north (Berkeley) | 10.9 | Telegraph Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 5.6 | Claremont Avenue then College Avenue |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | College Ave from the north (Berkeley) | 4.7 | SR-24 then Claremont Avenue then College Avenue |
+| SR-24 westbound off-ramps (arriving from the Caldecott Tunnel) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 4.6 | Claremont Avenue then Alcatraz Avenue |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 4.1 | SR-24 then Claremont Avenue |
+| Telegraph Ave to the south (downtown Oakland) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 2.5 | Telegraph Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Telegraph Ave from the north (Berkeley) | 1.9 | Telegraph Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Alcatraz Ave from the west (Emeryville side) | 1.5 | College Avenue then Alcatraz Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | College Ave from the north (Berkeley) | 1.5 | Claremont Avenue then College Avenue |
+| SR-13 Warren Freeway (via SR-24 east) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 1.5 | Claremont Avenue then Alcatraz Avenue |
+| Oakland hills to the east (Broadway Terrace, Mountain Blvd, Moraga Ave) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 1.3 | Claremont Avenue then Alcatraz Avenue |
+| other pairs | | 13.6 | |
 
-By the arterial these cars would otherwise use: Telegraph Avenue 34 veh/h; SR-24 11 veh/h; SR-24 then Claremont Avenue then College Avenue 5 veh/h; SR-24 then Claremont Avenue 5 veh/h; Claremont Avenue then Alcatraz Avenue 4 veh/h; Claremont Avenue 3 veh/h.
+By the arterial these cars would otherwise use: Telegraph Avenue 17 veh/h; SR-24 14 veh/h; Claremont Avenue then College Avenue 8 veh/h; Claremont Avenue then Alcatraz Avenue 7 veh/h; SR-24 then Claremont Avenue then College Avenue 5 veh/h; College Avenue then Alcatraz Avenue 4 veh/h.
 
 ### Hillegass Avenue SB
 
@@ -162,30 +162,30 @@ Observed (PM): 178 cars entered at the top (76 turned in from Alcatraz Ave west,
 
 | Intent | Basis | Implied veh/h | Model veh/h | Position |
 | --- | --- | --- | --- | --- |
-| Telegraph Ave, Alcatraz Ave west and West Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | OBSERVED turn count x ASSUMPTION share (76 turn-ins x 0.50) | 38 (34 to 48) | 26 | below |
-| College Ave and Berkeley traffic turning off Alcatraz Ave (from the east) onto Hillegass Ave to reach SR-24 | OBSERVED turn count x ASSUMPTION share (98 turn-ins x 0.50) | 49 (44 to 62) | 32 | below |
+| Telegraph Ave, Alcatraz Ave west and West Berkeley traffic turning off Alcatraz Ave onto Hillegass Ave to reach SR-24 | OBSERVED turn count x ASSUMPTION share (76 turn-ins x 0.50) | 38 (34 to 48) | 25 | below |
+| College Ave and Berkeley traffic turning off Alcatraz Ave (from the east) onto Hillegass Ave to reach SR-24 | OBSERVED turn count x ASSUMPTION share (98 turn-ins x 0.50) | 49 (44 to 62) | 34 | below |
 | Intents listed, together | | 87 (78 to 110) | 58 | |
-| Other through cars (no intent listed) | | | 19 | |
+| Other through cars (no intent listed) | | | 17 | |
 
-Model through cars by origin and destination group (largest 12 of 26 pairs):
+Model through cars by origin and destination group (largest 12 of 30 pairs):
 
 | From | To | Model veh/h | Arterial otherwise used (free flow, local streets closed) |
 | --- | --- | --- | --- |
-| Telegraph Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 25.4 | Telegraph Avenue |
-| Claremont Ave and Tunnel Rd toward the hills | SR-24 westbound on-ramps (toward Oakland and I-980) | 14.2 | Claremont Avenue then SR-24 |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 westbound on-ramps (toward Oakland and I-980) | 9.9 | Claremont Avenue then SR-24 |
-| College Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 7.2 | College Avenue then Claremont Avenue then SR-24 |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 6.2 | Alcatraz Avenue then College Avenue |
-| Ashby Ave from the west (Emeryville and I-80) | College Ave from the north (Berkeley) | 3.9 | Alcatraz Avenue then College Avenue |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | College Ave from the north (Berkeley) | 3.9 | Alcatraz Avenue then College Avenue |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 eastbound on-ramps (toward the Caldecott Tunnel) | 1.1 | Claremont Avenue |
-| Telegraph Ave from the north (Berkeley) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 1.1 | College Avenue |
-| Telegraph Ave from the north (Berkeley) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 0.7 | Claremont Avenue |
-| Emeryville and West Oakland streets (55th to 67th Streets) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 0.7 | Alcatraz Avenue then Claremont Avenue |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 0.4 | Alcatraz Avenue then College Avenue |
-| other pairs | | 2.4 | |
+| Telegraph Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 23.8 | Telegraph Avenue |
+| Claremont Ave and Tunnel Rd toward the hills | SR-24 westbound on-ramps (toward Oakland and I-980) | 16.3 | Claremont Avenue then SR-24 |
+| College Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 8.6 | College Avenue then Claremont Avenue then SR-24 |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 westbound on-ramps (toward Oakland and I-980) | 7.6 | Claremont Avenue then SR-24 |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 6.9 | Alcatraz Avenue then College Avenue |
+| San Pablo Ave (Emeryville and West Oakland) | College Ave from the north (Berkeley) | 1.8 | Alcatraz Avenue then College Avenue |
+| Alcatraz Ave from the west (Emeryville side) | College Ave from the north (Berkeley) | 1.3 | Alcatraz Avenue then College Avenue |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 eastbound on-ramps (toward the Caldecott Tunnel) | 0.9 | Claremont Avenue |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | Telegraph Ave to the south (downtown Oakland) | 0.9 | Telegraph Avenue |
+| West Berkeley (Sacramento St, MLK Jr Way, Milvia St, Carleton St) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 0.9 | College Avenue |
+| Shattuck Ave from the north (Berkeley) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 0.9 | College Avenue |
+| Emeryville and West Oakland streets (55th to 67th Streets) | College Ave from the north (Berkeley) | 0.8 | Claremont Avenue then College Avenue |
+| other pairs | | 4.1 | |
 
-By the arterial these cars would otherwise use: Telegraph Avenue 26 veh/h; Claremont Avenue then SR-24 24 veh/h; Alcatraz Avenue then College Avenue 14 veh/h; College Avenue then Claremont Avenue then SR-24 7 veh/h; Claremont Avenue 2 veh/h; College Avenue 1 veh/h.
+By the arterial these cars would otherwise use: Telegraph Avenue 25 veh/h; Claremont Avenue then SR-24 24 veh/h; Alcatraz Avenue then College Avenue 12 veh/h; College Avenue then Claremont Avenue then SR-24 9 veh/h; College Avenue 2 veh/h; Claremont Avenue 1 veh/h.
 
 ### Colby Street SB
 
@@ -193,59 +193,59 @@ Observed (PM): 139 cars entered at the top (76 from Alcatraz Ave west, 50 from t
 
 | Intent | Basis | Implied veh/h | Model veh/h | Position |
 | --- | --- | --- | --- | --- |
-| Southbound Telegraph Ave traffic using Colby St to reach SR-24 | OBSERVED turn count x ASSUMPTION share (35 Telegraph Ave cars x 0.365) | 13 (11 to 20) | 12 | within |
+| Southbound Telegraph Ave traffic using Colby St to reach SR-24 | OBSERVED turn count x ASSUMPTION share (35 Telegraph Ave cars x 0.365) | 13 (11 to 20) | 19 | within |
 | Alcatraz Ave west, Ashby Ave and West Berkeley traffic using Colby St to reach SR-24 | OBSERVED turn count x ASSUMPTION share (41 other west turn-ins x 0.365) | 15 (13 to 23) | 10 | below |
-| College Ave and Berkeley traffic turning off Alcatraz Ave (from the east) onto Colby St to reach SR-24 | OBSERVED turn count x ASSUMPTION share (50 east turn-ins x 0.365) | 18 (15 to 29) | 24 | within |
-| Intents listed, together | | 46 (39 to 72) | 47 | |
-| Other through cars (no intent listed) | | | 28 | |
+| College Ave and Berkeley traffic turning off Alcatraz Ave (from the east) onto Colby St to reach SR-24 | OBSERVED turn count x ASSUMPTION share (50 east turn-ins x 0.365) | 18 (15 to 29) | 29 | within |
+| Intents listed, together | | 46 (39 to 72) | 57 | |
+| Other through cars (no intent listed) | | | 33 | |
 
-Model through cars by origin and destination group (largest 12 of 43 pairs):
+Model through cars by origin and destination group (largest 12 of 38 pairs):
 
 | From | To | Model veh/h | Arterial otherwise used (free flow, local streets closed) |
 | --- | --- | --- | --- |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 westbound on-ramps (toward Oakland and I-980) | 10.8 | Claremont Avenue then SR-24 |
-| Telegraph Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 10.6 | Telegraph Avenue |
-| Claremont Ave and Tunnel Rd toward the hills | SR-24 westbound on-ramps (toward Oakland and I-980) | 9.4 | Claremont Avenue then SR-24 |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 5.4 | Telegraph Avenue |
-| Shattuck Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 5.3 | none near the study area |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | Telegraph Ave to the south (downtown Oakland) | 4.4 | Telegraph Avenue |
-| Ashby Ave from the west (Emeryville and I-80) | College Ave from the north (Berkeley) | 3.6 | Alcatraz Avenue then College Avenue |
-| College Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 3.6 | College Avenue then Claremont Avenue then SR-24 |
-| West Oakland to the southwest (Adeline St, Market St) | College Ave from the north (Berkeley) | 2.2 | Claremont Avenue then College Avenue |
-| Ashby Ave from the west (Emeryville and I-80) | SR-24 eastbound on-ramps (toward the Caldecott Tunnel) | 1.7 | SR-24 |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | College Ave from the north (Berkeley) | 1.4 | Alcatraz Avenue then College Avenue |
-| Telegraph Ave from the north (Berkeley) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 1.4 | Telegraph Avenue |
-| other pairs | | 14.6 | |
+| Telegraph Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 16.8 | Telegraph Avenue |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 westbound on-ramps (toward Oakland and I-980) | 13.3 | Telegraph Avenue |
+| Claremont Ave and Tunnel Rd toward the hills | SR-24 westbound on-ramps (toward Oakland and I-980) | 10.8 | Claremont Avenue then SR-24 |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 10.5 | Alcatraz Avenue then College Avenue |
+| College Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 4.8 | College Avenue then Claremont Avenue then SR-24 |
+| Shattuck Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 4.7 | none near the study area |
+| San Pablo Ave (Emeryville and West Oakland) | College Ave from the north (Berkeley) | 4.4 | Alcatraz Avenue then College Avenue |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | Telegraph Ave to the south (downtown Oakland) | 3.6 | Telegraph Avenue |
+| Claremont Ave and Tunnel Rd toward the hills | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 2.4 | Claremont Avenue then Alcatraz Avenue then Telegraph Avenue |
+| Telegraph Ave from the north (Berkeley) | SR-24 eastbound on-ramps (toward the Caldecott Tunnel) | 2.0 | none near the study area |
+| Emeryville and West Oakland streets (55th to 67th Streets) | College Ave from the north (Berkeley) | 1.9 | Claremont Avenue then College Avenue |
+| Alcatraz Ave from the west (Emeryville side) | College Ave from the north (Berkeley) | 1.8 | Alcatraz Avenue then College Avenue |
+| other pairs | | 13.1 | |
 
-By the arterial these cars would otherwise use: Telegraph Avenue 24 veh/h; Claremont Avenue then SR-24 20 veh/h; none near the study area 7 veh/h; Alcatraz Avenue then College Avenue 6 veh/h; SR-24 6 veh/h; College Avenue then Claremont Avenue then SR-24 4 veh/h.
+By the arterial these cars would otherwise use: Telegraph Avenue 34 veh/h; Alcatraz Avenue then College Avenue 19 veh/h; Claremont Avenue then SR-24 11 veh/h; none near the study area 7 veh/h; SR-24 5 veh/h; College Avenue then Claremont Avenue then SR-24 5 veh/h.
 
 ### Study area, all residential and service streets
 
-Model: 384 through cars per hour.
+Model: 395 through cars per hour.
 
-Model through cars by origin and destination group (largest 12 of 84 pairs):
+Model through cars by origin and destination group (largest 12 of 89 pairs):
 
 | From | To | Model veh/h | Arterial otherwise used (free flow, local streets closed) |
 | --- | --- | --- | --- |
-| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 66.1 | Claremont Avenue then Telegraph Avenue |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Telegraph Ave from the north (Berkeley) | 45.8 | Telegraph Avenue |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 westbound on-ramps (toward Oakland and I-980) | 35.0 | Telegraph Avenue |
-| Telegraph Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 30.5 | Telegraph Avenue |
-| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 22.0 | Telegraph Avenue |
-| Claremont Ave and Tunnel Rd toward the hills | SR-24 westbound on-ramps (toward Oakland and I-980) | 19.5 | Claremont Avenue then SR-24 |
-| West Oakland to the southwest (Adeline St, Market St) | College Ave from the north (Berkeley) | 11.3 | Claremont Avenue then College Avenue |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 10.1 | SR-24 then Claremont Avenue |
-| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Claremont Ave and Tunnel Rd toward the hills | 9.5 | SR-24 |
-| Ashby Ave from the west (Emeryville and I-80) | College Ave from the north (Berkeley) | 9.0 | Alcatraz Avenue then College Avenue |
-| College Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 8.6 | College Avenue then Claremont Avenue then SR-24 |
-| Telegraph Ave to the south (downtown Oakland) | Telegraph Ave from the north (Berkeley) | 7.8 | Telegraph Avenue |
-| other pairs | | 108.5 | |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Telegraph Ave from the north (Berkeley) | 46.4 | Telegraph Avenue |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | SR-24 westbound on-ramps (toward Oakland and I-980) | 36.9 | Telegraph Avenue |
+| Telegraph Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 34.5 | Telegraph Avenue |
+| Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | 29.4 | Alcatraz Avenue then College Avenue |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 25.9 | Telegraph Avenue |
+| Claremont Ave and Tunnel Rd toward the hills | SR-24 westbound on-ramps (toward Oakland and I-980) | 23.1 | Claremont Avenue then SR-24 |
+| San Pablo Ave (Emeryville and West Oakland) | College Ave from the north (Berkeley) | 12.9 | Alcatraz Avenue then College Avenue |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Claremont Ave and Tunnel Rd toward the hills | 12.9 | SR-24 |
+| SR-24 eastbound off-ramps (arriving from Oakland and I-980) | Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) | 11.9 | Telegraph Avenue |
+| Emeryville and West Oakland streets (55th to 67th Streets) | College Ave from the north (Berkeley) | 11.8 | Claremont Avenue then College Avenue |
+| College Ave from the north (Berkeley) | SR-24 westbound on-ramps (toward Oakland and I-980) | 11.6 | College Avenue then Claremont Avenue then SR-24 |
+| South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) | Telegraph Ave from the north (Berkeley) | 8.9 | College Avenue |
+| other pairs | | 128.4 | |
 
-By the arterial these cars would otherwise use: Telegraph Avenue 171 veh/h; Claremont Avenue then Telegraph Avenue 69 veh/h; Claremont Avenue then SR-24 20 veh/h; SR-24 18 veh/h; none near the study area 15 veh/h; Alcatraz Avenue then College Avenue 15 veh/h.
+By the arterial these cars would otherwise use: Telegraph Avenue 186 veh/h; Alcatraz Avenue then College Avenue 51 veh/h; Claremont Avenue 27 veh/h; Claremont Avenue then SR-24 25 veh/h; SR-24 19 veh/h; Claremont Avenue then College Avenue 14 veh/h.
 
-By origin group: South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) 83; SR-24 eastbound off-ramps (arriving from Oakland and I-980) 73; Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) 71; Telegraph Ave from the north (Berkeley) 38; West Oakland to the southwest (Adeline St, Market St) 22; Claremont Ave and Tunnel Rd toward the hills 22; Telegraph Ave to the south (downtown Oakland) 21; Ashby Ave from the west (Emeryville and I-80) 12; College Ave from the north (Berkeley) 12; Emeryville and West Oakland streets (55th to 67th Streets) 8.
+By origin group: SR-24 eastbound off-ramps (arriving from Oakland and I-980) 80; Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) 75; South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) 62; Telegraph Ave from the north (Berkeley) 39; Claremont Ave and Tunnel Rd toward the hills 28; San Pablo Ave (Emeryville and West Oakland) 18; Telegraph Ave to the south (downtown Oakland) 18; Emeryville and West Oakland streets (55th to 67th Streets) 16; College Ave from the north (Berkeley) 16; West Oakland to the southwest (Adeline St, Market St) 12.
 
-By destination group: SR-24 westbound on-ramps (toward Oakland and I-980) 103; Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) 96; Telegraph Ave from the north (Berkeley) 61; College Ave from the north (Berkeley) 36; South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) 29; Claremont Ave and Tunnel Rd toward the hills 21; Telegraph Ave to the south (downtown Oakland) 10; SR-24 eastbound on-ramps (toward the Caldecott Tunnel) 5; Ashby Ave from the west (Emeryville and I-80) 5; Alcatraz Ave from the west (Emeryville side) 4.
+By destination group: SR-24 westbound on-ramps (toward Oakland and I-980) 115; Telegraph Ave from the north (Berkeley) 68; Berkeley side streets north of Alcatraz Ave (Dana, Regent, Hillegass, Benvenue) 59; College Ave from the north (Berkeley) 40; South-east Oakland (Broadway, Pleasant Valley Ave, Piedmont) 38; Claremont Ave and Tunnel Rd toward the hills 22; Alcatraz Ave from the west (Emeryville side) 9; Telegraph Ave to the south (downtown Oakland) 9; Berkeley hills to the northeast (Evergreen Ln, Gravatt Dr) 7; West Berkeley (Sacramento St, MLK Jr Way, Milvia St, Carleton St) 6.
 
 
 Per-seed detail: `rockridge-midday-s1-seed1.md` (seed 1 in full).

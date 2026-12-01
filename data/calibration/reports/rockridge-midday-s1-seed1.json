@@ -12,50 +12,50 @@
       "id": "count move 2730>2591",
       "kind": "move",
       "label": "Forest Street from southeast to Colby Street toward north at Colby Street / Claremont Avenue",
-      "trips": 20,
-      "vehPerHour": 24.0
+      "trips": 16,
+      "vehPerHour": 19.2
     },
     {
       "id": "count move 2605>2035",
       "kind": "move",
       "label": "Colby Street from south to Alcatraz Avenue toward west at Colby Street / Alcatraz Avenue",
-      "trips": 66,
-      "vehPerHour": 79.2
+      "trips": 84,
+      "vehPerHour": 100.8
     },
     {
       "id": "count move 2605>2762",
       "kind": "move",
       "label": "Colby Street from south to Alcatraz Avenue toward east at Colby Street / Alcatraz Avenue",
-      "trips": 11,
-      "vehPerHour": 13.2
+      "trips": 12,
+      "vehPerHour": 14.399999999999999
     },
     {
       "id": "count move 2034>2606",
       "kind": "move",
       "label": "Alcatraz Avenue from west to Colby Street toward south at Colby Street / Alcatraz Avenue",
-      "trips": 13,
-      "vehPerHour": 15.6
+      "trips": 23,
+      "vehPerHour": 27.599999999999998
     },
     {
       "id": "count move 2763>2606",
       "kind": "move",
       "label": "Alcatraz Avenue from east to Colby Street toward south at Colby Street / Alcatraz Avenue",
-      "trips": 22,
-      "vehPerHour": 26.4
+      "trips": 29,
+      "vehPerHour": 34.8
     },
     {
       "id": "count move 1856>2600",
       "kind": "move",
       "label": "63rd Street from west to Colby Street toward south at Colby Street / 63rd Street",
-      "trips": 17,
-      "vehPerHour": 20.4
+      "trips": 6,
+      "vehPerHour": 7.199999999999999
     },
     {
       "id": "count move 2592>2777",
       "kind": "move",
       "label": "Colby Street from north to Claremont Avenue toward southwest (Telegraph side) at Colby Street / Claremont Avenue",
-      "trips": 55,
-      "vehPerHour": 66.0
+      "trips": 81,
+      "vehPerHour": 97.19999999999999
     },
     {
       "id": "count move 2592>2750",
@@ -68,456 +68,456 @@
       "id": "count move 2752>2676",
       "kind": "move",
       "label": "Claremont Avenue from southwest to Hillegass Avenue toward north at Hillegass Avenue / Claremont Avenue",
-      "trips": 51,
-      "vehPerHour": 61.199999999999996
+      "trips": 76,
+      "vehPerHour": 91.2
     },
     {
       "id": "count move 2670>2765",
       "kind": "move",
       "label": "Hillegass Avenue from south to Alcatraz Avenue toward west at Hillegass Avenue / Alcatraz Avenue",
-      "trips": 28,
-      "vehPerHour": 33.6
+      "trips": 26,
+      "vehPerHour": 31.2
     },
     {
       "id": "count move 2670>2766",
       "kind": "move",
       "label": "Hillegass Avenue from south to Alcatraz Avenue toward east at Hillegass Avenue / Alcatraz Avenue",
-      "trips": 21,
-      "vehPerHour": 25.2
+      "trips": 33,
+      "vehPerHour": 39.6
     },
     {
       "id": "count move 2764>2669",
       "kind": "move",
       "label": "Alcatraz Avenue from west to Hillegass Avenue toward south at Hillegass Avenue / Alcatraz Avenue",
-      "trips": 19,
-      "vehPerHour": 22.8
+      "trips": 33,
+      "vehPerHour": 39.6
     },
     {
       "id": "count move 2767>2669",
       "kind": "move",
       "label": "Alcatraz Avenue from east to Hillegass Avenue toward south at Hillegass Avenue / Alcatraz Avenue",
-      "trips": 39,
-      "vehPerHour": 46.8
+      "trips": 35,
+      "vehPerHour": 42.0
     },
     {
       "id": "count move 2671>2622",
       "kind": "move",
       "label": "Hillegass Avenue from north to 62nd Street toward east at Hillegass Avenue / 62nd Street",
-      "trips": 14,
-      "vehPerHour": 16.8
+      "trips": 13,
+      "vehPerHour": 15.6
     },
     {
       "id": "count move 2675>2753",
       "kind": "move",
       "label": "Hillegass Avenue from north to Claremont Avenue toward southwest (Telegraph side) at Hillegass Avenue / Claremont Avenue",
-      "trips": 36,
-      "vehPerHour": 43.199999999999996
+      "trips": 42,
+      "vehPerHour": 50.4
     },
     {
       "id": "count move 2812>1827",
       "kind": "move",
       "label": "Claremont Avenue from southwest (Telegraph side) to Martin Street toward northwest at Martin Street / Claremont Avenue",
-      "trips": 103,
-      "vehPerHour": 123.6
+      "trips": 91,
+      "vehPerHour": 109.19999999999999
     },
     {
       "id": "count move 1825>1987",
       "kind": "move",
       "label": "Martin Street from southeast to 58th Street toward west at Martin Street / Hermann Street / 58th Street",
-      "trips": 67,
-      "vehPerHour": 80.39999999999999
+      "trips": 61,
+      "vehPerHour": 73.2
     },
     {
       "id": "count move 1828>2758",
       "kind": "move",
       "label": "Martin Street from northwest (Ayala side) to Claremont Avenue toward southwest (Telegraph side) at Claremont Avenue / Martin Street",
-      "trips": 62,
-      "vehPerHour": 74.39999999999999
+      "trips": 64,
+      "vehPerHour": 76.8
     },
     {
       "id": "count move 4189>1927",
       "kind": "move",
       "label": "Alcatraz Avenue from west (Telegraph side) to Dana Street toward south at Alcatraz Avenue / Dana Street",
-      "trips": 1,
-      "vehPerHour": 1.2
+      "trips": 0,
+      "vehPerHour": 0.0
     },
     {
       "id": "count move 1925>1857",
       "kind": "move",
       "label": "Dana Street from north to 63rd Street toward west (Telegraph side) at Dana Street / 63rd Street",
-      "trips": 20,
-      "vehPerHour": 24.0
+      "trips": 2,
+      "vehPerHour": 2.4
     },
     {
       "id": "count move 1925>1856",
       "kind": "move",
       "label": "Dana Street from north to 63rd Street toward east (Colby side) at Dana Street / 63rd Street",
-      "trips": 3,
-      "vehPerHour": 3.5999999999999996
+      "trips": 0,
+      "vehPerHour": 0.0
     },
     {
       "id": "count route 2591>2605",
       "kind": "path",
       "label": "Colby Street NB, whole street between Claremont Avenue and Alcatraz Avenue (links 2591 to 2605)",
-      "trips": 34,
-      "vehPerHour": 40.8
+      "trips": 36,
+      "vehPerHour": 43.199999999999996
     },
     {
       "id": "count route 2606>2592",
       "kind": "path",
       "label": "Colby Street SB, whole street between Claremont Avenue and Alcatraz Avenue (links 2606 to 2592)",
-      "trips": 18,
-      "vehPerHour": 21.599999999999998
+      "trips": 32,
+      "vehPerHour": 38.4
     },
     {
       "id": "count route 2676>2670",
       "kind": "path",
       "label": "Hillegass Avenue NB, whole street between Claremont Avenue and Alcatraz Avenue (links 2676 to 2670)",
-      "trips": 29,
-      "vehPerHour": 34.8
+      "trips": 28,
+      "vehPerHour": 33.6
     },
     {
       "id": "count route 2669>2675",
       "kind": "path",
       "label": "Hillegass Avenue SB, whole street between Claremont Avenue and Alcatraz Avenue (links 2669 to 2675)",
-      "trips": 20,
-      "vehPerHour": 24.0
+      "trips": 25,
+      "vehPerHour": 30.0
     },
     {
       "id": "ix mlk-55th move 834>713",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 55th St, SB approach to the E leg",
-      "trips": 51,
-      "vehPerHour": 61.199999999999996
+      "trips": 70,
+      "vehPerHour": 84.0
     },
     {
       "id": "ix mlk-55th move 834>714",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 55th St, SB approach to the W leg",
-      "trips": 37,
-      "vehPerHour": 44.4
+      "trips": 31,
+      "vehPerHour": 37.199999999999996
     },
     {
       "id": "ix mlk-55th move 712>765",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 55th St, WB approach to the S leg",
-      "trips": 10,
-      "vehPerHour": 12.0
+      "trips": 13,
+      "vehPerHour": 15.6
     },
     {
       "id": "ix mlk-55th move 712>705",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 55th St, WB approach to the N leg",
-      "trips": 26,
-      "vehPerHour": 31.2
+      "trips": 18,
+      "vehPerHour": 21.599999999999998
     },
     {
       "id": "ix mlk-55th move 764>714",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 55th St, NB approach to the W leg",
-      "trips": 40,
-      "vehPerHour": 48.0
+      "trips": 78,
+      "vehPerHour": 93.6
     },
     {
       "id": "ix mlk-55th move 764>713",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 55th St, NB approach to the E leg",
-      "trips": 15,
-      "vehPerHour": 18.0
+      "trips": 8,
+      "vehPerHour": 9.6
     },
     {
       "id": "ix mlk-55th move 715>765",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 55th St, EB approach to the S leg",
-      "trips": 6,
-      "vehPerHour": 7.199999999999999
+      "trips": 0,
+      "vehPerHour": 0.0
     },
     {
       "id": "ix shattuck-55th move 1751>1578",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, SB approach to the E leg",
-      "trips": 22,
-      "vehPerHour": 26.4
+      "trips": 28,
+      "vehPerHour": 33.6
     },
     {
       "id": "ix shattuck-55th move 1751>710",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, SB approach to the W leg",
-      "trips": 28,
-      "vehPerHour": 33.6
+      "trips": 19,
+      "vehPerHour": 22.8
     },
     {
       "id": "ix shattuck-55th move 1577>1661",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, WB approach to the S leg",
-      "trips": 34,
-      "vehPerHour": 40.8
+      "trips": 28,
+      "vehPerHour": 33.6
     },
     {
       "id": "ix shattuck-55th move 1577>1750",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, WB approach to the N leg",
-      "trips": 40,
-      "vehPerHour": 48.0
+      "trips": 29,
+      "vehPerHour": 34.8
     },
     {
       "id": "ix shattuck-55th move 1660>710",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, NB approach to the W leg",
-      "trips": 9,
-      "vehPerHour": 10.799999999999999
+      "trips": 8,
+      "vehPerHour": 9.6
     },
     {
       "id": "ix shattuck-55th move 711>1750",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, EB approach to the N leg",
-      "trips": 70,
-      "vehPerHour": 84.0
+      "trips": 24,
+      "vehPerHour": 28.799999999999997
     },
     {
       "id": "ix shattuck-55th move 711>1661",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, EB approach to the S leg",
-      "trips": 29,
-      "vehPerHour": 34.8
+      "trips": 23,
+      "vehPerHour": 27.599999999999998
     },
     {
       "id": "ix shattuck-55th move 1660>1578",
       "kind": "move",
       "label": "Shattuck Ave and 55th St, NB approach to the E leg",
-      "trips": 19,
-      "vehPerHour": 22.8
+      "trips": 24,
+      "vehPerHour": 28.799999999999997
     },
     {
       "id": "ix telegraph-55th move 1678>1565",
       "kind": "move",
       "label": "Telegraph Ave and 55th St, SB approach to the E leg",
-      "trips": 6,
-      "vehPerHour": 7.199999999999999
+      "trips": 10,
+      "vehPerHour": 12.0
     },
     {
       "id": "ix telegraph-55th move 1678>1575",
       "kind": "move",
       "label": "Telegraph Ave and 55th St, SB approach to the W leg",
-      "trips": 64,
-      "vehPerHour": 76.8
+      "trips": 39,
+      "vehPerHour": 46.8
     },
     {
       "id": "ix telegraph-55th move 1564>1676",
       "kind": "move",
       "label": "Telegraph Ave and 55th St, WB approach to the S leg",
-      "trips": 18,
-      "vehPerHour": 21.599999999999998
+      "trips": 6,
+      "vehPerHour": 7.199999999999999
     },
     {
       "id": "ix telegraph-55th move 1677>1575",
       "kind": "move",
       "label": "Telegraph Ave and 55th St, NB approach to the W leg",
-      "trips": 51,
-      "vehPerHour": 61.199999999999996
+      "trips": 45,
+      "vehPerHour": 54.0
     },
     {
       "id": "ix telegraph-55th move 1677>1565",
       "kind": "move",
       "label": "Telegraph Ave and 55th St, NB approach to the E leg",
-      "trips": 19,
-      "vehPerHour": 22.8
+      "trips": 12,
+      "vehPerHour": 14.399999999999999
     },
     {
       "id": "ix telegraph-55th move 1576>1679",
       "kind": "move",
       "label": "Telegraph Ave and 55th St, EB approach to the N leg",
-      "trips": 92,
-      "vehPerHour": 110.39999999999999
+      "trips": 62,
+      "vehPerHour": 74.39999999999999
     },
     {
       "id": "ix telegraph-55th move 1576>1676",
       "kind": "move",
       "label": "Telegraph Ave and 55th St, EB approach to the S leg",
-      "trips": 34,
-      "vehPerHour": 40.8
+      "trips": 52,
+      "vehPerHour": 62.4
     },
     {
       "id": "ix mlk-52nd move 704>4131",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 52nd St, SB approach to the E leg",
-      "trips": 40,
-      "vehPerHour": 48.0
+      "trips": 31,
+      "vehPerHour": 37.199999999999996
     },
     {
       "id": "ix mlk-52nd move 758>831",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 52nd St, WB approach to the S leg",
-      "trips": 53,
-      "vehPerHour": 63.599999999999994
+      "trips": 37,
+      "vehPerHour": 44.4
     },
     {
       "id": "ix mlk-52nd move 758>811",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 52nd St, WB approach to the N leg",
-      "trips": 31,
-      "vehPerHour": 37.199999999999996
+      "trips": 24,
+      "vehPerHour": 28.799999999999997
     },
     {
       "id": "ix mlk-52nd move 761>759",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 52nd St, NB approach to the W leg",
-      "trips": 14,
-      "vehPerHour": 16.8
+      "trips": 18,
+      "vehPerHour": 21.599999999999998
     },
     {
       "id": "ix mlk-52nd move 761>4131",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 52nd St, NB approach to the E leg",
-      "trips": 38,
-      "vehPerHour": 45.6
+      "trips": 37,
+      "vehPerHour": 44.4
     },
     {
       "id": "ix mlk-52nd move 760>811",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 52nd St, EB approach to the N leg",
-      "trips": 39,
-      "vehPerHour": 46.8
+      "trips": 37,
+      "vehPerHour": 44.4
     },
     {
       "id": "ix mlk-52nd move 760>831",
       "kind": "move",
       "label": "Martin Luther King Jr Way and 52nd St, EB approach to the S leg",
-      "trips": 17,
-      "vehPerHour": 20.4
+      "trips": 5,
+      "vehPerHour": 6.0
     },
     {
       "id": "ix sr24-52nd move 1665>4165",
       "kind": "move",
       "label": "SR-24 ramps and 52nd St, WB approach to the N leg",
-      "trips": 569,
-      "vehPerHour": 682.8
+      "trips": 514,
+      "vehPerHour": 616.8
     },
     {
       "id": "ix sr24-52nd move 4160>1749",
       "kind": "move",
       "label": "SR-24 ramps and 52nd St, NB approach to the E leg",
-      "trips": 529,
-      "vehPerHour": 634.8
+      "trips": 537,
+      "vehPerHour": 644.4
     },
     {
       "id": "ix shattuck-52nd move 1653>1571",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, SB approach to the E leg",
-      "trips": 63,
-      "vehPerHour": 75.6
+      "trips": 43,
+      "vehPerHour": 51.599999999999994
     },
     {
       "id": "ix shattuck-52nd move 1653>1663",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, SB approach to the W leg",
-      "trips": 372,
-      "vehPerHour": 446.4
+      "trips": 343,
+      "vehPerHour": 411.59999999999997
     },
     {
       "id": "ix shattuck-52nd move 1666>1652",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, WB approach to the N leg",
-      "trips": 66,
-      "vehPerHour": 79.2
+      "trips": 56,
+      "vehPerHour": 67.2
     },
     {
       "id": "ix shattuck-52nd move 1705>1663",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, NB approach to the W leg",
-      "trips": 57,
-      "vehPerHour": 68.39999999999999
+      "trips": 60,
+      "vehPerHour": 72.0
     },
     {
       "id": "ix shattuck-52nd move 1705>1571",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, NB approach to the E leg",
-      "trips": 12,
-      "vehPerHour": 14.399999999999999
+      "trips": 2,
+      "vehPerHour": 2.4
     },
     {
       "id": "ix shattuck-52nd move 1662>1652",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, EB approach to the N leg",
-      "trips": 144,
-      "vehPerHour": 172.79999999999998
+      "trips": 175,
+      "vehPerHour": 210.0
     },
     {
       "id": "ix shattuck-52nd move 1662>1706",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, EB approach to the S leg",
-      "trips": 115,
-      "vehPerHour": 138.0
+      "trips": 111,
+      "vehPerHour": 133.2
     },
     {
       "id": "ix shattuck-52nd move 1666>1706",
       "kind": "move",
       "label": "Shattuck Ave and 52nd St, WB approach to the S leg",
-      "trips": 9,
-      "vehPerHour": 10.799999999999999
+      "trips": 20,
+      "vehPerHour": 24.0
     },
     {
       "id": "ix telegraph-52nd-claremont move 1630>1647",
       "kind": "move",
       "label": "Telegraph Ave, 52nd St and Claremont Ave, SB approach to the E leg",
-      "trips": 119,
-      "vehPerHour": 142.79999999999998
+      "trips": 75,
+      "vehPerHour": 90.0
     },
     {
       "id": "ix telegraph-52nd-claremont move 1630>1462",
       "kind": "move",
       "label": "Telegraph Ave, 52nd St and Claremont Ave, SB approach to the W leg",
-      "trips": 90,
-      "vehPerHour": 108.0
+      "trips": 64,
+      "vehPerHour": 76.8
     },
     {
       "id": "ix telegraph-52nd-claremont move 1646>4170",
       "kind": "move",
       "label": "Telegraph Ave, 52nd St and Claremont Ave, WB approach to the S leg",
-      "trips": 11,
-      "vehPerHour": 13.2
+      "trips": 8,
+      "vehPerHour": 9.6
     },
     {
       "id": "ix telegraph-52nd-claremont move 1646>1631",
       "kind": "move",
       "label": "Telegraph Ave, 52nd St and Claremont Ave, WB approach to the N leg",
-      "trips": 92,
-      "vehPerHour": 110.39999999999999
+      "trips": 43,
+      "vehPerHour": 51.599999999999994
     },
     {
       "id": "ix telegraph-52nd-claremont move 4171>1647",
       "kind": "move",
       "label": "Telegraph Ave, 52nd St and Claremont Ave, NB approach to the E leg",
-      "trips": 26,
-      "vehPerHour": 31.2
+      "trips": 27,
+      "vehPerHour": 32.4
     },
     {
       "id": "ix telegraph-51st move 4170>1704",
       "kind": "move",
       "label": "Telegraph Ave and 51st St, SB approach to the E leg",
-      "trips": 227,
-      "vehPerHour": 272.4
+      "trips": 171,
+      "vehPerHour": 205.2
     },
     {
       "id": "ix telegraph-51st move 4170>1764",
       "kind": "move",
       "label": "Telegraph Ave and 51st St, SB approach to the W leg",
-      "trips": 1,
-      "vehPerHour": 1.2
+      "trips": 2,
+      "vehPerHour": 2.4
     },
     {
       "id": "ix telegraph-51st move 1700>1628",
       "kind": "move",
       "label": "Telegraph Ave and 51st St, WB approach to the S leg",
-      "trips": 29,
-      "vehPerHour": 34.8
+      "trips": 17,
+      "vehPerHour": 20.4
     },
     {
       "id": "ix telegraph-51st move 1700>4171",
       "kind": "move",
       "label": "Telegraph Ave and 51st St, WB approach to the N leg",
-      "trips": 104,
-      "vehPerHour": 124.8
+      "trips": 137,
+      "vehPerHour": 164.4
     },
     {
       "id": "ix telegraph-51st move 1629>1764",
@@ -530,71 +530,71 @@
       "id": "ix telegraph-51st move 1629>1704",
       "kind": "move",
       "label": "Telegraph Ave and 51st St, NB approach to the E leg",
-      "trips": 3,
-      "vehPerHour": 3.5999999999999996
+      "trips": 4,
+      "vehPerHour": 4.8
     },
     {
       "id": "ix telegraph-51st move 1763>4171",
       "kind": "move",
       "label": "Telegraph Ave and 51st St, EB approach to the N leg",
-      "trips": 10,
-      "vehPerHour": 12.0
+      "trips": 3,
+      "vehPerHour": 3.5999999999999996
     },
     {
       "id": "ix telegraph-51st move 1763>1628",
       "kind": "move",
       "label": "Telegraph Ave and 51st St, EB approach to the S leg",
-      "trips": 43,
-      "vehPerHour": 51.599999999999994
+      "trips": 48,
+      "vehPerHour": 57.599999999999994
     },
     {
       "id": "ix ashby-claremont move 3447>3425",
       "kind": "move",
       "label": "Ashby Ave and Claremont Ave, SB approach to the E leg",
-      "trips": 66,
-      "vehPerHour": 79.2
+      "trips": 46,
+      "vehPerHour": 55.199999999999996
     },
     {
       "id": "ix ashby-claremont move 3447>3396",
       "kind": "move",
       "label": "Ashby Ave and Claremont Ave, SB approach to the W leg",
-      "trips": 220,
-      "vehPerHour": 264.0
+      "trips": 246,
+      "vehPerHour": 295.2
     },
     {
       "id": "ix ashby-claremont move 3426>4328",
       "kind": "move",
       "label": "Ashby Ave and Claremont Ave, WB approach to the S leg",
-      "trips": 9,
-      "vehPerHour": 10.799999999999999
+      "trips": 12,
+      "vehPerHour": 14.399999999999999
     },
     {
       "id": "ix ashby-claremont move 4329>3396",
       "kind": "move",
       "label": "Ashby Ave and Claremont Ave, NB approach to the W leg",
-      "trips": 12,
-      "vehPerHour": 14.399999999999999
+      "trips": 7,
+      "vehPerHour": 8.4
     },
     {
       "id": "ix ashby-claremont move 4329>3425",
       "kind": "move",
       "label": "Ashby Ave and Claremont Ave, NB approach to the E leg",
-      "trips": 163,
-      "vehPerHour": 195.6
+      "trips": 154,
+      "vehPerHour": 184.79999999999998
     },
     {
       "id": "ix ashby-claremont move 3395>3446",
       "kind": "move",
       "label": "Ashby Ave and Claremont Ave, EB approach to the N leg",
-      "trips": 24,
-      "vehPerHour": 28.799999999999997
+      "trips": 29,
+      "vehPerHour": 34.8
     },
     {
       "id": "ix ashby-claremont move 3395>4328",
       "kind": "move",
       "label": "Ashby Ave and Claremont Ave, EB approach to the S leg",
-      "trips": 0,
-      "vehPerHour": 0.0
+      "trips": 12,
+      "vehPerHour": 14.399999999999999
     },
     {
       "id": "ix alcatraz-college move 3008>2955",
@@ -607,57 +607,57 @@
       "id": "ix alcatraz-college move 3008>4239",
       "kind": "move",
       "label": "Alcatraz Ave and College Ave, SB approach to the W leg",
-      "trips": 42,
-      "vehPerHour": 50.4
+      "trips": 45,
+      "vehPerHour": 54.0
     },
     {
       "id": "ix alcatraz-college move 2805>4239",
       "kind": "move",
       "label": "Alcatraz Ave and College Ave, NB approach to the W leg",
-      "trips": 48,
-      "vehPerHour": 57.599999999999994
+      "trips": 27,
+      "vehPerHour": 32.4
     },
     {
       "id": "ix alcatraz-college move 4238>3009",
       "kind": "move",
       "label": "Alcatraz Ave and College Ave, EB approach to the N leg",
-      "trips": 92,
-      "vehPerHour": 110.39999999999999
+      "trips": 56,
+      "vehPerHour": 67.2
     },
     {
       "id": "ix alcatraz-college move 4238>2804",
       "kind": "move",
       "label": "Alcatraz Ave and College Ave, EB approach to the S leg",
-      "trips": 57,
-      "vehPerHour": 68.39999999999999
+      "trips": 75,
+      "vehPerHour": 90.0
     },
     {
       "id": "ix alcatraz-claremont move 2794>2956",
       "kind": "move",
       "label": "Alcatraz Ave and Claremont Ave, SB approach to the W leg",
-      "trips": 127,
-      "vehPerHour": 152.4
+      "trips": 103,
+      "vehPerHour": 123.6
     },
     {
       "id": "ix alcatraz-claremont move 2797>2956",
       "kind": "move",
       "label": "Alcatraz Ave and Claremont Ave, NB approach to the W leg",
-      "trips": 37,
-      "vehPerHour": 44.4
+      "trips": 33,
+      "vehPerHour": 39.6
     },
     {
       "id": "ix alcatraz-claremont move 2955>2795",
       "kind": "move",
       "label": "Alcatraz Ave and Claremont Ave, EB approach to the N leg",
-      "trips": 105,
-      "vehPerHour": 126.0
+      "trips": 145,
+      "vehPerHour": 174.0
     },
     {
       "id": "ix alcatraz-claremont move 2955>2796",
       "kind": "move",
       "label": "Alcatraz Ave and Claremont Ave, EB approach to the S leg",
-      "trips": 7,
-      "vehPerHour": 8.4
+      "trips": 0,
+      "vehPerHour": 0.0
     },
     {
       "id": "ix sr24-hudson-claremont move 4187>2818",
@@ -670,36 +670,36 @@
       "id": "ix sr24-hudson-claremont move 4187>1938",
       "kind": "move",
       "label": "SR-24 westbound on-ramp, Hudson St and Claremont Ave, SB approach to the W leg",
-      "trips": 292,
-      "vehPerHour": 350.4
+      "trips": 322,
+      "vehPerHour": 386.4
     },
     {
       "id": "ix sr24-hudson-claremont move 2817>2812",
       "kind": "move",
       "label": "SR-24 westbound on-ramp, Hudson St and Claremont Ave, WB approach to the N leg",
-      "trips": 24,
-      "vehPerHour": 28.799999999999997
+      "trips": 35,
+      "vehPerHour": 42.0
     },
     {
       "id": "ix sr24-hudson-claremont move 2021>1938",
       "kind": "move",
       "label": "SR-24 westbound on-ramp, Hudson St and Claremont Ave, NB approach to the W leg",
-      "trips": 27,
-      "vehPerHour": 32.4
+      "trips": 47,
+      "vehPerHour": 56.4
     },
     {
       "id": "ix sr24-hudson-claremont move 2021>2818",
       "kind": "move",
       "label": "SR-24 westbound on-ramp, Hudson St and Claremont Ave, NB approach to the E leg",
-      "trips": 84,
-      "vehPerHour": 100.8
+      "trips": 46,
+      "vehPerHour": 55.199999999999996
     },
     {
       "id": "ix sr24-clifton-claremont move 1770>1632",
       "kind": "move",
       "label": "SR-24 eastbound off-ramp, Clifton St and Claremont Ave, WB approach to the N leg",
-      "trips": 43,
-      "vehPerHour": 51.599999999999994
+      "trips": 38,
+      "vehPerHour": 45.6
     },
     {
       "id": "ix sr24-clifton-claremont move 1600>1771",
@@ -712,20 +712,20 @@
       "id": "ix sr24-clifton-claremont move 1573>1632",
       "kind": "move",
       "label": "SR-24 eastbound off-ramp, Clifton St and Claremont Ave, EB approach to the N leg",
-      "trips": 280,
-      "vehPerHour": 336.0
+      "trips": 270,
+      "vehPerHour": 324.0
     },
     {
       "id": "ix sr24-clifton-claremont move 1573>1599",
       "kind": "move",
       "label": "SR-24 eastbound off-ramp, Clifton St and Claremont Ave, EB approach to the S leg",
-      "trips": 28,
-      "vehPerHour": 33.6
+      "trips": 10,
+      "vehPerHour": 12.0
     }
   ],
   "gridlockZone": {
     "backlog": {
-      "allTrips": 2,
+      "allTrips": 0,
       "zoneTrips": 0
     },
     "boundingStreets": [
@@ -734,45 +734,45 @@
         "link": 1604,
         "linkLengthM": 94.0,
         "links": 28,
-        "maxQueueM": 55.0,
+        "maxQueueM": 46.0,
         "street": "Telegraph Avenue",
-        "tMin": 35.8
+        "tMin": 52.0
       },
       {
         "fullShare": 0.0,
         "link": 4238,
         "linkLengthM": 84.0,
         "links": 14,
-        "maxQueueM": 39.0,
+        "maxQueueM": 65.0,
         "street": "Alcatraz Avenue",
-        "tMin": 13.5
+        "tMin": 22.3
       },
       {
         "fullShare": 0.0,
         "link": 2805,
         "linkLengthM": 102.0,
         "links": 6,
-        "maxQueueM": 39.0,
+        "maxQueueM": 59.0,
         "street": "College Avenue",
-        "tMin": 21.7
+        "tMin": 57.8
       },
       {
         "fullShare": 0.0,
         "link": 2776,
         "linkLengthM": 161.0,
         "links": 13,
-        "maxQueueM": 59.0,
+        "maxQueueM": 33.0,
         "street": "Claremont Avenue",
-        "tMin": 35.4
+        "tMin": 40.3
       },
       {
         "fullShare": 0.0,
         "link": 1945,
         "linkLengthM": 188.0,
         "links": 3,
-        "maxQueueM": 23.0,
+        "maxQueueM": 26.0,
         "street": "CA 24",
-        "tMin": 12.8
+        "tMin": 51.4
       }
     ],
     "bufferM": 200.0,
@@ -811,24 +811,24 @@
     "zoneNodes": 111
   },
   "health": {
-    "arterialMeanSpeed": 10.091594004714743,
-    "arterialMeanSpeedLast15min": 10.226940432065721,
-    "backlog": 2,
-    "backlogPct": 0.01210800339024095,
-    "completed": 16595,
+    "arterialMeanSpeed": 10.157458174288493,
+    "arterialMeanSpeedLast15min": 10.313232023246249,
+    "backlog": 0,
+    "backlogPct": 0.0,
+    "completed": 16513,
     "gridlockRemoved": 0,
-    "meanTripDelay": 93.8137241615704,
-    "meanTripTime": 346.4189989657593,
-    "spawned": 16518,
+    "meanTripDelay": 92.17209277267597,
+    "meanTripTime": 341.64210328433137,
+    "spawned": 16306,
     "unroutable": 0
   },
   "intentRows": [
     {
-      "arterial": "Telegraph Avenue",
+      "arterial": "SR-24",
       "block": "Hillegass Avenue NB",
-      "from": "south-oakland",
-      "to": "berkeley-north",
-      "vph": 17.0
+      "from": "sr24-off-west",
+      "to": "claremont-hills",
+      "vph": 15.0
     },
     {
       "arterial": "Telegraph Avenue",
@@ -838,11 +838,18 @@
       "vph": 11.0
     },
     {
-      "arterial": "SR-24",
+      "arterial": "SR-24 then Claremont Avenue then College Avenue",
       "block": "Hillegass Avenue NB",
       "from": "sr24-off-west",
-      "to": "claremont-hills",
-      "vph": 9.0
+      "to": "college-north",
+      "vph": 5.0
+    },
+    {
+      "arterial": "College Avenue then Alcatraz Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "south-oakland",
+      "to": "alcatraz-west",
+      "vph": 4.0
     },
     {
       "arterial": "Claremont Avenue then Alcatraz Avenue",
@@ -852,115 +859,108 @@
       "vph": 4.0
     },
     {
-      "arterial": "College Avenue",
+      "arterial": "SR-24 then Claremont Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "sr24-off-west",
+      "to": "berkeley-north",
+      "vph": 4.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "telegraph-south",
+      "to": "berkeley-north",
+      "vph": 4.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "south-oakland",
+      "to": "berkeley-north",
+      "vph": 3.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "telegraph-south",
+      "to": "telegraph-north",
+      "vph": 3.0
+    },
+    {
+      "arterial": "Claremont Avenue then College Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "south-oakland",
+      "to": "college-north",
+      "vph": 2.0
+    },
+    {
+      "arterial": "College Avenue then Alcatraz Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "south-oakland",
+      "to": "west-streets",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "telegraph-south",
+      "to": "claremont-hills",
+      "vph": 2.0
+    },
+    {
+      "arterial": "none near the study area",
       "block": "Hillegass Avenue NB",
       "from": "south-oakland",
       "to": "shattuck-north",
-      "vph": 3.0
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "southwest-oakland",
+      "to": "berkeley-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "southwest-oakland",
+      "to": "college-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Hillegass Avenue NB",
+      "from": "southwest-oakland",
+      "to": "hills-northeast",
+      "vph": 1.0
     },
     {
       "arterial": "Claremont Avenue then Alcatraz Avenue",
       "block": "Hillegass Avenue NB",
       "from": "sr13",
       "to": "berkeley-north",
-      "vph": 3.0
+      "vph": 1.0
     },
     {
       "arterial": "SR-24 then Telegraph Avenue",
       "block": "Hillegass Avenue NB",
       "from": "sr24-off-east",
       "to": "ashby-west",
-      "vph": 3.0
-    },
-    {
-      "arterial": "SR-24 then Claremont Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "sr24-off-west",
-      "to": "berkeley-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "southwest-oakland",
-      "to": "claremont-hills",
-      "vph": 2.0
-    },
-    {
-      "arterial": "Claremont Avenue then College Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "southwest-oakland",
-      "to": "college-north",
-      "vph": 2.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "southwest-oakland",
-      "to": "telegraph-north",
-      "vph": 2.0
-    },
-    {
-      "arterial": "SR-24 then Claremont Avenue then College Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "sr24-off-west",
-      "to": "college-north",
-      "vph": 2.0
-    },
-    {
-      "arterial": "College Avenue then Alcatraz Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "college-north",
-      "to": "west-streets",
       "vph": 1.0
     },
     {
-      "arterial": "College Avenue then Alcatraz Avenue",
+      "arterial": "SR-24",
       "block": "Hillegass Avenue NB",
-      "from": "south-oakland",
-      "to": "alcatraz-west",
+      "from": "sr24-off-east",
+      "to": "san-pablo",
       "vph": 1.0
     },
     {
       "arterial": "none near the study area",
       "block": "Hillegass Avenue NB",
-      "from": "south-oakland",
-      "to": "san-pablo",
-      "vph": 1.0
-    },
-    {
-      "arterial": "College Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "south-oakland",
+      "from": "sr24-off-east",
       "to": "telegraph-north",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "south-oakland",
-      "to": "west-streets",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "telegraph-south",
-      "to": "berkeley-north",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "telegraph-south",
-      "to": "claremont-hills",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Hillegass Avenue NB",
-      "from": "telegraph-south",
-      "to": "college-north",
       "vph": 1.0
     },
     {
@@ -975,83 +975,104 @@
       "block": "Colby Street NB",
       "from": "telegraph-south",
       "to": "telegraph-north",
-      "vph": 12.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Colby Street NB",
-      "from": "south-oakland",
-      "to": "berkeley-north",
-      "vph": 9.0
+      "vph": 10.0
     },
     {
       "arterial": "none near the study area",
       "block": "Colby Street NB",
       "from": "south-oakland",
       "to": "ashby-west",
-      "vph": 4.0
+      "vph": 7.0
     },
     {
       "arterial": "Telegraph Avenue",
       "block": "Colby Street NB",
-      "from": "southwest-oakland",
-      "to": "telegraph-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Claremont Avenue then College Avenue",
-      "block": "Colby Street NB",
-      "from": "southwest-oakland",
-      "to": "college-north",
-      "vph": 2.0
-    },
-    {
-      "arterial": "College Avenue then Alcatraz Avenue",
-      "block": "Colby Street NB",
-      "from": "college-north",
-      "to": "west-streets",
-      "vph": 1.0
-    },
-    {
-      "arterial": "none near the study area",
-      "block": "Colby Street NB",
       "from": "south-oakland",
-      "to": "hills-northeast",
-      "vph": 1.0
-    },
-    {
-      "arterial": "College Avenue then Alcatraz Avenue",
-      "block": "Colby Street NB",
-      "from": "south-oakland",
-      "to": "west-streets",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Colby Street NB",
-      "from": "southwest-oakland",
-      "to": "claremont-hills",
-      "vph": 1.0
-    },
-    {
-      "arterial": "SR-24 then Claremont Avenue",
-      "block": "Colby Street NB",
-      "from": "sr24-off-west",
       "to": "berkeley-north",
-      "vph": 1.0
-    },
-    {
-      "arterial": "SR-24",
-      "block": "Colby Street NB",
-      "from": "sr24-off-west",
-      "to": "claremont-hills",
-      "vph": 1.0
+      "vph": 6.0
     },
     {
       "arterial": "SR-24 then Claremont Avenue then College Avenue",
       "block": "Colby Street NB",
       "from": "sr24-off-west",
       "to": "college-north",
+      "vph": 6.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Colby Street NB",
+      "from": "southwest-oakland",
+      "to": "telegraph-north",
+      "vph": 5.0
+    },
+    {
+      "arterial": "College Avenue",
+      "block": "Colby Street NB",
+      "from": "south-oakland",
+      "to": "telegraph-north",
+      "vph": 3.0
+    },
+    {
+      "arterial": "College Avenue then Alcatraz Avenue",
+      "block": "Colby Street NB",
+      "from": "south-oakland",
+      "to": "alcatraz-west",
+      "vph": 2.0
+    },
+    {
+      "arterial": "SR-24 then Claremont Avenue then College Avenue",
+      "block": "Colby Street NB",
+      "from": "sr24-off-west",
+      "to": "berkeley-north",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Colby Street NB",
+      "from": "alcatraz-west",
+      "to": "college-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue then College Avenue",
+      "block": "Colby Street NB",
+      "from": "san-pablo",
+      "to": "college-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "none near the study area",
+      "block": "Colby Street NB",
+      "from": "south-oakland",
+      "to": "shattuck-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Colby Street NB",
+      "from": "south-oakland",
+      "to": "west-streets",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Colby Street NB",
+      "from": "southwest-oakland",
+      "to": "berkeley-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Colby Street NB",
+      "from": "southwest-oakland",
+      "to": "claremont-hills",
+      "vph": 1.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Colby Street NB",
+      "from": "sr24-off-west",
+      "to": "claremont-hills",
       "vph": 1.0
     },
     {
@@ -1069,101 +1090,115 @@
       "vph": 1.0
     },
     {
-      "arterial": "Telegraph Avenue",
+      "arterial": "Claremont Avenue then College Avenue",
       "block": "Colby Street NB",
-      "from": "telegraph-south",
+      "from": "west-streets",
       "to": "college-north",
       "vph": 1.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Colby Street NB",
+      "from": "west-streets",
+      "to": "hills-northeast",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Hillegass Avenue SB",
+      "from": "telegraph-north",
+      "to": "sr24-west-on",
+      "vph": 19.0
     },
     {
       "arterial": "Claremont Avenue then SR-24",
       "block": "Hillegass Avenue SB",
       "from": "claremont-hills",
       "to": "sr24-west-on",
-      "vph": 19.0
+      "vph": 17.0
     },
     {
-      "arterial": "Telegraph Avenue",
-      "block": "Hillegass Avenue SB",
-      "from": "telegraph-north",
-      "to": "sr24-west-on",
-      "vph": 18.0
-    },
-    {
-      "arterial": "Claremont Avenue then SR-24",
-      "block": "Hillegass Avenue SB",
-      "from": "berkeley-north",
-      "to": "sr24-west-on",
-      "vph": 9.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
+      "arterial": "Alcatraz Avenue then College Avenue",
       "block": "Hillegass Avenue SB",
       "from": "berkeley-north",
       "to": "south-oakland",
-      "vph": 5.0
+      "vph": 11.0
     },
     {
       "arterial": "College Avenue then Claremont Avenue then SR-24",
       "block": "Hillegass Avenue SB",
       "from": "college-north",
       "to": "sr24-west-on",
-      "vph": 5.0
+      "vph": 8.0
     },
     {
-      "arterial": "Alcatraz Avenue then College Avenue",
-      "block": "Hillegass Avenue SB",
-      "from": "ashby-west",
-      "to": "college-north",
-      "vph": 4.0
-    },
-    {
-      "arterial": "Alcatraz Avenue then College Avenue",
+      "arterial": "Claremont Avenue then SR-24",
       "block": "Hillegass Avenue SB",
       "from": "berkeley-north",
+      "to": "sr24-west-on",
+      "vph": 7.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Hillegass Avenue SB",
+      "from": "alcatraz-west",
       "to": "college-north",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Hillegass Avenue SB",
+      "from": "berkeley-north",
+      "to": "sr24-east-on",
       "vph": 2.0
     },
     {
       "arterial": "Alcatraz Avenue then College Avenue",
       "block": "Hillegass Avenue SB",
-      "from": "berkeley-north",
-      "to": "berkeley-north",
+      "from": "berkeley-northwest",
+      "to": "south-oakland",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Hillegass Avenue SB",
+      "from": "san-pablo",
+      "to": "college-north",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then Claremont Avenue",
+      "block": "Hillegass Avenue SB",
+      "from": "alcatraz-west",
+      "to": "hills-northeast",
       "vph": 1.0
     },
     {
       "arterial": "Telegraph Avenue",
       "block": "Hillegass Avenue SB",
       "from": "berkeley-north",
-      "to": "southwest-oakland",
+      "to": "telegraph-south",
       "vph": 1.0
     },
     {
-      "arterial": "Claremont Avenue",
+      "arterial": "College Avenue",
       "block": "Hillegass Avenue SB",
-      "from": "telegraph-north",
+      "from": "berkeley-northwest",
       "to": "berkeley-north",
       "vph": 1.0
     },
     {
       "arterial": "College Avenue",
       "block": "Hillegass Avenue SB",
-      "from": "telegraph-north",
+      "from": "shattuck-north",
       "to": "south-oakland",
       "vph": 1.0
     },
     {
-      "arterial": "Alcatraz Avenue then Claremont Avenue",
+      "arterial": "Claremont Avenue",
       "block": "Hillegass Avenue SB",
-      "from": "west-streets",
-      "to": "claremont-hills",
-      "vph": 1.0
-    },
-    {
-      "arterial": "SR-24",
-      "block": "Hillegass Avenue SB",
-      "from": "west-streets",
-      "to": "hills-northeast",
+      "from": "telegraph-north",
+      "to": "berkeley-north",
       "vph": 1.0
     },
     {
@@ -1171,388 +1206,402 @@
       "block": "Colby Street SB",
       "from": "claremont-hills",
       "to": "sr24-west-on",
-      "vph": 13.0
+      "vph": 15.0
     },
     {
       "arterial": "Telegraph Avenue",
       "block": "Colby Street SB",
       "from": "telegraph-north",
       "to": "sr24-west-on",
-      "vph": 11.0
-    },
-    {
-      "arterial": "College Avenue then Claremont Avenue then SR-24",
-      "block": "Colby Street SB",
-      "from": "berkeley-north",
-      "to": "sr24-west-on",
-      "vph": 8.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Colby Street SB",
-      "from": "berkeley-north",
-      "to": "south-oakland",
-      "vph": 6.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Colby Street SB",
-      "from": "berkeley-north",
-      "to": "telegraph-south",
-      "vph": 5.0
-    },
-    {
-      "arterial": "Claremont Avenue then College Avenue",
-      "block": "Colby Street SB",
-      "from": "southwest-oakland",
-      "to": "college-north",
-      "vph": 5.0
-    },
-    {
-      "arterial": "SR-24",
-      "block": "Colby Street SB",
-      "from": "alcatraz-west",
-      "to": "sr13",
-      "vph": 3.0
+      "vph": 15.0
     },
     {
       "arterial": "Alcatraz Avenue then College Avenue",
       "block": "Colby Street SB",
-      "from": "ashby-west",
+      "from": "berkeley-north",
+      "to": "south-oakland",
+      "vph": 14.0
+    },
+    {
+      "arterial": "Claremont Avenue then SR-24",
+      "block": "Colby Street SB",
+      "from": "berkeley-north",
+      "to": "sr24-west-on",
+      "vph": 14.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Colby Street SB",
+      "from": "san-pablo",
       "to": "college-north",
-      "vph": 2.0
+      "vph": 7.0
+    },
+    {
+      "arterial": "College Avenue then Claremont Avenue then SR-24",
+      "block": "Colby Street SB",
+      "from": "college-north",
+      "to": "sr24-west-on",
+      "vph": 5.0
     },
     {
       "arterial": "Claremont Avenue then Alcatraz Avenue then Telegraph Avenue",
       "block": "Colby Street SB",
       "from": "claremont-hills",
       "to": "berkeley-north",
-      "vph": 2.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Colby Street SB",
-      "from": "college-north",
-      "to": "telegraph-south",
-      "vph": 2.0
+      "vph": 4.0
     },
     {
       "arterial": "none near the study area",
       "block": "Colby Street SB",
       "from": "shattuck-north",
       "to": "sr24-west-on",
-      "vph": 2.0
+      "vph": 3.0
     },
     {
       "arterial": "SR-24",
       "block": "Colby Street SB",
       "from": "ashby-west",
       "to": "sr13",
-      "vph": 1.0
+      "vph": 2.0
     },
     {
-      "arterial": "Alcatraz Avenue then College Avenue",
+      "arterial": "Alcatraz Avenue then Telegraph Avenue",
       "block": "Colby Street SB",
       "from": "berkeley-north",
-      "to": "berkeley-north",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Alcatraz Avenue then College Avenue",
-      "block": "Colby Street SB",
-      "from": "berkeley-north",
-      "to": "college-north",
-      "vph": 1.0
+      "to": "southwest-oakland",
+      "vph": 2.0
     },
     {
       "arterial": "Telegraph Avenue",
       "block": "Colby Street SB",
       "from": "berkeley-north",
-      "to": "southwest-oakland",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Colby Street SB",
-      "from": "claremont-hills",
       "to": "telegraph-south",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Colby Street SB",
+      "from": "alcatraz-west",
+      "to": "college-north",
       "vph": 1.0
     },
     {
-      "arterial": "College Avenue then Claremont Avenue then SR-24",
+      "arterial": "SR-24",
       "block": "Colby Street SB",
-      "from": "college-north",
-      "to": "sr24-west-on",
+      "from": "alcatraz-west",
+      "to": "sr13",
       "vph": 1.0
     },
     {
-      "arterial": "Claremont Avenue",
+      "arterial": "SR-24",
       "block": "Colby Street SB",
-      "from": "southwest-oakland",
-      "to": "claremont-hills",
+      "from": "alcatraz-west",
+      "to": "sr24-east-on",
+      "vph": 1.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Colby Street SB",
+      "from": "ashby-west",
+      "to": "sr24-east-on",
       "vph": 1.0
     },
     {
       "arterial": "Alcatraz Avenue then Claremont Avenue",
       "block": "Colby Street SB",
-      "from": "west-streets",
-      "to": "berkeley-north",
+      "from": "san-pablo",
+      "to": "claremont-hills",
       "vph": 1.0
     },
     {
-      "arterial": "Claremont Avenue then Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
-      "to": "berkeley-north",
-      "vph": 72.0
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Colby Street SB",
+      "from": "san-pablo",
+      "to": "south-oakland",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Telegraph Avenue then Alcatraz Avenue then Claremont Avenue",
+      "block": "Colby Street SB",
+      "from": "southwest-oakland",
+      "to": "hills-northeast",
+      "vph": 1.0
+    },
+    {
+      "arterial": "College Avenue",
+      "block": "Colby Street SB",
+      "from": "telegraph-north",
+      "to": "south-oakland",
+      "vph": 1.0
+    },
+    {
+      "arterial": "none near the study area",
+      "block": "Colby Street SB",
+      "from": "telegraph-north",
+      "to": "sr24-east-on",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue then College Avenue",
+      "block": "Colby Street SB",
+      "from": "west-streets",
+      "to": "college-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Colby Street SB",
+      "from": "west-streets",
+      "to": "south-oakland",
+      "vph": 1.0
     },
     {
       "arterial": "Telegraph Avenue",
       "block": "Study area, all residential and service streets",
       "from": "sr24-off-west",
       "to": "telegraph-north",
-      "vph": 44.0
+      "vph": 43.0
     },
     {
-      "arterial": "Telegraph Avenue",
+      "arterial": "Alcatraz Avenue then College Avenue",
       "block": "Study area, all residential and service streets",
       "from": "berkeley-north",
-      "to": "sr24-west-on",
+      "to": "south-oakland",
       "vph": 35.0
     },
     {
       "arterial": "Telegraph Avenue",
       "block": "Study area, all residential and service streets",
       "from": "berkeley-north",
-      "to": "south-oakland",
-      "vph": 27.0
+      "to": "sr24-west-on",
+      "vph": 34.0
     },
     {
       "arterial": "Claremont Avenue then SR-24",
       "block": "Study area, all residential and service streets",
       "from": "claremont-hills",
       "to": "sr24-west-on",
-      "vph": 26.0
+      "vph": 27.0
     },
     {
       "arterial": "Telegraph Avenue",
       "block": "Study area, all residential and service streets",
       "from": "telegraph-north",
       "to": "sr24-west-on",
-      "vph": 26.0
+      "vph": 27.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "south-oakland",
+      "to": "berkeley-north",
+      "vph": 23.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Study area, all residential and service streets",
+      "from": "sr24-off-west",
+      "to": "claremont-hills",
+      "vph": 16.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "sr24-off-west",
+      "to": "berkeley-north",
+      "vph": 15.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "san-pablo",
+      "to": "college-north",
+      "vph": 13.0
     },
     {
       "arterial": "Claremont Avenue then College Avenue",
       "block": "Study area, all residential and service streets",
-      "from": "southwest-oakland",
+      "from": "west-streets",
       "to": "college-north",
-      "vph": 22.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "telegraph-south",
-      "to": "telegraph-north",
-      "vph": 12.0
-    },
-    {
-      "arterial": "SR-24",
-      "block": "Study area, all residential and service streets",
-      "from": "sr24-off-west",
-      "to": "claremont-hills",
-      "vph": 9.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "sr24-off-west",
-      "to": "berkeley-north",
-      "vph": 8.0
-    },
-    {
-      "arterial": "Alcatraz Avenue then College Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "ashby-west",
-      "to": "college-north",
-      "vph": 6.0
-    },
-    {
-      "arterial": "College Avenue then Claremont Avenue then SR-24",
-      "block": "Study area, all residential and service streets",
-      "from": "college-north",
-      "to": "sr24-west-on",
-      "vph": 6.0
-    },
-    {
-      "arterial": "Claremont Avenue then Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
-      "to": "telegraph-south",
-      "vph": 6.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "berkeley-north",
-      "to": "telegraph-south",
-      "vph": 5.0
-    },
-    {
-      "arterial": "Claremont Avenue then Alcatraz Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "sr24-off-east",
-      "to": "berkeley-north",
-      "vph": 5.0
-    },
-    {
-      "arterial": "Telegraph Avenue then Alcatraz Avenue then Claremont Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "telegraph-south",
-      "to": "claremont-hills",
-      "vph": 5.0
-    },
-    {
-      "arterial": "none near the study area",
-      "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
-      "to": "ashby-west",
-      "vph": 4.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
-      "to": "west-streets",
-      "vph": 4.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "southwest-oakland",
-      "to": "telegraph-north",
-      "vph": 4.0
-    },
-    {
-      "arterial": "SR-24",
-      "block": "Study area, all residential and service streets",
-      "from": "alcatraz-west",
-      "to": "sr13",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Alcatraz Avenue then College Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "berkeley-north",
-      "to": "college-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Claremont Avenue then Alcatraz Avenue then Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "claremont-hills",
-      "to": "berkeley-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "College Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
-      "to": "shattuck-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "southwest-oakland",
-      "to": "claremont-hills",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Claremont Avenue then Alcatraz Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "sr13",
-      "to": "berkeley-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "SR-24 then Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "sr24-off-east",
-      "to": "ashby-west",
-      "vph": 3.0
+      "vph": 13.0
     },
     {
       "arterial": "SR-24 then Claremont Avenue then College Avenue",
       "block": "Study area, all residential and service streets",
       "from": "sr24-off-west",
       "to": "college-north",
-      "vph": 3.0
+      "vph": 11.0
     },
     {
-      "arterial": "Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "telegraph-north",
-      "to": "south-oakland",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "telegraph-south",
-      "to": "berkeley-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "telegraph-south",
-      "to": "college-north",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Alcatraz Avenue then Claremont Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "west-streets",
-      "to": "claremont-hills",
-      "vph": 3.0
-    },
-    {
-      "arterial": "Alcatraz Avenue then College Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "berkeley-north",
-      "to": "berkeley-north",
-      "vph": 2.0
-    },
-    {
-      "arterial": "College Avenue then Claremont Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "berkeley-north",
-      "to": "southwest-oakland",
-      "vph": 2.0
-    },
-    {
-      "arterial": "Telegraph Avenue",
+      "arterial": "College Avenue then Claremont Avenue then SR-24",
       "block": "Study area, all residential and service streets",
       "from": "college-north",
-      "to": "telegraph-south",
-      "vph": 2.0
+      "to": "sr24-west-on",
+      "vph": 10.0
     },
     {
-      "arterial": "none near the study area",
+      "arterial": "Telegraph Avenue",
       "block": "Study area, all residential and service streets",
-      "from": "shattuck-north",
-      "to": "sr24-west-on",
-      "vph": 2.0
+      "from": "telegraph-south",
+      "to": "telegraph-north",
+      "vph": 10.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "south-oakland",
+      "to": "berkeley-northwest",
+      "vph": 9.0
     },
     {
       "arterial": "College Avenue then Alcatraz Avenue",
       "block": "Study area, all residential and service streets",
       "from": "south-oakland",
       "to": "alcatraz-west",
-      "vph": 2.0
+      "vph": 8.0
+    },
+    {
+      "arterial": "none near the study area",
+      "block": "Study area, all residential and service streets",
+      "from": "south-oakland",
+      "to": "ashby-west",
+      "vph": 7.0
+    },
+    {
+      "arterial": "College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "south-oakland",
+      "to": "telegraph-north",
+      "vph": 7.0
     },
     {
       "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "telegraph-south",
+      "to": "berkeley-north",
+      "vph": 7.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "southwest-oakland",
+      "to": "telegraph-north",
+      "vph": 5.0
+    },
+    {
+      "arterial": "Claremont Avenue then Alcatraz Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "sr24-off-east",
+      "to": "berkeley-north",
+      "vph": 5.0
+    },
+    {
+      "arterial": "Claremont Avenue then Alcatraz Avenue then Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "claremont-hills",
+      "to": "berkeley-north",
+      "vph": 4.0
+    },
+    {
+      "arterial": "none near the study area",
+      "block": "Study area, all residential and service streets",
+      "from": "south-oakland",
+      "to": "shattuck-north",
+      "vph": 4.0
+    },
+    {
+      "arterial": "College Avenue then Alcatraz Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "south-oakland",
+      "to": "west-streets",
+      "vph": 4.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "southwest-oakland",
+      "to": "hills-northeast",
+      "vph": 4.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "telegraph-south",
+      "to": "claremont-hills",
+      "vph": 4.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "alcatraz-west",
+      "to": "college-north",
+      "vph": 3.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "berkeley-north",
+      "to": "southwest-oakland",
+      "vph": 3.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "berkeley-north",
+      "to": "telegraph-south",
+      "vph": 3.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "san-pablo",
+      "to": "south-oakland",
+      "vph": 3.0
+    },
+    {
+      "arterial": "none near the study area",
+      "block": "Study area, all residential and service streets",
+      "from": "shattuck-north",
+      "to": "sr24-west-on",
+      "vph": 3.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "telegraph-south",
+      "to": "sr24-west-on",
+      "vph": 3.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Study area, all residential and service streets",
+      "from": "ashby-west",
+      "to": "sr13",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "berkeley-north",
+      "to": "sr24-east-on",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "berkeley-northwest",
+      "to": "south-oakland",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Claremont Avenue then College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "south-oakland",
+      "to": "college-north",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Claremont Avenue",
       "block": "Study area, all residential and service streets",
       "from": "southwest-oakland",
       "to": "berkeley-north",
@@ -1561,85 +1610,148 @@
     {
       "arterial": "Telegraph Avenue",
       "block": "Study area, all residential and service streets",
-      "from": "telegraph-south",
-      "to": "sr24-west-on",
+      "from": "southwest-oakland",
+      "to": "college-north",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Claremont Avenue then Alcatraz Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "sr13",
+      "to": "berkeley-north",
+      "vph": 2.0
+    },
+    {
+      "arterial": "College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "telegraph-north",
+      "to": "south-oakland",
+      "vph": 2.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then College Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "west-streets",
+      "to": "south-oakland",
       "vph": 2.0
     },
     {
       "arterial": "Alcatraz Avenue then Claremont Avenue",
       "block": "Study area, all residential and service streets",
-      "from": "west-streets",
-      "to": "berkeley-north",
-      "vph": 2.0
+      "from": "alcatraz-west",
+      "to": "hills-northeast",
+      "vph": 1.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Study area, all residential and service streets",
+      "from": "alcatraz-west",
+      "to": "sr13",
+      "vph": 1.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Study area, all residential and service streets",
+      "from": "alcatraz-west",
+      "to": "sr24-east-on",
+      "vph": 1.0
     },
     {
       "arterial": "SR-24",
       "block": "Study area, all residential and service streets",
       "from": "ashby-west",
-      "to": "sr13",
+      "to": "sr24-east-on",
       "vph": 1.0
     },
     {
-      "arterial": "Claremont Avenue",
+      "arterial": "College Avenue",
       "block": "Study area, all residential and service streets",
-      "from": "claremont-hills",
-      "to": "telegraph-south",
-      "vph": 1.0
-    },
-    {
-      "arterial": "College Avenue then Alcatraz Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "college-north",
-      "to": "west-streets",
+      "from": "berkeley-northwest",
+      "to": "berkeley-north",
       "vph": 1.0
     },
     {
       "arterial": "none near the study area",
       "block": "Study area, all residential and service streets",
-      "from": "hills-east",
-      "to": "south-oakland",
+      "from": "berkeley-northwest",
+      "to": "sr24-west-on",
       "vph": 1.0
     },
     {
-      "arterial": "SR-24",
+      "arterial": "Claremont Avenue then Alcatraz Avenue then Telegraph Avenue",
       "block": "Study area, all residential and service streets",
-      "from": "san-pablo",
+      "from": "claremont-hills",
+      "to": "southwest-oakland",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue then Alcatraz Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "hills-east",
       "to": "berkeley-north",
       "vph": 1.0
     },
     {
-      "arterial": "Claremont Avenue",
+      "arterial": "Alcatraz Avenue then Claremont Avenue",
       "block": "Study area, all residential and service streets",
       "from": "san-pablo",
       "to": "claremont-hills",
       "vph": 1.0
     },
     {
-      "arterial": "none near the study area",
+      "arterial": "Alcatraz Avenue then Claremont Avenue",
       "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
+      "from": "san-pablo",
       "to": "hills-northeast",
-      "vph": 1.0
-    },
-    {
-      "arterial": "none near the study area",
-      "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
-      "to": "san-pablo",
-      "vph": 1.0
-    },
-    {
-      "arterial": "Claremont Avenue",
-      "block": "Study area, all residential and service streets",
-      "from": "south-oakland",
-      "to": "southwest-oakland",
       "vph": 1.0
     },
     {
       "arterial": "College Avenue",
       "block": "Study area, all residential and service streets",
+      "from": "shattuck-north",
+      "to": "south-oakland",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
       "from": "south-oakland",
+      "to": "telegraph-south",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Claremont Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "southwest-oakland",
+      "to": "claremont-hills",
+      "vph": 1.0
+    },
+    {
+      "arterial": "SR-24 then Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "sr24-off-east",
+      "to": "ashby-west",
+      "vph": 1.0
+    },
+    {
+      "arterial": "SR-24",
+      "block": "Study area, all residential and service streets",
+      "from": "sr24-off-east",
+      "to": "san-pablo",
+      "vph": 1.0
+    },
+    {
+      "arterial": "none near the study area",
+      "block": "Study area, all residential and service streets",
+      "from": "sr24-off-east",
       "to": "telegraph-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "sr24-off-west",
+      "to": "telegraph-south",
       "vph": 1.0
     },
     {
@@ -1647,6 +1759,27 @@
       "block": "Study area, all residential and service streets",
       "from": "telegraph-north",
       "to": "berkeley-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "none near the study area",
+      "block": "Study area, all residential and service streets",
+      "from": "telegraph-north",
+      "to": "sr24-east-on",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Telegraph Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "telegraph-south",
+      "to": "college-north",
+      "vph": 1.0
+    },
+    {
+      "arterial": "Alcatraz Avenue then Claremont Avenue",
+      "block": "Study area, all residential and service streets",
+      "from": "west-streets",
+      "to": "claremont-hills",
       "vph": 1.0
     },
     {
@@ -1665,12 +1798,12 @@
       "invokedS": 0.0
     },
     "courtesy": {
-      "admissions": 16,
-      "blockedS": 118.25,
+      "admissions": 18,
+      "blockedS": 105.75,
       "initAdmissions": 0,
-      "invokedS": 123.75
+      "invokedS": 111.0
     },
-    "crossings": 517402,
+    "crossings": 515849,
     "eventsDropped": 0,
     "heldRemovals": 0,
     "initCrossings": 0,
@@ -1691,7 +1824,7 @@
     "inputs": {
       "areaConfig": {
         "path": "data/areas/rockridge.json",
-        "sha256": "7d27445336e3a80d65ec947a2fcd37c4688dc91717c19bdf04ee1da8bd5e3b23"
+        "sha256": "0764845c29f02d4f89608f6edfa7578d3f53b942d71d6d509c68e38da1c4073d"
       },
       "countFile": {
         "path": "data/calibration/rockridge.volunteer-count-2025-02-25.json",
@@ -1699,18 +1832,18 @@
       },
       "demand": {
         "path": "public/data/rockridge.demand.json",
-        "sha256": "2d16d8f8eb0950ca00405683e5050bf1fcdeb5623c3c56d0777fc29dd6c8c642"
+        "sha256": "83b9ed27ae867ad3fd57a7e1836981c7bb14d620cb8e982568684a5277300355"
       },
       "demandBuild": {
-        "config": "2405ff02c92b2837706ab7fca27093d295f61c67b7ec99744363b45b39e297b4",
+        "config": "f732e421ebbde46a5f670e6f9801b5b769d7462590603f45141cd86a1a274184",
         "countFile": "0ac7a3b72c8a9b3a243019b9e54ecbbc3d410f4d1cefb5b8f37b1d97de7080ea",
-        "network": "53c823f20d9165ed186be3f7b31564f967383e0274a0dae6bf38017bd20f972b",
+        "network": "cd22055649274c657249554fcb76c892989fbeabe0170601f11bf23bdf9991c2",
         "split": "be72380b485ec5fcd5e3c59d4c5601060f3736cfb8238d6aad912293ced0928a",
         "view": "shipped"
       },
       "demandConfig": {
         "path": "data/demand/rockridge.config.json",
-        "sha256": "2405ff02c92b2837706ab7fca27093d295f61c67b7ec99744363b45b39e297b4"
+        "sha256": "f732e421ebbde46a5f670e6f9801b5b769d7462590603f45141cd86a1a274184"
       },
       "groups": {
         "path": "data/demand/rockridge.groups.json",
@@ -1718,7 +1851,7 @@
       },
       "network": {
         "path": "public/data/rockridge.network.json",
-        "sha256": "53c823f20d9165ed186be3f7b31564f967383e0274a0dae6bf38017bd20f972b"
+        "sha256": "cd22055649274c657249554fcb76c892989fbeabe0170601f11bf23bdf9991c2"
       },
       "split": {
         "path": "data/demand/rockridge.split.json",
@@ -1764,28 +1897,28 @@
     "schema": 1,
     "simulator": {
       "dirty": false,
-      "fingerprint": "6b886c8f52ee07397773ddd0ebbcb447",
-      "revision": "e644ed978f7c0bf17ebcdc6c4359c3299d28c065",
+      "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
+      "revision": "1cd4eb61b192977cba960af53a16d0718a56ec37",
       "version": "0.1.0"
     }
   },
   "minutes": 60.0,
   "modes": {
     "bicycle": {
-      "completedTrips": 399,
-      "inNetwork": 10,
-      "meanTripTime": 167.50940705561717
+      "completedTrips": 363,
+      "inNetwork": 18,
+      "meanTripTime": 161.37301130872652
     },
     "car": {
-      "completedTrips": 16595,
-      "inNetwork": 1653,
-      "meanTripTime": 346.4189989657593
+      "completedTrips": 16513,
+      "inNetwork": 1554,
+      "meanTripTime": 341.64210328433137
     },
     "pedestrian": {
-      "completedTrips": 2628,
-      "inNetwork": 320,
-      "meanCrossingDelay": 7.139552332124547,
-      "meanTripTime": 441.45248216029455
+      "completedTrips": 2573,
+      "inNetwork": 341,
+      "meanCrossingDelay": 6.6903702270381835,
+      "meanTripTime": 435.0150672737138
     }
   },
   "observedSignals": [
@@ -1793,45 +1926,45 @@
       "applies": true,
       "approaches": [
         {
-          "exitsPerHour": 480.0,
+          "exitsPerHour": 674.4,
           "links": [
             1569
           ],
-          "modeledGreenS": 51.203346252441406,
+          "modeledGreenS": 29.0,
           "observedGreenS": 29.0
         },
         {
-          "exitsPerHour": 117.6,
+          "exitsPerHour": 136.79999999999998,
           "links": [
             1570
           ],
-          "modeledGreenS": 15.796653747558594,
+          "modeledGreenS": 13.0,
           "observedGreenS": 13.0
         }
       ],
-      "cycleS": 75.0,
+      "cycleS": 50.0,
       "greenS": [
-        51.203346252441406,
-        15.796653747558594
+        29.0,
+        13.0
       ],
       "node": 679,
       "observedCycleS": 50.0,
       "streets": "Martin Luther King Junior Way",
-      "ysum": 0.17128250002861023
+      "ysum": 0.2313065528869629
     },
     {
       "applies": true,
       "approaches": [
         {
-          "exitsPerHour": 801.5999999999999,
+          "exitsPerHour": 818.4,
           "links": [
             1662
           ],
-          "modeledGreenS": 29.600000381469727,
+          "modeledGreenS": 57.20000076293945,
           "observedGreenS": 57.20000076293945
         },
         {
-          "exitsPerHour": 392.4,
+          "exitsPerHour": 346.8,
           "links": [
             1666
           ],
@@ -1843,18 +1976,18 @@
       "greenS": [
         29.600000381469727,
         27.600000381469727,
-        37.79999923706055
+        42.79999923706055
       ],
       "node": 680,
       "observedCycleS": 110.0,
       "streets": "52nd Street / Shattuck Avenue",
-      "ysum": 0.4650117754936218
+      "ysum": 0.3927534818649292
     },
     {
       "applies": true,
       "approaches": [
         {
-          "exitsPerHour": 75.6,
+          "exitsPerHour": 106.8,
           "links": [
             2592
           ],
@@ -1864,20 +1997,20 @@
       ],
       "cycleS": 147.0,
       "greenS": [
-        64.75067901611328,
+        68.67405700683594,
         10.0,
-        57.24931716918945
+        53.32593536376953
       ],
       "node": 1069,
       "observedCycleS": 147.0,
       "streets": "Claremont Avenue / Colby Street / Forest Street",
-      "ysum": 0.2769925892353058
+      "ysum": 0.18884672224521637
     },
     {
       "applies": true,
       "approaches": [
         {
-          "exitsPerHour": 253.2,
+          "exitsPerHour": 243.6,
           "links": [
             4329
           ],
@@ -1885,7 +2018,7 @@
           "observedGreenS": 0.0
         },
         {
-          "exitsPerHour": 553.1999999999999,
+          "exitsPerHour": 495.59999999999997,
           "links": [
             3447
           ],
@@ -1895,52 +2028,52 @@
       ],
       "cycleS": 75.0,
       "greenS": [
-        30.000001907348633,
+        30.0,
         15.0,
         15.0
       ],
       "node": 1406,
       "observedCycleS": 0.0,
       "streets": "Ashby Avenue / Claremont Avenue",
-      "ysum": 0.5026394724845886
+      "ysum": 0.4279656410217285
     }
   ],
-  "offeredVehPerHour": 16220.740000000367,
+  "offeredVehPerHour": 16209.690000000333,
   "patternBypass": [
     {
       "arterial": "College Avenue",
-      "arterialOnly": 90,
+      "arterialOnly": 109,
       "bypass": "Hillegass Avenue",
-      "corridorTrips": 838,
+      "corridorTrips": 937,
       "dir": "N",
-      "meanBypassBlocks": 0.1467780429594272,
+      "meanBypassBlocks": 0.13980789754535752,
       "minBlocks": 3,
-      "other": 722,
-      "viaBypass": 26
+      "other": 801,
+      "viaBypass": 27
     },
     {
       "arterial": "College Avenue",
-      "arterialOnly": 245,
+      "arterialOnly": 239,
       "bypass": "Hillegass Avenue",
-      "corridorTrips": 937,
+      "corridorTrips": 1075,
       "dir": "S",
-      "meanBypassBlocks": 0.1526147278548559,
+      "meanBypassBlocks": 0.14976744186046512,
       "minBlocks": 3,
-      "other": 660,
-      "viaBypass": 32
+      "other": 799,
+      "viaBypass": 37
     }
   ],
   "patternFreewayThrough": [
     {
-      "localMiles": 18.616778016384313,
-      "n": 1040,
-      "shareOfLocalMiles": 0.06976325600358947,
+      "localMiles": 26.194213294360935,
+      "n": 731,
+      "shareOfLocalMiles": 0.09641947314033036,
       "trips": "surface gates to the freeway"
     },
     {
-      "localMiles": 16.71519575678039,
-      "n": 717,
-      "shareOfLocalMiles": 0.06263739513379339,
+      "localMiles": 22.287839020122473,
+      "n": 983,
+      "shareOfLocalMiles": 0.0820403220973747,
       "trips": "freeway to the surface gates"
     }
   ],
@@ -1949,100 +2082,100 @@
   "rampShares": [
     {
       "direction": "onto freeway",
-      "modelled": 0.17370892018779344,
-      "modelledSide": 0.19414893617021275,
-      "n": 426,
-      "nSide": 376,
+      "modelled": 0.19198312236286919,
+      "modelledSide": 0.2236503856041131,
+      "n": 474,
+      "nSide": 389,
       "observed": 0.16,
       "via": "College Avenue"
     },
     {
       "direction": "onto freeway",
-      "modelled": 0.13849765258215962,
-      "modelledSide": 0.15691489361702127,
-      "n": 426,
-      "nSide": 376,
+      "modelled": 0.1308016877637131,
+      "modelledSide": 0.15938303341902313,
+      "n": 474,
+      "nSide": 389,
       "observed": 0.12,
       "via": "Hillegass Avenue"
     },
     {
       "direction": "onto freeway",
-      "modelled": 0.13145539906103287,
-      "modelledSide": 0.14361702127659576,
-      "n": 426,
-      "nSide": 376,
+      "modelled": 0.1308016877637131,
+      "modelledSide": 0.14910025706940874,
+      "n": 474,
+      "nSide": 389,
       "observed": 0.1,
       "via": "Martin Street"
     },
     {
       "direction": "onto freeway",
-      "modelled": 0.11737089201877934,
-      "modelledSide": 0.13297872340425532,
-      "n": 426,
-      "nSide": 376,
+      "modelled": 0.15611814345991562,
+      "modelledSide": 0.19023136246786632,
+      "n": 474,
+      "nSide": 389,
       "observed": 0.08,
       "via": "Colby Street"
     },
     {
       "direction": "onto freeway",
-      "modelled": 0.1056338028169014,
-      "modelledSide": 0.09840425531914894,
-      "n": 426,
-      "nSide": 376,
+      "modelled": 0.11181434599156118,
+      "modelledSide": 0.11311053984575835,
+      "n": 474,
+      "nSide": 389,
       "observed": 0.08,
       "via": "Telegraph Avenue north of Alcatraz Avenue"
     },
     {
       "direction": "onto freeway",
-      "modelled": 0.04929577464788732,
-      "modelledSide": 0.05585106382978723,
-      "n": 426,
-      "nSide": 376,
+      "modelled": 0.046413502109704644,
+      "modelledSide": 0.056555269922879174,
+      "n": 474,
+      "nSide": 389,
       "observed": 0.05,
       "via": "Benvenue Avenue"
     },
     {
       "direction": "from freeway",
-      "modelled": 0.05360824742268041,
-      "modelledSide": 0.055201698513800426,
-      "n": 485,
-      "nSide": 471,
+      "modelled": 0.09501187648456057,
+      "modelledSide": 0.0966183574879227,
+      "n": 421,
+      "nSide": 414,
       "observed": 0.1,
       "via": "College Avenue"
     },
     {
       "direction": "from freeway",
-      "modelled": 0.1422680412371134,
-      "modelledSide": 0.1464968152866242,
-      "n": 485,
-      "nSide": 471,
+      "modelled": 0.17339667458432304,
+      "modelledSide": 0.17632850241545894,
+      "n": 421,
+      "nSide": 414,
       "observed": 0.1,
       "via": "Martin Street"
     },
     {
       "direction": "from freeway",
-      "modelled": 0.088659793814433,
-      "modelledSide": 0.09129511677282377,
-      "n": 485,
-      "nSide": 471,
+      "modelled": 0.12114014251781473,
+      "modelledSide": 0.12318840579710146,
+      "n": 421,
+      "nSide": 414,
       "observed": 0.08,
       "via": "Colby Street"
     },
     {
       "direction": "from freeway",
-      "modelled": 0.07010309278350516,
-      "modelledSide": 0.07218683651804671,
-      "n": 485,
-      "nSide": 471,
+      "modelled": 0.0831353919239905,
+      "modelledSide": 0.08454106280193237,
+      "n": 421,
+      "nSide": 414,
       "observed": 0.05,
       "via": "Hillegass Avenue"
     },
     {
       "direction": "from freeway",
-      "modelled": 0.012371134020618556,
-      "modelledSide": 0.012738853503184714,
-      "n": 485,
-      "nSide": 471,
+      "modelled": 0.03800475059382423,
+      "modelledSide": 0.03864734299516908,
+      "n": 421,
+      "nSide": 414,
       "observed": 0.03,
       "via": "Benvenue Avenue"
     }
@@ -2051,108 +2184,108 @@
   "seed": 1,
   "series": [
     {
-      "arterialSpeed": 10.06561291434214,
+      "arterialSpeed": 10.04352113486547,
       "backlog": 1,
-      "completed": 1453,
+      "completed": 1468,
       "removed": 0,
       "tMin": 5.0,
-      "vehicles": 1655
+      "vehicles": 1687
     },
     {
-      "arterialSpeed": 9.972024193604602,
-      "backlog": 0,
-      "completed": 2863,
+      "arterialSpeed": 9.945144904431327,
+      "backlog": 1,
+      "completed": 2940,
       "removed": 0,
       "tMin": 10.0,
-      "vehicles": 1627
+      "vehicles": 1649
     },
     {
-      "arterialSpeed": 10.082192092791262,
-      "backlog": 1,
-      "completed": 4258,
+      "arterialSpeed": 10.172833688580097,
+      "backlog": 0,
+      "completed": 4366,
       "removed": 0,
       "tMin": 15.0,
-      "vehicles": 1572
+      "vehicles": 1547
     },
     {
-      "arterialSpeed": 10.079227183419638,
+      "arterialSpeed": 10.043935986233969,
       "backlog": 1,
-      "completed": 5614,
+      "completed": 5706,
       "removed": 0,
       "tMin": 20.0,
-      "vehicles": 1611
+      "vehicles": 1541
     },
     {
-      "arterialSpeed": 10.003877334460743,
-      "backlog": 1,
-      "completed": 6932,
+      "arterialSpeed": 10.069564201361835,
+      "backlog": 0,
+      "completed": 7051,
       "removed": 0,
       "tMin": 25.0,
-      "vehicles": 1679
-    },
-    {
-      "arterialSpeed": 10.069187961380797,
-      "backlog": 1,
-      "completed": 8366,
-      "removed": 0,
-      "tMin": 30.0,
-      "vehicles": 1582
-    },
-    {
-      "arterialSpeed": 9.989468169913435,
-      "backlog": 0,
-      "completed": 9726,
-      "removed": 0,
-      "tMin": 35.0,
       "vehicles": 1616
     },
     {
-      "arterialSpeed": 10.12048622987166,
+      "arterialSpeed": 10.23620831839774,
       "backlog": 0,
-      "completed": 11101,
+      "completed": 8459,
+      "removed": 0,
+      "tMin": 30.0,
+      "vehicles": 1570
+    },
+    {
+      "arterialSpeed": 10.195946995541167,
+      "backlog": 0,
+      "completed": 9816,
+      "removed": 0,
+      "tMin": 35.0,
+      "vehicles": 1526
+    },
+    {
+      "arterialSpeed": 10.093786381141731,
+      "backlog": 0,
+      "completed": 11147,
       "removed": 0,
       "tMin": 40.0,
-      "vehicles": 1643
+      "vehicles": 1588
     },
     {
-      "arterialSpeed": 10.054760941374292,
-      "backlog": 1,
-      "completed": 12461,
+      "arterialSpeed": 10.185535294192375,
+      "backlog": 0,
+      "completed": 12509,
       "removed": 0,
       "tMin": 45.0,
-      "vehicles": 1607
+      "vehicles": 1549
     },
     {
-      "arterialSpeed": 10.42188954987211,
-      "backlog": 2,
-      "completed": 13895,
+      "arterialSpeed": 10.478544223070491,
+      "backlog": 1,
+      "completed": 13860,
       "removed": 0,
       "tMin": 50.0,
-      "vehicles": 1587
+      "vehicles": 1557
     },
     {
-      "arterialSpeed": 10.246212893035043,
+      "arterialSpeed": 10.49256529300637,
       "backlog": 1,
-      "completed": 15230,
+      "completed": 15203,
       "removed": 0,
       "tMin": 55.0,
-      "vehicles": 1615
+      "vehicles": 1529
     },
     {
-      "arterialSpeed": 10.012718853290007,
-      "backlog": 2,
-      "completed": 16595,
+      "arterialSpeed": 9.968586553661886,
+      "backlog": 0,
+      "completed": 16513,
       "removed": 0,
       "tMin": 60.0,
-      "vehicles": 1653
+      "vehicles": 1554
     }
   ],
   "shares": [
     {
       "block": "Hillegass Avenue NB",
       "headline": true,
-      "modelled": 0.4634146341463415,
-      "n": 123,
+      "modelled": 0.49696969696969695,
+      "n": 165,
       "observed": 0.47,
       "observedPm": null,
       "side": "from",
@@ -2161,8 +2294,8 @@
     {
       "block": "Hillegass Avenue NB",
       "headline": false,
-      "modelled": 0.032520325203252036,
-      "n": 123,
+      "modelled": 0.07272727272727272,
+      "n": 165,
       "observed": 0.21,
       "observedPm": 0.33,
       "side": "to",
@@ -2171,8 +2304,8 @@
     {
       "block": "Hillegass Avenue NB",
       "headline": false,
-      "modelled": 0.10569105691056911,
-      "n": 123,
+      "modelled": 0.15757575757575756,
+      "n": 165,
       "observed": 0.06,
       "observedPm": null,
       "side": "to",
@@ -2181,8 +2314,8 @@
     {
       "block": "Hillegass Avenue NB",
       "headline": false,
-      "modelled": 0.4065040650406504,
-      "n": 123,
+      "modelled": 0.3393939393939394,
+      "n": 165,
       "observed": 0.27,
       "observedPm": null,
       "side": "to",
@@ -2191,8 +2324,8 @@
     {
       "block": "Colby Street NB",
       "headline": true,
-      "modelled": 0.4574468085106383,
-      "n": 188,
+      "modelled": 0.4157303370786517,
+      "n": 178,
       "observed": 0.47,
       "observedPm": null,
       "side": "from",
@@ -2201,8 +2334,8 @@
     {
       "block": "Colby Street NB",
       "headline": false,
-      "modelled": 0.4734042553191489,
-      "n": 188,
+      "modelled": 0.5842696629213483,
+      "n": 178,
       "observed": 0.48,
       "observedPm": null,
       "side": "to",
@@ -2211,8 +2344,8 @@
     {
       "block": "Colby Street NB",
       "headline": false,
-      "modelled": 0.34574468085106386,
-      "n": 188,
+      "modelled": 0.42134831460674155,
+      "n": 178,
       "observed": 0.25,
       "observedPm": null,
       "side": "to",
@@ -2221,8 +2354,8 @@
     {
       "block": "Colby Street NB",
       "headline": false,
-      "modelled": 0.0425531914893617,
-      "n": 188,
+      "modelled": 0.09550561797752809,
+      "n": 178,
       "observed": 0.03,
       "observedPm": null,
       "side": "to",
@@ -2231,7 +2364,7 @@
     {
       "block": "Hillegass Avenue SB",
       "headline": false,
-      "modelled": 0.4214876033057851,
+      "modelled": 0.34710743801652894,
       "n": 121,
       "observed": 0.46,
       "observedPm": null,
@@ -2241,7 +2374,7 @@
     {
       "block": "Hillegass Avenue SB",
       "headline": false,
-      "modelled": 0.04132231404958678,
+      "modelled": 0.03305785123966942,
       "n": 121,
       "observed": 0.26,
       "observedPm": null,
@@ -2251,7 +2384,7 @@
     {
       "block": "Hillegass Avenue SB",
       "headline": false,
-      "modelled": 0.2231404958677686,
+      "modelled": 0.19834710743801653,
       "n": 121,
       "observed": 0.16,
       "observedPm": null,
@@ -2261,7 +2394,7 @@
     {
       "block": "Hillegass Avenue SB",
       "headline": true,
-      "modelled": 0.47107438016528924,
+      "modelled": 0.48760330578512395,
       "n": 121,
       "observed": 0.57,
       "observedPm": 0.68,
@@ -2271,8 +2404,8 @@
     {
       "block": "Colby Street SB",
       "headline": false,
-      "modelled": 0.13815789473684212,
-      "n": 152,
+      "modelled": 0.20430107526881722,
+      "n": 186,
       "observed": 0.43,
       "observedPm": null,
       "side": "from",
@@ -2281,8 +2414,8 @@
     {
       "block": "Colby Street SB",
       "headline": false,
-      "modelled": 0.20394736842105263,
-      "n": 152,
+      "modelled": 0.26881720430107525,
+      "n": 186,
       "observed": 0.46,
       "observedPm": null,
       "side": "from",
@@ -2291,8 +2424,8 @@
     {
       "block": "Colby Street SB",
       "headline": false,
-      "modelled": 0.1118421052631579,
-      "n": 152,
+      "modelled": 0.1881720430107527,
+      "n": 186,
       "observed": 0.22,
       "observedPm": null,
       "side": "from",
@@ -2301,8 +2434,8 @@
     {
       "block": "Colby Street SB",
       "headline": true,
-      "modelled": 0.3881578947368421,
-      "n": 152,
+      "modelled": 0.5053763440860215,
+      "n": 186,
       "observed": 0.45,
       "observedPm": null,
       "side": "to",
@@ -2311,8 +2444,8 @@
     {
       "block": "Colby Street SB",
       "headline": false,
-      "modelled": 0.18421052631578946,
-      "n": 152,
+      "modelled": 0.08602150537634409,
+      "n": 186,
       "observed": 0.34,
       "observedPm": null,
       "side": "to",
@@ -2324,99 +2457,99 @@
     {
       "dir": "N",
       "links": 12,
-      "maxVehPerHour": 698.4,
-      "medianVehPerHour": 637.1999999999999,
+      "maxVehPerHour": 793.1999999999999,
+      "medianVehPerHour": 728.4,
       "street": "Telegraph"
     },
     {
       "dir": "S",
       "links": 10,
-      "maxVehPerHour": 675.6,
-      "medianVehPerHour": 650.4,
+      "maxVehPerHour": 624.0,
+      "medianVehPerHour": 609.6,
       "street": "Telegraph"
     },
     {
       "dir": "N",
       "links": 3,
-      "maxVehPerHour": 184.79999999999998,
-      "medianVehPerHour": 183.6,
+      "maxVehPerHour": 189.6,
+      "medianVehPerHour": 189.6,
       "street": "College"
     },
     {
       "dir": "S",
       "links": 3,
-      "maxVehPerHour": 481.2,
-      "medianVehPerHour": 481.2,
+      "maxVehPerHour": 435.59999999999997,
+      "medianVehPerHour": 434.4,
       "street": "College"
     },
     {
       "dir": "N",
       "links": 6,
-      "maxVehPerHour": 459.59999999999997,
-      "medianVehPerHour": 280.8,
+      "maxVehPerHour": 440.4,
+      "medianVehPerHour": 259.2,
       "street": "Claremont"
     },
     {
       "dir": "S",
       "links": 7,
-      "maxVehPerHour": 453.59999999999997,
-      "medianVehPerHour": 170.4,
+      "maxVehPerHour": 462.0,
+      "medianVehPerHour": 190.79999999999998,
       "street": "Claremont"
     },
     {
       "dir": "E",
       "links": 6,
-      "maxVehPerHour": 362.4,
-      "medianVehPerHour": 349.2,
+      "maxVehPerHour": 358.8,
+      "medianVehPerHour": 333.59999999999997,
       "street": "Alcatraz"
     },
     {
       "dir": "W",
       "links": 6,
-      "maxVehPerHour": 283.2,
-      "medianVehPerHour": 250.79999999999998,
+      "maxVehPerHour": 273.59999999999997,
+      "medianVehPerHour": 210.0,
       "street": "Alcatraz"
     },
     {
       "dir": "N",
       "links": 4,
-      "maxVehPerHour": 74.39999999999999,
-      "medianVehPerHour": 66.0,
+      "maxVehPerHour": 104.39999999999999,
+      "medianVehPerHour": 79.2,
       "street": "Hillegass"
     },
     {
       "dir": "S",
       "links": 4,
-      "maxVehPerHour": 75.6,
-      "medianVehPerHour": 56.4,
+      "maxVehPerHour": 91.2,
+      "medianVehPerHour": 73.2,
       "street": "Hillegass"
     },
     {
       "dir": "N",
       "links": 7,
-      "maxVehPerHour": 105.6,
-      "medianVehPerHour": 82.8,
+      "maxVehPerHour": 117.6,
+      "medianVehPerHour": 97.19999999999999,
       "street": "Colby"
     },
     {
       "dir": "S",
       "links": 7,
-      "maxVehPerHour": 102.0,
-      "medianVehPerHour": 78.0,
+      "maxVehPerHour": 121.19999999999999,
+      "medianVehPerHour": 102.0,
       "street": "Colby"
     },
     {
       "dir": "E",
       "links": 2,
-      "maxVehPerHour": 78.0,
-      "medianVehPerHour": 78.0,
+      "maxVehPerHour": 76.8,
+      "medianVehPerHour": 76.8,
       "street": "Martin"
     },
     {
       "dir": "W",
       "links": 2,
-      "maxVehPerHour": 134.4,
-      "medianVehPerHour": 134.4,
+      "maxVehPerHour": 114.0,
+      "medianVehPerHour": 114.0,
       "street": "Martin"
     }
   ],
@@ -2424,9 +2557,9 @@
     {
       "block": "Hillegass Avenue NB",
       "freewayShare": 0.47,
-      "modeledFreewayTrips": 57.0,
-      "modeledThrough": 69.0,
-      "modeledWholeStreet": 34.8,
+      "modeledFreewayTrips": 82.0,
+      "modeledThrough": 67.0,
+      "modeledWholeStreet": 33.6,
       "observedFreewayEnd": null,
       "observedVehPerHour": null,
       "observedWholeStreet": null
@@ -2434,9 +2567,9 @@
     {
       "block": "Colby Street NB",
       "freewayShare": 0.47,
-      "modeledFreewayTrips": 86.0,
-      "modeledThrough": 79.0,
-      "modeledWholeStreet": 40.8,
+      "modeledFreewayTrips": 74.0,
+      "modeledThrough": 91.0,
+      "modeledWholeStreet": 43.199999999999996,
       "observedFreewayEnd": null,
       "observedVehPerHour": null,
       "observedWholeStreet": null
@@ -2444,9 +2577,9 @@
     {
       "block": "Hillegass Avenue SB",
       "freewayShare": 0.57,
-      "modeledFreewayTrips": 58.0,
-      "modeledThrough": 68.0,
-      "modeledWholeStreet": 24.0,
+      "modeledFreewayTrips": 59.0,
+      "modeledThrough": 75.0,
+      "modeledWholeStreet": 30.0,
       "observedFreewayEnd": null,
       "observedVehPerHour": null,
       "observedWholeStreet": null
@@ -2454,9 +2587,9 @@
     {
       "block": "Colby Street SB",
       "freewayShare": 0.45,
-      "modeledFreewayTrips": 61.0,
-      "modeledThrough": 67.0,
-      "modeledWholeStreet": 21.599999999999998,
+      "modeledFreewayTrips": 94.0,
+      "modeledThrough": 94.0,
+      "modeledWholeStreet": 38.4,
       "observedFreewayEnd": null,
       "observedVehPerHour": null,
       "observedWholeStreet": null
@@ -2464,312 +2597,312 @@
   ],
   "topLinks": [
     {
-      "delayVehH": 4.522190093994141,
-      "link": 1049,
-      "stoppedVehH": 3.8458940982818604,
-      "street": "Adeline Street"
-    },
-    {
-      "delayVehH": 4.122766971588135,
+      "delayVehH": 4.255222320556641,
       "link": 3395,
-      "stoppedVehH": 3.0762500762939453,
+      "stoppedVehH": 3.218647003173828,
       "street": "Ashby Avenue"
     },
     {
-      "delayVehH": 3.5385947227478027,
+      "delayVehH": 4.007588863372803,
       "link": 498,
-      "stoppedVehH": 2.7258851528167725,
+      "stoppedVehH": 3.228675127029419,
       "street": "Sacramento Street"
     },
     {
-      "delayVehH": 3.2077364921569824,
-      "link": 3447,
-      "stoppedVehH": 2.4471817016601562,
-      "street": "Claremont Avenue"
+      "delayVehH": 3.480548143386841,
+      "link": 1037,
+      "stoppedVehH": 2.594792366027832,
+      "street": "Sacramento Street"
     },
     {
-      "delayVehH": 2.9932422637939453,
-      "link": 1666,
-      "stoppedVehH": 2.6579155921936035,
-      "street": "52nd Street"
-    },
-    {
-      "delayVehH": 2.8701603412628174,
-      "link": 1662,
-      "stoppedVehH": 2.0439653396606445,
-      "street": "52nd Street"
-    },
-    {
-      "delayVehH": 2.843566417694092,
-      "link": 1763,
-      "stoppedVehH": 2.270587682723999,
-      "street": "51st Street"
-    },
-    {
-      "delayVehH": 2.8225901126861572,
-      "link": 2039,
-      "stoppedVehH": 2.116173028945923,
-      "street": "Telegraph Avenue"
-    },
-    {
-      "delayVehH": 2.813096046447754,
+      "delayVehH": 3.468975782394409,
       "link": 755,
-      "stoppedVehH": 2.40586256980896,
+      "stoppedVehH": 2.996289014816284,
       "street": "Market Street"
     },
     {
-      "delayVehH": 2.810152769088745,
-      "link": 3426,
-      "stoppedVehH": 2.384136199951172,
-      "street": "Ashby Avenue"
+      "delayVehH": 3.3251283168792725,
+      "link": 1662,
+      "stoppedVehH": 2.45139479637146,
+      "street": "52nd Street"
     },
     {
-      "delayVehH": 2.7419912815093994,
-      "link": 2776,
-      "stoppedVehH": 2.3625552654266357,
-      "street": "Claremont Avenue"
+      "delayVehH": 3.195155382156372,
+      "link": 1049,
+      "stoppedVehH": 2.630884885787964,
+      "street": "Adeline Street"
     },
     {
-      "delayVehH": 2.7282731533050537,
-      "link": 761,
-      "stoppedVehH": 2.1797657012939453,
-      "street": "Martin Luther King Junior Way"
-    },
-    {
-      "delayVehH": 2.6989290714263916,
-      "link": 1037,
-      "stoppedVehH": 1.9254767894744873,
+      "delayVehH": 3.1862313747406006,
+      "link": 460,
+      "stoppedVehH": 2.486868381500244,
       "street": "Sacramento Street"
     },
     {
-      "delayVehH": 2.682870864868164,
+      "delayVehH": 3.0696287155151367,
       "link": 1055,
-      "stoppedVehH": 2.211250066757202,
+      "stoppedVehH": 2.637786626815796,
       "street": "Stanford Avenue"
     },
     {
-      "delayVehH": 2.6799886226654053,
-      "link": 1604,
-      "stoppedVehH": 2.1051387786865234,
+      "delayVehH": 3.052682399749756,
+      "link": 1763,
+      "stoppedVehH": 2.4794185161590576,
+      "street": "51st Street"
+    },
+    {
+      "delayVehH": 2.8715832233428955,
+      "link": 2039,
+      "stoppedVehH": 2.092869758605957,
       "street": "Telegraph Avenue"
+    },
+    {
+      "delayVehH": 2.790365219116211,
+      "link": 941,
+      "stoppedVehH": 2.2536110877990723,
+      "street": "Stanford Avenue"
+    },
+    {
+      "delayVehH": 2.762829065322876,
+      "link": 1666,
+      "stoppedVehH": 2.446859359741211,
+      "street": "52nd Street"
+    },
+    {
+      "delayVehH": 2.711031436920166,
+      "link": 1108,
+      "stoppedVehH": 2.070115804672241,
+      "street": "Market Street"
+    },
+    {
+      "delayVehH": 2.6743741035461426,
+      "link": 114,
+      "stoppedVehH": 2.0977838039398193,
+      "street": "San Pablo Avenue"
+    },
+    {
+      "delayVehH": 2.6459195613861084,
+      "link": 1051,
+      "stoppedVehH": 2.290022134780884,
+      "street": "Adeline Street"
     }
   ],
   "topNodes": [
     {
-      "blockedLaneH": 4.136528015136719,
+      "blockedLaneH": 3.924722194671631,
       "control": "signal",
-      "noSpaceLaneH": 0.02361111156642437,
+      "noSpaceLaneH": 0.031180555000901222,
       "node": 680,
       "streets": "52nd Street / Shattuck Avenue"
     },
     {
-      "blockedLaneH": 3.8924999237060547,
+      "blockedLaneH": 3.6967360973358154,
       "control": "signal",
-      "noSpaceLaneH": 0.032777778804302216,
-      "node": 447,
-      "streets": "Adeline Street / Alcatraz Avenue"
-    },
-    {
-      "blockedLaneH": 3.4265971183776855,
-      "control": "signal",
-      "noSpaceLaneH": 0.05527777597308159,
+      "noSpaceLaneH": 0.06020833179354668,
       "node": 446,
       "streets": "Market Street / Stanford Avenue"
     },
     {
-      "blockedLaneH": 3.3411805629730225,
+      "blockedLaneH": 3.4911110401153564,
       "control": "signal",
-      "noSpaceLaneH": 0.07131944596767426,
-      "node": 1406,
-      "streets": "Ashby Avenue / Claremont Avenue"
+      "noSpaceLaneH": 0.022777777165174484,
+      "node": 447,
+      "streets": "Adeline Street / Alcatraz Avenue"
     },
     {
-      "blockedLaneH": 2.8097221851348877,
+      "blockedLaneH": 3.1193056106567383,
       "control": "signal",
-      "noSpaceLaneH": 0.028194444254040718,
+      "noSpaceLaneH": 0.02298611029982567,
       "node": 30,
       "streets": "57th Street / Adeline Street / Market Street"
     },
     {
-      "blockedLaneH": 2.7552082538604736,
+      "blockedLaneH": 3.0711112022399902,
       "control": "signal",
-      "noSpaceLaneH": 0.004652777686715126,
-      "node": 1069,
-      "streets": "Claremont Avenue / Colby Street / Forest Street"
+      "noSpaceLaneH": 0.05416666716337204,
+      "node": 1406,
+      "streets": "Ashby Avenue / Claremont Avenue"
     },
     {
-      "blockedLaneH": 2.726597309112549,
+      "blockedLaneH": 2.5599305629730225,
       "control": "signal",
-      "noSpaceLaneH": 0.019513888284564018,
-      "node": 331,
-      "streets": "52nd Street / Martin Luther King Junior Way"
-    },
-    {
-      "blockedLaneH": 2.504166603088379,
-      "control": "signal",
-      "noSpaceLaneH": 0.0451388880610466,
-      "node": 1080,
-      "streets": "62nd Street / Claremont Avenue / College Avenue"
-    },
-    {
-      "blockedLaneH": 2.4997222423553467,
-      "control": "signal",
-      "noSpaceLaneH": 0.024513889104127884,
+      "noSpaceLaneH": 0.03437500074505806,
       "node": 185,
       "streets": "Alcatraz Avenue / Sacramento Street"
     },
     {
-      "blockedLaneH": 2.4356250762939453,
+      "blockedLaneH": 2.4633333683013916,
       "control": "signal",
-      "noSpaceLaneH": 0.0076388888992369175,
-      "node": 37,
-      "streets": "San Pablo Avenue / Stanford Avenue"
+      "noSpaceLaneH": 0.019930556416511536,
+      "node": 331,
+      "streets": "52nd Street / Martin Luther King Junior Way"
     },
     {
-      "blockedLaneH": 2.395625114440918,
+      "blockedLaneH": 2.4364583492279053,
       "control": "signal",
-      "noSpaceLaneH": 0.021666666492819786,
+      "noSpaceLaneH": 0.024513889104127884,
       "node": 851,
       "streets": "Alcatraz Avenue / Telegraph Avenue"
     },
     {
-      "blockedLaneH": 2.150624990463257,
+      "blockedLaneH": 2.4059722423553467,
       "control": "signal",
-      "noSpaceLaneH": 0.0,
-      "node": 242,
-      "streets": "Ashby Avenue / Martin Luther King Junior Way"
+      "noSpaceLaneH": 0.03326388821005821,
+      "node": 1080,
+      "streets": "62nd Street / Claremont Avenue / College Avenue"
     },
     {
-      "blockedLaneH": 2.0755555629730225,
+      "blockedLaneH": 2.371319532394409,
       "control": "signal",
-      "noSpaceLaneH": 0.015069444663822651,
-      "node": 944,
-      "streets": "Ashby Avenue / Shattuck Avenue"
+      "noSpaceLaneH": 0.0012499999720603228,
+      "node": 37,
+      "streets": "San Pablo Avenue / Stanford Avenue"
     },
     {
-      "blockedLaneH": 2.070833444595337,
+      "blockedLaneH": 2.293402671813965,
       "control": "signal",
-      "noSpaceLaneH": 0.014444444328546524,
+      "noSpaceLaneH": 0.013194444589316845,
       "node": 713,
       "streets": "51st Street / Telegraph Avenue"
     },
     {
-      "blockedLaneH": 1.9765971899032593,
+      "blockedLaneH": 2.0961110591888428,
       "control": "signal",
-      "noSpaceLaneH": 0.032499998807907104,
-      "node": 501,
-      "streets": "Alcatraz Avenue / Shattuck Avenue"
+      "noSpaceLaneH": 0.013402777723968029,
+      "node": 944,
+      "streets": "Ashby Avenue / Shattuck Avenue"
+    },
+    {
+      "blockedLaneH": 2.049722194671631,
+      "control": "signal",
+      "noSpaceLaneH": 0.0011805555550381541,
+      "node": 242,
+      "streets": "Ashby Avenue / Martin Luther King Junior Way"
+    },
+    {
+      "blockedLaneH": 1.9878472089767456,
+      "control": "signal",
+      "noSpaceLaneH": 0.0015277777565643191,
+      "node": 237,
+      "streets": "Ashby Avenue / Sacramento Street"
+    },
+    {
+      "blockedLaneH": 1.9549305438995361,
+      "control": "signal",
+      "noSpaceLaneH": 0.005486111156642437,
+      "node": 1069,
+      "streets": "Claremont Avenue / Colby Street / Forest Street"
     }
   ],
   "vulnerable": {
-    "bikeConflicts": 247,
-    "closePasses": 147,
+    "bikeConflicts": 42,
+    "closePasses": 241,
     "cyclist": {
-      "encounters": 1579,
+      "encounters": 957,
       "endpoint": "MAIS3+F",
-      "meanSeverity": 0.06580265029633034,
+      "meanSeverity": 0.09210557699753125,
       "passes": {
-        "count": 649,
-        "meanVehicleSpeed": 8.626909919949878
+        "count": 577,
+        "meanVehicleSpeed": 8.84902116267739
       },
       "source": "Lubbe2022",
-      "supported": 894,
+      "supported": 366,
       "unavailable": null,
-      "unsupported": 685
+      "unsupported": 591
     },
-    "meanVehicleSpeedAtPedEncounter": 2.5885710046489128,
-    "pedConflicts": 406,
+    "meanVehicleSpeedAtPedEncounter": 4.527564079424886,
+    "pedConflicts": 316,
     "pedestrian": {
-      "encounters": 11826,
+      "encounters": 5992,
       "endpoint": "AIS4+",
-      "meanSeverity": 0.05009430516593104,
+      "meanSeverity": 0.08156990455810133,
       "source": "Tefft2013",
-      "supported": 11826,
+      "supported": 5992,
       "unavailable": null,
       "unsupported": 0
     },
-    "safetyVersion": 2
+    "safetyVersion": 3
   },
   "wander": [
     {
-      "meanDetour": 1.08178842918104,
-      "meanDetourFreeFlow": 1.0199409757025466,
-      "meanSwitches": 0.00039087947882736156,
-      "medianDetour": 1.0497312545776367,
+      "meanDetour": 1.081779347439125,
+      "meanDetourFreeFlow": 1.0214934585857909,
+      "meanSwitches": 0.0016340937316164455,
+      "medianDetour": 1.047893762588501,
       "set": "all trips",
-      "shareDetourFreeFlowOver1.3": 0.010423452768729642,
-      "shareDetourOver1.3": 0.031726384364820844,
-      "shareDetourOver2": 0.0001302931596091205,
+      "shareDetourFreeFlowOver1.3": 0.011765474867638407,
+      "shareDetourOver1.3": 0.03673442708673769,
+      "shareDetourOver2": 0.0002614549970586313,
       "shareLoops": 0.0,
-      "shareReversals": 0.0018241042345276872,
-      "shareSwitched": 0.00039087947882736156,
-      "studyMiles": 1535.4794088386934,
-      "studyMilesShareDetourOver1.3": 0.03882503176872007,
-      "trips": 15350
+      "shareReversals": 0.0012419112360284987,
+      "shareSwitched": 0.0016340937316164455,
+      "studyMiles": 1542.1897819415203,
+      "studyMilesShareDetourOver1.3": 0.06133613486306185,
+      "trips": 15299
     },
     {
-      "meanDetour": 1.084323116406479,
-      "meanDetourFreeFlow": 1.0191517366611946,
-      "meanSwitches": 0.0009319664492078285,
-      "medianDetour": 1.0494498014450073,
+      "meanDetour": 1.0818702849398083,
+      "meanDetourFreeFlow": 1.0203275702488825,
+      "meanSwitches": 0.0035404496371039124,
+      "medianDetour": 1.0472939014434814,
       "set": "gate to gate",
-      "shareDetourFreeFlowOver1.3": 0.007082945013979497,
-      "shareDetourOver1.3": 0.02385834109972041,
-      "shareDetourOver2": 0.0001863932898415657,
+      "shareDetourFreeFlowOver1.3": 0.01168348380244291,
+      "shareDetourOver1.3": 0.027615507169410514,
+      "shareDetourOver2": 0.0003540449637103912,
       "shareLoops": 0.0,
-      "shareReversals": 0.00130475302889096,
-      "shareSwitched": 0.0009319664492078285,
-      "studyMiles": 292.9680033609215,
-      "studyMilesShareDetourOver1.3": 0.05386285801829889,
-      "trips": 5365
+      "shareReversals": 0.0015932023366967605,
+      "shareSwitched": 0.0035404496371039124,
+      "studyMiles": 368.33187764464435,
+      "studyMilesShareDetourOver1.3": 0.08836759940569006,
+      "trips": 5649
     },
     {
-      "meanDetour": 1.0804265266307664,
-      "meanDetourFreeFlow": 1.020365038542492,
-      "meanSwitches": 0.00010015022533800701,
-      "medianDetour": 1.04978609085083,
+      "meanDetour": 1.0817261136628185,
+      "meanDetourFreeFlow": 1.0221759563282982,
+      "meanSwitches": 0.0005181347150259067,
+      "medianDetour": 1.0479315519332886,
       "set": "with a local end",
-      "shareDetourFreeFlowOver1.3": 0.012218327491236856,
-      "shareDetourOver1.3": 0.035953930896344515,
-      "shareDetourOver2": 0.00010015022533800701,
+      "shareDetourFreeFlowOver1.3": 0.011813471502590673,
+      "shareDetourOver1.3": 0.04207253886010363,
+      "shareDetourOver2": 0.0002072538860103627,
       "shareLoops": 0.0,
-      "shareReversals": 0.002103154732098147,
-      "shareSwitched": 0.00010015022533800701,
-      "studyMiles": 1242.5114054777719,
-      "studyMilesShareDetourOver1.3": 0.035279308235072894,
-      "trips": 9985
+      "shareReversals": 0.0010362694300518134,
+      "shareSwitched": 0.0005181347150259067,
+      "studyMiles": 1173.8579042968759,
+      "studyMilesShareDetourOver1.3": 0.052854230831896595,
+      "trips": 9650
     },
     {
-      "meanDetour": 1.0800371537938236,
-      "meanDetourFreeFlow": 1.0194520427323746,
-      "meanSwitches": 0.0008540925266903915,
-      "medianDetour": 1.0478545427322388,
+      "meanDetour": 1.0834647939196624,
+      "meanDetourFreeFlow": 1.0224087651912457,
+      "meanSwitches": 0.0035842293906810036,
+      "medianDetour": 1.0487611293792725,
       "set": "guided drivers",
-      "shareDetourFreeFlowOver1.3": 0.010106761565836299,
-      "shareDetourOver1.3": 0.03088967971530249,
+      "shareDetourFreeFlowOver1.3": 0.012759856630824374,
+      "shareDetourOver1.3": 0.03885304659498208,
       "shareDetourOver2": 0.0,
       "shareLoops": 0.0,
-      "shareReversals": 0.002135231316725979,
-      "shareSwitched": 0.0008540925266903915,
-      "studyMiles": 691.501312700346,
-      "studyMilesShareDetourOver1.3": 0.0428321187965357,
-      "trips": 7025
+      "shareReversals": 0.0017204301075268817,
+      "shareSwitched": 0.0035842293906810036,
+      "studyMiles": 714.9403653366321,
+      "studyMilesShareDetourOver1.3": 0.06334925559583965,
+      "trips": 6975
     },
     {
-      "meanDetour": 1.0832662321354176,
-      "meanDetourFreeFlow": 1.0203535587794788,
+      "meanDetour": 1.080367046958377,
+      "meanDetourFreeFlow": 1.020726487949913,
       "meanSwitches": 0.0,
-      "medianDetour": 1.0510433912277222,
+      "medianDetour": 1.0467323064804077,
       "set": "other drivers",
-      "shareDetourFreeFlowOver1.3": 0.010690690690690691,
-      "shareDetourOver1.3": 0.032432432432432434,
-      "shareDetourOver2": 0.00024024024024024023,
+      "shareDetourFreeFlowOver1.3": 0.010932244113407015,
+      "shareDetourOver1.3": 0.034959154252763094,
+      "shareDetourOver2": 0.0004805382027871216,
       "shareLoops": 0.0,
-      "shareReversals": 0.0015615615615615615,
+      "shareReversals": 0.0008409418548774628,
       "shareSwitched": 0.0,
-      "studyMiles": 843.9780961383473,
-      "studyMilesShareDetourOver1.3": 0.03554188265321882,
-      "trips": 8325
+      "studyMiles": 827.2494166048881,
+      "studyMilesShareDetourOver1.3": 0.05959631946607339,
+      "trips": 8324
     }
   ]
 }
