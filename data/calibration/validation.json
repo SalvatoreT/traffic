@@ -357,18 +357,12 @@
     {
       "hi": 630.8097607591692,
       "id": "e2",
-      "knownDeviation": {
-        "followUp": "Limit on use: minor-street right turns onto busy streets are slightly underserved. Repair needs a review of the right-turn gap rule against [Brilon1999].",
-        "id": "e2",
-        "reason": "Two-way stop minor-right capacity at major 600 per direction is 330 veh/h against 378 to 631 [Brilon1999] (gap formula 505, critical gap 6.2 s, follow-up 3.3 s). The case runs one seed, and seed 1 is the lowest of seeds 1 to 8 (330 to 444, mean 397, inside the range); before the roll-up fix of fix-vehicle-control-audit the mean of seeds 1 to 8 was 363.",
-        "relevance": "Side streets of the study area leave by a right turn onto Alcatraz Ave and Claremont Ave, whose modeled PM flows are about 400 to 500 veh/h per direction. The deviation (4% below the range at 600) makes those exits slightly slower than the gap-acceptance range, which works against side-street routes, so it does not inflate the through-car figures.",
-        "reviewed": true
-      },
+      "knownDeviation": null,
       "lo": 378.48585645550156,
       "name": "Two-way stop, minor right, major 600/direction (vc 600)",
-      "note": "gap formula 505; tc 6.2, tf 3.3",
-      "pass": false,
-      "sim": 330.0,
+      "note": "gap formula 505; tc 6.2, tf 3.3; simulated value is the mean of seeds 1 to 10 (seeds 330 to 444)",
+      "pass": true,
+      "sim": 394.05,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -462,9 +456,9 @@
       },
       "lo": 33.89173283842824,
       "name": "Two-way stop, minor left, major 1000/direction (vc 2000)",
-      "note": "gap formula 45; tc 7.1, tf 3.5",
+      "note": "gap formula 45; tc 7.1, tf 3.5; simulated value is the mean of seeds 1 to 10 (seeds 58 to 75)",
       "pass": false,
-      "sim": 58.5,
+      "sim": 64.05,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -939,7 +933,6 @@
   ],
   "failing": [
     "a3",
-    "e2",
     "e3",
     "e9",
     "l1",
@@ -954,14 +947,14 @@
     },
     "schema": 1,
     "simulator": {
-      "dirty": false,
+      "dirty": true,
       "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
-      "revision": "39f3f7cde023f19d3204419ea41f485335e5360d",
+      "revision": "d0aad932f7ec4c664c3256fa949b15c978340a04",
       "version": "0.1.0"
     },
     "suite": {
       "cases": 74,
-      "sha256": "9edef831fa5d6fb150a480e19fda50a55d2acacd4e929f23f7526084ab9f656e"
+      "sha256": "c896272640b30a88f0fe0f6f1f9cbbd444f7181136e8688a438bb1bfd1d9e51b"
     }
   },
   "notDocumented": []

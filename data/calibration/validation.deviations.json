@@ -9,13 +9,6 @@
    "followUp": "Limit on use: signal capacities can be a few percent high. Repair would be a reaction delay at the onset of green in the car-following start, with a cited value."
   },
   {
-   "id": "e2",
-   "reason": "Two-way stop minor-right capacity at major 600 per direction is 330 veh/h against 378 to 631 [Brilon1999] (gap formula 505, critical gap 6.2 s, follow-up 3.3 s). The case runs one seed, and seed 1 is the lowest of seeds 1 to 8 (330 to 444, mean 397, inside the range); before the roll-up fix of fix-vehicle-control-audit the mean of seeds 1 to 8 was 363.",
-   "reviewed": true,
-   "relevance": "Side streets of the study area leave by a right turn onto Alcatraz Ave and Claremont Ave, whose modeled PM flows are about 400 to 500 veh/h per direction. The deviation (4% below the range at 600) makes those exits slightly slower than the gap-acceptance range, which works against side-street routes, so it does not inflate the through-car figures.",
-   "followUp": "Limit on use: minor-street right turns onto busy streets are slightly underserved. Repair needs a review of the right-turn gap rule against [Brilon1999]."
-  },
-  {
    "id": "e3",
    "reason": "Two-way stop minor-right capacity at major 1000 per direction is 172.5 veh/h against 223 to 372 [Brilon1999] (gap formula 298).",
    "reviewed": true,
@@ -24,10 +17,10 @@
   },
   {
    "id": "e9",
-   "reason": "Two-way stop minor-left capacity at major 1000 per direction is 58.5 veh/h against 34 to 56.5 [Brilon1999] (gap formula 45, critical gap 7.1 s, follow-up 3.5 s). The case runs one seed. The mean of seeds 1 to 8 is 64 after fix-vehicle-control-audit and was already 62 before it, when seed 1 (54) passed; the roll-up fix (no brake pulse before the line, so queued drivers keep the follow-up headway) adds about 2 veh/h.",
+   "reason": "Two-way stop minor-left capacity at major 1000 per direction is 64.0 veh/h against 34 to 56.5 [Brilon1999] (gap formula 45, critical gap 7.1 s, follow-up 3.5 s). The case reports the mean of seeds 1 to 10 (seeds 58 to 75, so every seed is above the gap formula and 8 of 10 are above the upper end). Seed 1 alone (58.5) was only 4% over; the mean of seeds 1 to 8 was 64 after fix-vehicle-control-audit and was already 62 before it, when seed 1 (54) passed; the roll-up fix (no brake pulse before the line, so queued drivers keep the follow-up headway) adds about 2 veh/h.",
    "reviewed": true,
    "relevance": "Minor-street left turns across 1,000 veh/h per direction arise only at Telegraph Ave near the study area, and there are few. Overstating their capacity makes such exits slightly easier, which favors side-street routes toward Telegraph Ave by a few vehicles an hour at most.",
-   "followUp": "Limit on use: minor left turns across heavy major flow may be served up to about 15% above the gap formula. Repair needs a review of the far-side gap rule for lefts against [Brilon1999] and a multi-seed case."
+   "followUp": "Limit on use: minor left turns across heavy major flow may be served up to about 15% above the gap formula. Repair needs a review of the far-side gap rule for lefts against [Brilon1999]."
   },
   {
    "id": "l1",

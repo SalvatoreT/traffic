@@ -119,6 +119,8 @@ Within GEH 5 by pass (0 to 7): shipped PM 79 79 84 84 85 84 87 84 of 89; shipped
 
 Ten seeds per period (1 to 10): PM fitted 83 of 89, held out 16 of 18; AM fitted 72 of 77, held out 17 of 19; headline shares 4 of 4 in the PM, mean error 2.7 points; whole-street traversals 8 of 8 within GEH 5; D16 holds in every period. Validation 66 of 74; the eight that fail (a3, e2, e3, e9, l1, j6, j8, j9) are reviewed with limits on use. Suggested status: calibrated, no experimental periods. The project lead adopted it, and the area note and caveat were rewritten from the assessment.
 
+Note (2026-12-02): cases e2 and e9 now report the mean of seeds 1 to 10. e2 passes (394 against 378 to 631) and leaves the deviation list; e9 still fails (64.0 against 34 to 56.5). Validation is 67 of 74; the seven that fail are a3, e3, e9, l1, j6, j8, j9.
+
 Keep rule, as a diagnostic: the published round 52 demand run on the fixed simulator against the round 56 demand.
 
 | Line | Seeds 1-10 | Seeds 11-20 |

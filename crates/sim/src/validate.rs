@@ -812,8 +812,15 @@ pub fn run_all() -> Vec<Case> {
         for (j, q) in [200.0, 600.0, 1000.0].into_iter().enumerate() {
             let vc = if k == 0 { q } else { 2.0 * q };
             let exp = gap_capacity(vc, tc, tf);
-            let sim = twsc(k as u8, q, 1);
             let id: &'static str = ["e1", "e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9"][k * 3 + j];
+            if id == "e2" || id == "e9" {
+                let runs: Vec<f64> = (1..=10).map(|s| twsc(k as u8, q, s)).collect();
+                let sim = runs.iter().sum::<f64>() / 10.0;
+                let (lo, hi) = runs.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), x| (a.min(*x), b.max(*x)));
+                out.push(case(id, format!("Two-way stop, minor {nm}, major {q:.0}/direction (vc {vc:.0})"), "veh/h", sim, 0.75 * exp, 1.25 * exp, "Brilon1999", format!("gap formula {exp:.0}; tc {tc}, tf {tf}; simulated value is the mean of seeds 1 to 10 (seeds {lo:.0} to {hi:.0})")));
+                continue;
+            }
+            let sim = twsc(k as u8, q, 1);
             out.push(case(id, format!("Two-way stop, minor {nm}, major {q:.0}/direction (vc {vc:.0})"), "veh/h", sim, 0.75 * exp, 1.25 * exp, "Brilon1999", format!("gap formula {exp:.0}; tc {tc}, tf {tf}")));
         }
     }
