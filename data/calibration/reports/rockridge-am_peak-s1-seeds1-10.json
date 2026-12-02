@@ -4,7 +4,7 @@
       "inputs": {
         "areaConfig": {
           "path": "data/areas/rockridge.json",
-          "sha256": "0764845c29f02d4f89608f6edfa7578d3f53b942d71d6d509c68e38da1c4073d"
+          "sha256": "8c8a046eb22591b4f64b79c4a256e1b9acedb175fba3bed51d92e8c2f486b9da"
         },
         "countFile": {
           "path": "data/calibration/rockridge.volunteer-count-2025-02-25.json",
@@ -78,7 +78,7 @@
       "simulator": {
         "dirty": false,
         "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
-        "revision": "dbc2cc24880336b176d660408b616e3cfe6c7b34",
+        "revision": "5d4a25cd31e850d427193fac0ae09210d6bd4ad6",
         "version": "0.1.0"
       }
     },
@@ -86,43 +86,43 @@
     "summaryOf": [
       {
         "seed": 1,
-        "sha256": "63ec8cc22d6b37b66db657abf75aa1bb099d277e75329dbe51d24a4dbbdea9ce"
+        "sha256": "b4fe3340c58e47d106ab60936c51a33ef6b6a7b03b8ef33175fef8f93125dabe"
       },
       {
         "seed": 2,
-        "sha256": "8408af91a30c27d0fa04cf242b62eb637172b787758963a5fba45e930ac727c9"
+        "sha256": "eee80afe67afc8150ff149016b02ccaa086bd4c4db8243b99c37acb7509cb5bb"
       },
       {
         "seed": 3,
-        "sha256": "40d1578a039a0b8a9670617b5efab1e96baf87ca111c6f2010641ac4694b36bf"
+        "sha256": "c2434141208d832f94fa5db9b12b8bd814e52aa58e0f82b3830d8ef04dc46ed4"
       },
       {
         "seed": 4,
-        "sha256": "7b8b702ef2e473ccebd5f59ebab65837d5d59264c6b62778fc2244f5b7125049"
+        "sha256": "8eeee7b3c3016814842a494d6b41de1a9cbc817948fae076d1a9966feb5fa1d6"
       },
       {
         "seed": 5,
-        "sha256": "978e2b71477f1dfa6c9bf47a8f23a2cdec265180e65322483d356cc8795089de"
+        "sha256": "66160cad36791865a15ae65b8e439feadebb85750d038fef429839cd0f5170f7"
       },
       {
         "seed": 6,
-        "sha256": "ca3fe2891f6659707918f1e42a46592fe83756147e958129c2e9ed8f52674608"
+        "sha256": "d1e108613fde137e90f973150756e263e75046db06f45edd6072c0d52824042f"
       },
       {
         "seed": 7,
-        "sha256": "e9aa023d9f6c99f84823091631846accc9d542077fbc3589786e012b2bc45be5"
+        "sha256": "fc8fbb70424d39b336aab2619d04ab1b9bde5510955cc1f83e9da39f6ab2b29b"
       },
       {
         "seed": 8,
-        "sha256": "a478bf8c3d9342bc439ed79058edb1aa8c13e640c39a15f1fbb007e6ee87121e"
+        "sha256": "e7da6e453c9bdfdafdfd28a12faba6495ae1c238e3409b154cfeca19bcf770b9"
       },
       {
         "seed": 9,
-        "sha256": "3acc37986f25c3410eac36d0e29d0f5abb29faecd408b7fb66f9069b7862b7b9"
+        "sha256": "7fc99e2845ba68811e8680f63130afb4a5bca66a3c6756bfcae3afb210ef337c"
       },
       {
         "seed": 10,
-        "sha256": "d4cb018b8e9da0cc412db6f9087ca5b8cf0f53849f1715464b319269cae0c193"
+        "sha256": "bbfe19233b8d75ecb4b6658283f682568f7c46d0c2d31c2fdb17c9108f169a90"
       }
     ]
   },

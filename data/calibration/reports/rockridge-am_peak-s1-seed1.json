@@ -1586,7 +1586,7 @@
     "inputs": {
       "areaConfig": {
         "path": "data/areas/rockridge.json",
-        "sha256": "0764845c29f02d4f89608f6edfa7578d3f53b942d71d6d509c68e38da1c4073d"
+        "sha256": "8c8a046eb22591b4f64b79c4a256e1b9acedb175fba3bed51d92e8c2f486b9da"
       },
       "countFile": {
         "path": "data/calibration/rockridge.volunteer-count-2025-02-25.json",
@@ -1660,7 +1660,7 @@
     "simulator": {
       "dirty": false,
       "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
-      "revision": "dbc2cc24880336b176d660408b616e3cfe6c7b34",
+      "revision": "5d4a25cd31e850d427193fac0ae09210d6bd4ad6",
       "version": "0.1.0"
     }
   },
