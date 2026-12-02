@@ -143,7 +143,10 @@ describe('the Where cars cut through section', () => {
   it('shows a card per headline flow with its cars an hour and share in every period, and the total', () => {
     expect(html).not.toContain('<table');
     expect(html.match(/class="reason flow-card"/g)).toHaveLength(5);
-    expect(html).toContain('Alpha St, Northbound');
+    expect(html).toContain('id="flows-a"');
+    expect(html).toContain('Alpha Street, 1st Street (part)');
+    expect(html.indexOf('id="flows-a"')).toBeLessThan(html.indexOf('id="flow-a-northbound"'));
+    expect(html.indexOf('id="flow-a-southbound"')).toBeLessThan(html.indexOf('id="flows-b"'));
     expect(html).toContain('<dt>PM peak</dt><dd><span class="flow-cars">50</span><span class="sr-only"> cars an hour,</span> <span class="flow-pct">50%</span></dd>');
     expect(html).toContain('<strong>All through cars:</strong> PM peak 100, AM peak 50 an hour.');
     expect(html).toContain('hypotheses');
@@ -200,7 +203,8 @@ describe('the text page', () => {
     expect(lines).toContain('## Where cars cut through');
     expect(lines).toContain('| Alpha St | Northbound | 50 (50%) |');
     expect(lines).toContain('| All through cars |  | 100 (100%) |');
-    expect(lines).toContain('### Alpha St, Northbound');
+    expect(lines).toContain('### Alpha St');
+    expect(lines).toContain('#### Northbound');
     expect(lines).toContain('Streets in this corridor: Alpha Street, 1st Street (part).');
     expect(lines).toContain('To the freeway (Observed counts)');
     expect(lines).toContain('Crossing the study area east to west:');

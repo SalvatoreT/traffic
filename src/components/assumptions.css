@@ -82,7 +82,10 @@
 .flow-cars { font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .flow-pct { color: var(--muted); font-size: .8rem; }
 .flow-direction { display: block; color: var(--muted); font-size: .9rem; }
-.flow-card h4 { overflow-wrap: anywhere; }
+.flow-group h4 { margin: 1.8rem 0 .2rem; font-size: 1.15rem; overflow-wrap: anywhere; }
+.flow-group .flow-cards { margin-top: .6rem; }
+.flow-card h5 { margin: 0; font-size: 1rem; line-height: 1.3; }
+.flow-folded p { margin: .2rem 0; }
 .flow-total { margin: .2rem 0 .3rem; }
 .flow-why { margin-top: auto; padding-top: .2rem; font-size: .88rem; max-width: 60ch; }
 .flow-why summary { cursor: pointer; min-height: 24px; padding: .2rem 0; font-weight: 600; font-size: .85rem; }

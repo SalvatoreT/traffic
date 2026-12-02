@@ -161,6 +161,24 @@ export function flowMap(net: Network, idx: NetIndex, r: FlowRow, period: string)
 /** Anchor id of a flow's map, unique within the page. */
 export const flowMapId = (r: Pick<FlowRow, 'corridor' | 'direction'>): string => `flow-${`${r.corridor} ${r.direction}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
+export interface CorridorGroup { corridor: string; name: string; rows: FlowRow[] }
+
+/** The headline flows under their corridors: corridors with the most through cars in the lead period first (every flow of the corridor counts, folded ones too), flows heaviest first within each. */
+export function corridorGroups(view: CorridorView, lead: string): CorridorGroup[] {
+  const total = new Map<string, number>();
+  for (const r of [...view.rows, ...view.folded]) total.set(r.corridor, (total.get(r.corridor) ?? 0) + (r.vph[lead] ?? 0));
+  const groups: CorridorGroup[] = [];
+  for (const r of view.rows) {
+    let g = groups.find((x) => x.corridor === r.corridor);
+    if (!g) { g = { corridor: r.corridor, name: r.corridorName, rows: [] }; groups.push(g); }
+    g.rows.push(r);
+  }
+  return groups.sort((a, b) => (total.get(b.corridor) ?? 0) - (total.get(a.corridor) ?? 0) || a.corridor.localeCompare(b.corridor));
+}
+
+/** Anchor id of a corridor's group of flows. */
+export const corridorGroupId = (corridor: string): string => `flows-${corridor.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
 /** Whole cars an hour from a table that already holds whole numbers; kept as a function so the page and the text page round the same way. */
 export const carsText = (n: number): string => String(Math.round(n));
 export const percentText = (share: number): string => (share > 0 && share < 0.005 ? '<1%' : `${Math.round(share * 100)}%`);
@@ -220,7 +238,7 @@ export function crossingSentences(lines: CrossingLine[], order: string[], lead: 
   });
 }
 
-export const CORRIDOR_INTRO = "These are hypotheses about how cars cross the study area without an end in it. They are not what drivers said. Today's through cars are sorted by the part of the side streets they use and the way they go, heaviest first. For each flow, Why these cars are here lists the reasons the model gives for it and the streets in its corridor.";
+export const CORRIDOR_INTRO = "These are hypotheses about how cars cross the study area without an end in it. They are not what drivers said. Today's through cars are sorted by the part of the side streets they use and the way they go, the busiest corridor and flow first. For each flow, Why these cars are here lists the reasons the model gives for it.";
 export const corridorRule = (fold = FOLD_SHARE): string => `The grouping is an assumption. Each through car is counted once, under the corridor where it drives the most side-street distance, and a side street that no corridor names goes with the nearest corridor. A flow under ${Math.round(fold * 100)}% of the through cars in every period is listed in Smaller flows. That limit only decides what the page shows. The totals include every flow.`;
 export const flowMapsIntro = (period: string): string => `Each card gives a flow's cars an hour in each period, with its share of all through cars beside each figure. The map shows the ${period}: the dashed violet line is the typical path of the flow's cars on the side streets, from the street they turn off to the street they rejoin, drawn wider where more cars an hour use the street, with arrowheads for the direction.`;
 export const CORRIDOR_TABLE_NOTE = 'Each period is one simulated hour of today\'s traffic, so small flows move from run to run. The flows add up to the through cars counted for that period.';

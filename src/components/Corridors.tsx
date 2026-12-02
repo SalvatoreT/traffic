@@ -1,7 +1,7 @@
 import { Fragment, useMemo } from 'react';
 import type { AreaBundle, DemandIntent } from '../types';
 import type { BaselineIntents } from '../lib/baseline-intents';
-import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, multiSentence, carsText, corridorView, crossingLines, crossingSentences, flowMap, flowMapId, flowMapsIntro, mapPeriod, percentText, reasonsOf, type CorridorDefs, type CorridorPeriod, type CorridorView, type FlowRow } from '../lib/corridors';
+import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, multiSentence, carsText, corridorGroupId, corridorGroups, corridorView, crossingLines, crossingSentences, flowMap, flowMapId, flowMapsIntro, mapPeriod, percentText, reasonsOf, type CorridorDefs, type CorridorPeriod, type CorridorView, type FlowRow } from '../lib/corridors';
 import { BASIS_HELP, BASIS_TEXT, describePaths } from '../lib/intents';
 import { buildIntentMap } from '../lib/intentmap';
 import { ATTRIBUTION } from '../lib/mapexport';
@@ -51,7 +51,7 @@ function Reasons({ intents, byIntent, order, periodName }: { intents: DemandInte
   );
 }
 
-/** The section "Where cars cut through": today's through cars by corridor and direction, heaviest first, one card per flow with its cars an hour, a map of its typical path and the reasons behind it in a closed disclosure. */
+/** The section "Where cars cut through": today's through cars under a heading per corridor, busiest first, one card per flow with its cars an hour, a map of its typical path and the reasons behind it in a closed disclosure. */
 export function Corridors({ net, index, mode, defs, file, status, order, first, periodName }: Props) {
   const lead = first ?? order[0];
   const cdefs = file?.corridorDefs;
@@ -69,29 +69,35 @@ export function Corridors({ net, index, mode, defs, file, status, order, first, 
       {view && cdefs && lead && (
         <>
           <p>{flowMapsIntro(periodName(lead))}</p>
-          <ul className="reasons flow-cards">
-            {view.rows.map((r) => (
-              <FlowCard key={r.key} r={r} cdefs={cdefs} defs={defs} net={net} index={index} mode={mode} base={base} order={shown} period={mapPeriod(r, shown, lead)} periodName={periodName} />
-            ))}
-            {view.folded.length > 0 && (
-              <li className="reason flow-card flow-folded">
-                <h4>Smaller flows</h4>
-                <p className="flow-direction">{view.folded.length} {view.folded.length === 1 ? 'flow' : 'flows'}, each under {Math.round(FOLD_SHARE * 100)}% of through cars</p>
-                <Nums vph={view.foldedVph} share={view.foldedShare} order={shown} periodName={periodName} />
-                <details className="flow-why">
-                  <summary>What is in the smaller flows</summary>
-                  <ul className="flow-small">
-                    {view.folded.map((r) => (
-                      <li key={r.key}>
-                        <strong>{r.corridorName}{r.direction ? `, ${r.direction}` : ''}:</strong> {shown.map((p) => `${periodName(p)} ${carsText(r.vph[p] ?? 0)}`).join(', ')} an hour.
-                        <Reasons intents={defs} byIntent={r.byIntent} order={shown} periodName={periodName} />
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              </li>
-            )}
-          </ul>
+          {corridorGroups(view, lead).map((g) => (
+            <div key={g.corridor} className="flow-group">
+              <AnchorHeading as="h4" id={corridorGroupId(g.corridor)} label={g.name}>{g.name}</AnchorHeading>
+              {streetList(cdefs, g.corridor) && <p className="flow-streets"><strong>Streets in this corridor:</strong> {streetList(cdefs, g.corridor)}.</p>}
+              <ul className="reasons flow-cards">
+                {g.rows.map((r) => (
+                  <FlowCard key={r.key} r={r} defs={defs} net={net} index={index} mode={mode} base={base} order={shown} period={mapPeriod(r, shown, lead)} periodName={periodName} />
+                ))}
+              </ul>
+            </div>
+          ))}
+          {view.folded.length > 0 && (
+            <div className="flow-group flow-folded">
+              <h4>Smaller flows</h4>
+              <p>{view.folded.length} {view.folded.length === 1 ? 'flow' : 'flows'}, each under {Math.round(FOLD_SHARE * 100)}% of through cars:</p>
+              <Nums vph={view.foldedVph} share={view.foldedShare} order={shown} periodName={periodName} />
+              <details className="flow-why">
+                <summary>What is in the smaller flows</summary>
+                <ul className="flow-small">
+                  {view.folded.map((r) => (
+                    <li key={r.key}>
+                      <strong>{r.corridorName}{r.direction ? `, ${r.direction}` : ''}:</strong> {shown.map((p) => `${periodName(p)} ${carsText(r.vph[p] ?? 0)}`).join(', ')} an hour.
+                      <Reasons intents={defs} byIntent={r.byIntent} order={shown} periodName={periodName} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </div>
+          )}
           <p className="flow-total"><strong>All through cars:</strong> {shown.map((p) => `${periodName(p)} ${carsText(view.totals[p] ?? 0)}`).join(', ')} an hour.</p>
           <p className="muted small">{CORRIDOR_TABLE_NOTE}</p>
           <Notes cdefs={cdefs} order={shown} lead={lead} periodName={periodName} periods={periods} />
@@ -114,8 +120,8 @@ function Nums({ vph, share, order, periodName }: { vph: Record<string, number>; 
   );
 }
 
-function FlowCard({ r, cdefs, defs, net, index, mode, base, order, period, periodName }: {
-  r: FlowRow; cdefs: CorridorDefs; defs: DemandIntent[]; net: AreaBundle['network']; index: NetIndex; mode: Mode; base: ReturnType<typeof buildBaseMap>; order: string[]; period: string; periodName: (id: string) => string;
+function FlowCard({ r, defs, net, index, mode, base, order, period, periodName }: {
+  r: FlowRow; defs: DemandIntent[]; net: AreaBundle['network']; index: NetIndex; mode: Mode; base: ReturnType<typeof buildBaseMap>; order: string[]; period: string; periodName: (id: string) => string;
 }) {
   const fm = useMemo(() => flowMap(net, index, r, period), [net, index, r, period]);
   const model = useMemo(() => (fm && fm.paths.segments.length ? buildIntentMap(net, index, fm.paths, base, null, fm) : null), [fm, net, index, base]);
@@ -126,7 +132,7 @@ function FlowCard({ r, cdefs, defs, net, index, mode, base, order, period, perio
   const alt = `${title}. Map of today’s traffic in the ${name}. ${text} The widest line is about ${widest} ${widest === 1 ? 'car' : 'cars'} an hour.`;
   return (
     <li className="reason flow-card">
-      <AnchorHeading as="h4" id={flowMapId(r)} label={title}>{title}</AnchorHeading>
+      <AnchorHeading as="h5" id={flowMapId(r)} label={title}>{r.direction || r.corridorName}</AnchorHeading>
       <Nums vph={r.vph} share={r.share} order={order} periodName={periodName} />
       {model && (
         <figure>
@@ -140,7 +146,6 @@ function FlowCard({ r, cdefs, defs, net, index, mode, base, order, period, perio
       {!model && <p className="muted">{fm ? text : 'No map: the stored traffic has no path for this flow.'}</p>}
       <details className="flow-why">
         <summary>Why these cars are here</summary>
-        <p className="flow-streets"><strong>Streets in this corridor:</strong> {streetList(cdefs, r.corridor)}.</p>
         <Reasons intents={defs} byIntent={r.byIntent} order={order} periodName={periodName} />
       </details>
     </li>

@@ -14,7 +14,7 @@ import { calibrationCaveat } from '../../src/lib/caveat';
 import { buildIndex, type NetIndex } from '../../src/lib/naming';
 import { blockMeasured } from '../../src/lib/scope';
 import { isLocal } from '../../src/lib/intents';
-import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, corridorView, crossingLines, crossingSentences, flowMap, mapPeriod, multiSentence, carsText, percentText, reasonsOf, type CorridorPeriod, type FlowRow } from '../../src/lib/corridors';
+import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, corridorView, crossingLines, crossingSentences, corridorGroups, flowMap, mapPeriod, multiSentence, carsText, percentText, reasonsOf, type CorridorPeriod, type FlowRow } from '../../src/lib/corridors';
 import { ROUTE_CAVEAT } from '../../src/lib/throughroutes';
 import { SPEED_LIMITS_MPH, SIGNAL_CYCLES_S } from '../../src/lib/selection';
 import {
@@ -395,8 +395,9 @@ export function corridorLines(i: LlmsInput): string[] {
     const p = mapPeriod(r, shown, lead), fm = flowMap(i.network, idx, r, p);
     return fm ? [`Typical path, ${label(p)}: ${describePaths(i.network, idx, fm.paths, fm)}`, ''] : [];
   };
-  for (const r of view.rows) {
-    out.push(`### ${r.corridorName}, ${r.direction}`, '', `Streets in this corridor: ${streets(r.corridor)}.`, '', ...path(r), 'Why these cars are here:', '', ...reasons(r).map((x) => `- ${x}`), '');
+  for (const g of corridorGroups(view, lead)) {
+    out.push(`### ${g.name}`, '', ...(streets(g.corridor) ? [`Streets in this corridor: ${streets(g.corridor)}.`, ''] : []));
+    for (const r of g.rows) out.push(`#### ${r.direction || g.name}`, '', ...path(r), 'Why these cars are here:', '', ...reasons(r).map((x) => `- ${x}`), '');
   }
   if (view.folded.length) {
     out.push('### Smaller flows', '', `Each is under ${Math.round(FOLD_SHARE * 100)}% of the through cars in every period.`, '');
