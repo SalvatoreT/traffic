@@ -109,6 +109,11 @@ export function intentPaths(links: Float32Array | null | undefined, slot: number
   const hours = Math.max(elapsedS, 1) / 3600;
   const all: Segment[] = [];
   if (links) for (let k = 0; k + 2 < links.length; k += 3) if (links[k] === slot) all.push({ link: links[k + 1], vph: links[k + 2] / hours });
+  return typicalPath(all, id, totalVph);
+}
+
+/** The links heavy enough to be the typical path of `totalVph` cars an hour, heaviest first. */
+export function typicalPath(all: Segment[], id: string, totalVph: number): IntentPaths {
   const floor = Math.max(MIN_VPH, SHOW_SHARE * totalVph);
   const segments = all.filter((s) => s.vph >= floor).sort((a, b) => b.vph - a.vph || a.link - b.link);
   return { id, total: totalVph, segments, maxVph: segments[0]?.vph ?? 0 };
@@ -156,11 +161,10 @@ export function pathEnds(net: Network, idx: NetIndex, p: IntentPaths): { from: {
 }
 
 /** Where the typical path of an intent runs, from its heaviest links: the arterials its cars leave to reach the side streets, the side streets, and where they rejoin. */
-export function describePaths(net: Network, idx: NetIndex, p: IntentPaths): string {
+export function describePaths(net: Network, idx: NetIndex, p: IntentPaths, ends: { from: { name: string }[]; to: { name: string }[] } = pathEnds(net, idx, p)): string {
   const local = p.segments.filter((s) => isLocal(net.links[s.link]));
   if (!local.length) return 'No typical path: few or none of these cars have crossed the side streets in this run.';
   const streets = rank(local.map((s) => [`${streetName(net, idx, s.link)} ${compassWord(net, s.link)}`, s.vph, s.link]), 3).map((e) => e.name);
-  const ends = pathEnds(net, idx, p);
   const e = ends.from.map((x) => x.name), x = ends.to.map((y) => y.name);
   const parts = [e.length ? `Mostly turns off ${join(e)}` : 'Mostly starts on the side streets', `uses ${join(streets)}`, x.length ? `and rejoins ${join(x)}` : 'and does not clearly rejoin one road'];
   return `${parts.join(', ')}.`;

@@ -191,7 +191,7 @@ Each file SHALL hold both runs' metrics, per-link stats and per-intent link usag
 - **THEN** the next run of the tool recomputes the affected files and drops files for scenarios that are no longer published
 
 ### Requirement: Baseline by reason file
-`npm run data:results` SHALL also write `results/<area>/baseline-intents.json`: per demand period, today's through cars an hour in total and by intent and the links each intent's cars used, at the stored results' seed and run length, with the network hash, demand hash and simulator fingerprint. For an area that defines corridors it SHALL also store, per period, the same through cars by corridor, direction and intent, the cars that cross between the west and east bounding streets, and the number that use a second corridor, with the corridor definitions and a hash of their settings. The table SHALL come from a traced run at the same seed and run length, using the simulator's own intent for each car, and the run SHALL stop if the traced run's through cars by intent differ from the baseline's or if the flows do not add up to the total. When a run needs both a period's baseline figures and its corridor table, it SHALL make one traced run and take the baseline figures from it (tracing changes nothing a run computes). A file whose inputs match SHALL be reused, the corridor table SHALL be recomputed when the corridor settings change, and `--baselines-only` SHALL run only these baselines.
+`npm run data:results` SHALL also write `results/<area>/baseline-intents.json`: per demand period, today's through cars an hour in total and by intent and the links each intent's cars used, at the stored results' seed and run length, with the network hash, demand hash and simulator fingerprint. For an area that defines corridors it SHALL also store, per period, the same through cars by corridor, direction and intent, the cars that cross between the west and east bounding streets, and the number that use a second corridor, with the corridor definitions and a hash of their settings. For each flow it SHALL store the flow's side-street passages: the side-street links they use with cars an hour, and the nodes where they start and end with passages an hour. A passage is a run of side-street links with a link before and after it, and a run the car had not finished by the end of the hour is left out. The table SHALL come from a traced run at the same seed and run length, using the simulator's own intent for each car, and the run SHALL stop if the traced run's through cars by intent differ from the baseline's or if the flows do not add up to the total. When a run needs both a period's baseline figures and its corridor table, it SHALL make one traced run and take the baseline figures from it (tracing changes nothing a run computes). A file whose inputs match SHALL be reused, the corridor table SHALL be recomputed when the corridor settings change or a flow lacks its passages, and `--baselines-only` SHALL run only these baselines.
 
 #### Scenario: Stale file
 - **WHEN** the demand file changes
@@ -208,6 +208,14 @@ Each file SHALL hold both runs' metrics, per-link stats and per-intent link usag
 #### Scenario: One traced run per period
 - **WHEN** `--baselines-only --force` runs for an area with corridors and three periods
 - **THEN** it makes three simulations, and the file is byte-identical, apart from `computed`, to one made with a separate untraced baseline run per period
+
+#### Scenario: Passages added to an older file
+- **WHEN** `--baselines-only` runs on a current file whose flows have no passages
+- **THEN** it makes one traced run per period and adds the passages, and every other figure in the file is unchanged
+
+#### Scenario: A car that leaves and re-enters the side streets
+- **WHEN** a car drives a side street, then a border street, then another side street
+- **THEN** it makes two passages, each starting and ending at the border street, and is counted once in its flow
 
 ### Requirement: The search measures the run the app makes
 Every simulation the search makes SHALL start loaded and settled as the app's does and SHALL measure every figure over the run from t = 0. Published figures SHALL come from rechecks of 60 simulated minutes, and screening runs, which are the same run but shorter, SHALL NOT feed them. Each group's `computed` SHALL state the initial load, settle seconds, minutes, screening minutes, seeds and window.

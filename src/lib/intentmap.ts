@@ -8,6 +8,9 @@ import { buildBaseMap, type BaseMap } from './picture';
 export const MAP_WIDTH_SCALE = 0.6;
 /** Links shorter than this get no direction arrow (m). */
 const MIN_ARROW_M = 35;
+/** An arrow is left out when one on the same street, pointing the same way, is closer than this (m), so a long heavy line is not crowded with arrows. ASSUMPTION: display spacing. */
+export const ARROW_GAP_M = 220;
+const SAME_WAY = Math.cos(Math.PI / 6);
 const FONT = 11;
 const CHAR_W = 0.56;
 const MARGIN = 5;
@@ -43,7 +46,10 @@ export function keepNames<N extends { text: string; x: number; y: number; angle:
 }
 
 /** The static map of one reason's typical path: the area, quiet streets, boundary names, the path with width by cars an hour, arrows for direction and where it starts and ends. */
-export function buildIntentMap(net: Network, idx: NetIndex, paths: IntentPaths, base: BaseMap = buildBaseMap(net), rampAt: RampPoint | null = null): IntentMapModel {
+/** A named point where a path starts or ends, in the network's meters. */
+export interface EndPoint { name: string; x: number; y: number }
+
+export function buildIntentMap(net: Network, idx: NetIndex, paths: IntentPaths, base: BaseMap = buildBaseMap(net), rampAt: RampPoint | null = null, at: { from: EndPoint[]; to: EndPoint[] } | null = null): IntentMapModel {
   const { unit, view } = base;
   // Where both directions of a street are on the path and one is less than half the other, the arrows would face each other: keep the heavier.
   const segs = paths.segments.filter((s) => {
@@ -55,19 +61,19 @@ export function buildIntentMap(net: Network, idx: NetIndex, paths: IntentPaths, 
     link: s.link, d: pathOf(net.links[s.link].geometry), w: pathWidth(s.vph) * MAP_WIDTH_SCALE * unit, vph: s.vph,
   }));
   const arrows: MapArrow[] = [];
-  for (const s of segs) {
+  const placed: { street: string; x: number; y: number; h: number }[] = [];
+  for (const s of [...segs].sort((a, b) => b.vph - a.vph || a.link - b.link)) {
     const l = net.links[s.link];
     if (l.length < MIN_ARROW_M) continue;
     const q = pointAlong(l.geometry, l.length / 2);
+    const street = l.name.trim();
+    if (street && placed.some((p) => p.street === street && Math.cos(p.h - q.heading) >= SAME_WAY && Math.hypot(p.x - q.x, p.y - q.y) < ARROW_GAP_M)) continue;
+    placed.push({ street, x: q.x, y: q.y, h: q.heading });
     arrows.push({ x: q.x, y: -q.y, angle: -(q.heading * 180) / Math.PI, w: pathWidth(s.vph) * MAP_WIDTH_SCALE * unit });
   }
   const size = FONT * unit;
   const ends: MapEnd[] = [];
-  const e = pathEnds(net, idx, paths);
-  const place = (kind: 'from' | 'to', name: string, link: number) => {
-    const g = net.links[link].geometry;
-    const [px, gy] = kind === 'from' ? g[0] : g[g.length - 1];
-    const x = px, y = -gy;
+  const place = (kind: 'from' | 'to', name: string, x: number, y: number) => {
     const text = `${kind === 'from' ? 'From' : 'To'} ${name}`;
     const w = text.length * CHAR_W * size;
     const anchor: 'start' | 'end' = x + w + MARGIN * unit > view.x + view.w ? 'end' : 'start';
@@ -75,8 +81,15 @@ export function buildIntentMap(net: Network, idx: NetIndex, paths: IntentPaths, 
     const ty = Math.max(view.y + size + MARGIN * unit, Math.min(view.y + view.h - MARGIN * unit, y - 7 * unit));
     ends.push({ kind, street: name, text, x: tx, y: ty, anchor, dot: { x, y } });
   };
-  e.from.slice(0, 1).forEach((f) => place('from', f.name, f.link));
-  e.to.slice(0, 1).forEach((t) => place('to', t.name, t.link));
+  if (at) {
+    at.from.slice(0, 1).forEach((f) => place('from', f.name, f.x, -f.y));
+    at.to.slice(0, 1).forEach((t) => place('to', t.name, t.x, -t.y));
+  } else {
+    const e = pathEnds(net, idx, paths);
+    const point = (link: number, first: boolean) => { const g = net.links[link].geometry; return first ? g[0] : g[g.length - 1]; };
+    e.from.slice(0, 1).forEach((f) => { const [x, y] = point(f.link, true); place('from', f.name, x, -y); });
+    e.to.slice(0, 1).forEach((t) => { const [x, y] = point(t.link, false); place('to', t.name, x, -y); });
+  }
   let ramp: MapRamp | null = null;
   if (rampAt && rampAt.x >= view.x && rampAt.x <= view.x + view.w && -rampAt.y >= view.y && -rampAt.y <= view.y + view.h) {
     const x = rampAt.x, y = -rampAt.y;

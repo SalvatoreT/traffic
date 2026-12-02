@@ -1,6 +1,10 @@
 // Where in the study area through cars cut through, by corridor and direction, and which of those flows the Assumptions tab shows as headlines.
 // The corridors are data in the area config (`cutThroughCorridors`); the table is computed by `tools/lib/cut-corridors.ts` from the traced baseline run and stored in baseline-intents.json.
 import type { DemandIntent } from '../types';
+import type { Network } from '../types';
+import { isLocal, typicalPath, type IntentPaths } from './intents';
+import type { EndPoint } from './intentmap';
+import { UNNAMED, type NetIndex } from './naming';
 
 export const OTHER_CORRIDOR = 'other';
 /** The id the simulator gives the reason slot after the demand's own. */
@@ -13,8 +17,12 @@ export interface CorridorDef {
   directionBy: 'compass' | 'ends';
   streets: CorridorStreet[];
 }
-/** Cars an hour through one corridor in one direction, and how many of them each reason accounts for (one entry per demand intent, then `other`). */
-export interface CorridorFlow { corridor: string; direction: string; vph: number; byIntent: number[] }
+/**
+ * Cars an hour through one corridor in one direction and how many of them each reason accounts for (one entry per demand intent, then `other`).
+ * For the maps, the side-street passages of those cars, each from a border street to a border street: `links` as pairs (link id, cars an hour, each car once per link),
+ * `enter` and `leave` as pairs (node id, passages an hour) where the passages leave and rejoin the border streets. Absent in older files.
+ */
+export interface CorridorFlow { corridor: string; direction: string; vph: number; byIntent: number[]; links?: number[]; enter?: number[]; leave?: number[] }
 /** Cars an hour that enter on one side of the study area and leave on the other, by the bounding streets, and the corridor that carries most of their side-street distance. */
 export interface CorridorCrossing { from: string; to: string; corridor: string; vph: number }
 export interface CorridorPeriod {
@@ -39,6 +47,10 @@ export interface FlowRow {
   key: string; corridor: string; corridorName: string; direction: string;
   vph: Record<string, number>; share: Record<string, number>;
   byIntent: Record<string, number[]>;
+  /** The flow's side-street passages per period (see `CorridorFlow`); absent for a period whose file has none. */
+  links: Record<string, number[] | undefined>;
+  enter: Record<string, number[] | undefined>;
+  leave: Record<string, number[] | undefined>;
 }
 export interface CorridorView {
   rows: FlowRow[]; folded: FlowRow[];
@@ -59,7 +71,8 @@ export function corridorView(defs: CorridorDefs, periods: Record<string, Corrido
   const byKey = new Map<string, FlowRow>();
   for (const p of have) for (const f of periods[p]!.flows) {
     const key = `${f.corridor}|${f.direction}`;
-    const r = byKey.get(key) ?? { key, corridor: f.corridor, corridorName: name(f.corridor), direction: f.direction, vph: {}, share: {}, byIntent: {} };
+    const r = byKey.get(key) ?? { key, corridor: f.corridor, corridorName: name(f.corridor), direction: f.direction, vph: {}, share: {}, byIntent: {}, links: {}, enter: {}, leave: {} };
+    if (f.links) { r.links[p] = f.links; r.enter[p] = f.enter; r.leave[p] = f.leave; }
     r.vph[p] = (r.vph[p] ?? 0) + f.vph;
     r.byIntent[p] = f.byIntent.map((v, i) => (r.byIntent[p]?.[i] ?? 0) + v);
     byKey.set(key, r);
@@ -76,6 +89,77 @@ export function corridorView(defs: CorridorDefs, periods: Record<string, Corrido
   for (const p of have) { foldedVph[p] = sum(folded.map((r) => r.vph[p])); foldedShare[p] = totals[p] > 0 ? foldedVph[p] / totals[p] : 0; }
   return { rows, folded, totals, foldedVph, foldedShare };
 }
+
+/** The period a flow's map shows: the lead period, or the period with the most of its cars when it has none in the lead period. */
+export const mapPeriod = (r: Pick<FlowRow, 'vph'>, order: string[], lead: string): string =>
+  (r.vph[lead] ?? 0) > 0 ? lead : order.reduce((a, p) => ((r.vph[p] ?? 0) > (r.vph[a] ?? 0) ? p : a), lead);
+
+export interface FlowMap { paths: IntentPaths; from: EndPoint[]; to: EndPoint[] }
+
+/** True when a node touches a link that is not a side street: a border street, or a street outside the area. Every passage starts and ends at one. */
+const edgeNode = (net: Network, idx: NetIndex, node: number): boolean =>
+  [...idx.incomingLinks[node], ...idx.outgoingLinks[node]].some((l) => !isLocal(net.links[l]));
+
+/** The border street at a node: a non-side street inside the area first, then the freeway, then any other street there. */
+function borderName(net: Network, idx: NetIndex, node: number): string | null {
+  const ls = [...idx.incomingLinks[node], ...idx.outgoingLinks[node]].map((l) => net.links[l]).filter((l) => !isLocal(l));
+  const pick = ls.find((l) => l.inStudyArea) ?? ls.find((l) => l.class === 'motorway') ?? ls[0];
+  if (!pick) return null;
+  const n = idx.linkName[pick.id];
+  return n && n !== UNNAMED ? n : pick.class === 'motorway' ? 'the freeway' : null;
+}
+
+/** Where the passages leave or rejoin the border streets, by street, most passages first; each with the busiest such node to mark. */
+function endPoints(net: Network, idx: NetIndex, pairs: number[] | undefined, drawn: Set<number>): EndPoint[] {
+  const by = new Map<string, { vph: number; best: number; node: number }>();
+  for (let k = 0; k + 1 < (pairs?.length ?? 0); k += 2) {
+    const node = pairs![k], vph = pairs![k + 1];
+    const name = drawn.has(node) ? borderName(net, idx, node) : null;
+    if (!name) continue;
+    const e = by.get(name) ?? { vph: 0, best: -1, node };
+    e.vph += vph;
+    if (vph > e.best || (vph === e.best && node < e.node)) { e.best = vph; e.node = node; }
+    by.set(name, e);
+  }
+  return [...by].sort((a, b) => b[1].vph - a[1].vph || a[0].localeCompare(b[0])).slice(0, 2)
+    .map(([name, e]) => ({ name, x: net.nodes[e.node].x, y: net.nodes[e.node].y }));
+}
+
+/**
+ * A flow's typical path in one period: its side-street links heavy enough to be drawn (the same cut as a reason's map), keeping only lines that run from a border street to a border street.
+ * A link stays when cars can reach it from a border street and leave it for one along drawn links; the rest would be fragments. Null when the file has no passages for the period.
+ */
+export function flowMap(net: Network, idx: NetIndex, r: FlowRow, period: string): FlowMap | null {
+  const links = r.links[period];
+  if (!links?.length) return null;
+  const all = [];
+  for (let k = 0; k + 1 < links.length; k += 2) if (net.links[links[k]] && isLocal(net.links[links[k]])) all.push({ link: links[k], vph: links[k + 1] });
+  const cut = typicalPath(all, r.key, r.vph[period] ?? 0);
+  let keep = cut.segments.filter((s) => {
+    const rev = net.links[s.link].reverse;
+    const other = rev === null ? undefined : cut.segments.find((t) => t.link === rev);
+    return !other || s.vph >= 0.5 * other.vph;
+  });
+  for (;;) {
+    const ids = new Set(keep.map((s) => s.link));
+    const next = keep.filter((s) => {
+      const l = net.links[s.link];
+      const inOk = edgeNode(net, idx, l.from) || idx.incomingLinks[l.from].some((i) => i !== l.reverse && ids.has(i));
+      const outOk = edgeNode(net, idx, l.to) || idx.outgoingLinks[l.to].some((o) => o !== l.reverse && ids.has(o));
+      return inOk && outOk;
+    });
+    if (next.length === keep.length) break;
+    keep = next;
+  }
+  const starts = new Set(keep.map((s) => net.links[s.link].from)), ends = new Set(keep.map((s) => net.links[s.link].to));
+  return {
+    paths: { ...cut, segments: keep, maxVph: Math.max(0, ...keep.map((s) => s.vph)) },
+    from: endPoints(net, idx, r.enter[period], starts), to: endPoints(net, idx, r.leave[period], ends),
+  };
+}
+
+/** Anchor id of a flow's map, unique within the page. */
+export const flowMapId = (r: Pick<FlowRow, 'corridor' | 'direction'>): string => `flow-${`${r.corridor} ${r.direction}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 
 /** Whole cars an hour from a table that already holds whole numbers; kept as a function so the page and the text page round the same way. */
 export const carsText = (n: number): string => String(Math.round(n));
@@ -136,12 +220,13 @@ export function crossingSentences(lines: CrossingLine[], order: string[], lead: 
   });
 }
 
-export const CORRIDOR_INTRO = "These are hypotheses about how cars cross the study area without an end in it. They are not what drivers said. The table sorts today's through cars by the part of the side streets they use and the way they go, heaviest first. Under each row, Why these cars are here lists the reasons the model gives for that flow and the streets in its corridor.";
+export const CORRIDOR_INTRO = "These are hypotheses about how cars cross the study area without an end in it. They are not what drivers said. Today's through cars are sorted by the part of the side streets they use and the way they go, heaviest first. For each flow, Why these cars are here lists the reasons the model gives for it and the streets in its corridor.";
 export const corridorRule = (fold = FOLD_SHARE): string => `The grouping is an assumption. Each through car is counted once, under the corridor where it drives the most side-street distance, and a side street that no corridor names goes with the nearest corridor. A flow under ${Math.round(fold * 100)}% of the through cars in every period is listed in Smaller flows. That limit only decides what the page shows. The totals include every flow.`;
-export const CORRIDOR_TABLE_NOTE = 'Cars an hour, with the share of all through cars beside each figure. Each period is one simulated hour of today\'s traffic, so small flows move from run to run. The rows add up to the through cars counted for that period.';
+export const flowMapsIntro = (period: string): string => `Each card gives a flow's cars an hour in each period, with its share of all through cars beside each figure. The map shows the ${period}: the dashed violet line is the typical path of the flow's cars on the side streets, from the street they turn off to the street they rejoin, drawn wider where more cars an hour use the street, with arrowheads for the direction.`;
+export const CORRIDOR_TABLE_NOTE = 'Each period is one simulated hour of today\'s traffic, so small flows move from run to run. The flows add up to the through cars counted for that period.';
 
 /** How many through cars also use a second corridor, in words. Null when the period has none. */
 export function multiSentence(defs: CorridorDefs, p: CorridorPeriod | undefined, periodName: string): string | null {
   if (!p || !(p.multi.vph > 0)) return null;
-  return `In the ${periodName}, ${carsText(p.multi.second)} of ${carsText(p.multi.vph)} through cars an hour (${percentText(p.multi.second / p.multi.vph)}) drive at least ${Math.round(defs.secondShare * 100)}% of their side-street distance in a second corridor. Each is counted once, in the corridor with more of its distance, so a row shows where most of a trip's side-street driving happens.`;
+  return `In the ${periodName}, ${carsText(p.multi.second)} of ${carsText(p.multi.vph)} through cars an hour (${percentText(p.multi.second / p.multi.vph)}) drive at least ${Math.round(defs.secondShare * 100)}% of their side-street distance in a second corridor. Each is counted once, in the corridor with more of its distance, so a flow shows where most of a trip's side-street driving happens.`;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NetLink, NetNode } from '../src/types';
-import { assignCorridors, corridorCfgOf, corridorPeriod, readTrip, type CutCorridorsCfg, type NetView } from './lib/cut-corridors';
+import { assignCorridors, corridorCfgOf, corridorPeriod, passages, readTrip, type CutCorridorsCfg, type NetView } from './lib/cut-corridors';
 
 const P: Record<number, [number, number]> = { 0: [0, 500], 1: [0, 400], 2: [0, 200], 3: [0, 0], 4: [0, -100], 5: [-100, 200], 6: [-300, 200], 7: [-300, 0], 8: [-400, 0] };
 const nodes = Object.entries(P).map(([id, [x, y]]) => ({ id: Number(id), x, y, osmId: 0, control: 'none', gate: false, inStudyArea: true }) as unknown as NetNode);
@@ -81,6 +81,16 @@ describe('the table of one hour', () => {
     expect(r.period.flows.reduce((s, f) => s + f.vph, 0)).toBe(5);
     for (const f of r.period.flows) expect(f.byIntent.reduce((s, v) => s + v, 0)).toBeCloseTo(f.vph);
     expect(r.period.flows.map((f) => `${f.corridor}|${f.direction}|${f.vph}`)).toEqual(['spine|Southbound|3', 'spine|Northbound|1', 'west|North Rd to West Rd|1']);
+  });
+  it('keeps for the maps only the side-street passages with a street before and after them', () => {
+    expect(passages(a, [0, 1, 2, 3])).toEqual([[1, 2]]);
+    expect(passages(a, [0, 1, 2])).toEqual([]);
+    expect(passages(a, [1, 2, 3])).toEqual([]);
+    expect(passages(a, [0, 1, 11, 1, 2, 3])).toEqual([[1, 1], [3, 4]]);
+    const sw = r.period.flows.find((f) => f.corridor === 'west')!;
+    expect(sw.links).toEqual([1, 1, 4, 1, 5, 1, 6, 1]);
+    expect(sw.enter).toEqual([1, 1]);
+    expect(sw.leave).toEqual([7, 1]);
   });
   it('turns counts into cars an hour over the elapsed hours', () => {
     const half = corridorPeriod(net, a, cfg, trips, 3, 0.5);

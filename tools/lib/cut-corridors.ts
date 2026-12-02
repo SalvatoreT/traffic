@@ -182,11 +182,26 @@ export function readTrip(net: NetView, a: Assignment, cfg: CutCorridorsCfg, link
   return { corridor, direction, from, to, fromRaw, toRaw, secondShare: total > 0 ? second / total : 0 };
 }
 
+const add = (m: Map<number, number>, k: number) => m.set(k, (m.get(k) ?? 0) + 1);
+const pairs = (m: Map<number, number>, hours: number): number[] => [...m].sort((x, y) => x[0] - y[0]).flatMap(([k, n]) => [k, n / hours]);
+
+/** Index ranges of a route's runs of side-street links that have a link before and after them: each run enters the side streets from a border street (or the area's edge) and leaves onto one. A run the car had not finished at the end of the hour is left out. */
+export function passages(a: Pick<Assignment, 'corridorOf'>, links: number[]): [number, number][] {
+  const out: [number, number][] = [];
+  for (let k = 0; k < links.length; k++) {
+    if (a.corridorOf[links[k]] < 0) continue;
+    const k0 = k;
+    while (k + 1 < links.length && a.corridorOf[links[k + 1]] >= 0) k++;
+    if (k0 > 0 && k + 1 < links.length) out.push([k0, k]);
+  }
+  return out;
+}
+
 export interface PeriodReading { period: CorridorPeriod; trips: number; noLocal: number }
 
 /** The corridor table of one hour: cars an hour (counts over the elapsed hours) by corridor, direction and reason, the crossing count and the share of trips that use a second corridor. */
 export function corridorPeriod(net: NetView, a: Assignment, cfg: CutCorridorsCfg, trips: ThroughTrip[], nSlots: number, hours: number): PeriodReading {
-  const flows = new Map<string, { corridor: string; direction: string; n: number; by: number[] }>();
+  const flows = new Map<string, { corridor: string; direction: string; n: number; by: number[]; links: Map<number, number>; enter: Map<number, number>; leave: Map<number, number> }>();
   const cross = new Map<string, CorridorCrossing & { n: number }>();
   const west = new Set(cfg.sides?.west ?? []), east = new Set(cfg.sides?.east ?? []);
   const sideOf = (s: string) => (west.has(s) ? 'w' : east.has(s) ? 'e' : '');
@@ -196,8 +211,14 @@ export function corridorPeriod(net: NetView, a: Assignment, cfg: CutCorridorsCfg
     const r = readTrip(net, a, cfg, t.links);
     if (!r) { noLocal++; continue; }
     const id = idOf(r.corridor), key = `${id}|${r.direction}`;
-    const f = flows.get(key) ?? { corridor: id, direction: r.direction, n: 0, by: new Array(nSlots).fill(0) };
+    const f = flows.get(key) ?? { corridor: id, direction: r.direction, n: 0, by: new Array(nSlots).fill(0), links: new Map(), enter: new Map(), leave: new Map() };
     f.n++; f.by[t.slot]++;
+    const seen = new Set<number>();
+    for (const [k0, k1] of passages(a, t.links)) {
+      for (let k = k0; k <= k1; k++) seen.add(t.links[k]);
+      add(f.enter, net.links[t.links[k0]].from); add(f.leave, net.links[t.links[k1]].to);
+    }
+    for (const l of seen) add(f.links, l);
     flows.set(key, f);
     if (r.secondShare >= cfg.secondShare - 1e-9) multi++;
     const sf = sideOf(r.fromRaw), st = sideOf(r.toRaw);
@@ -207,7 +228,10 @@ export function corridorPeriod(net: NetView, a: Assignment, cfg: CutCorridorsCfg
       c.n++; cross.set(ck, c);
     }
   }
-  const out: CorridorFlow[] = [...flows.values()].map((f) => ({ corridor: f.corridor, direction: f.direction, vph: f.n / hours, byIntent: f.by.map((v) => v / hours) }))
+  const out: CorridorFlow[] = [...flows.values()].map((f) => ({
+    corridor: f.corridor, direction: f.direction, vph: f.n / hours, byIntent: f.by.map((v) => v / hours),
+    links: pairs(f.links, hours), enter: pairs(f.enter, hours), leave: pairs(f.leave, hours),
+  }))
     .sort((x, y) => y.vph - x.vph || x.corridor.localeCompare(y.corridor) || x.direction.localeCompare(y.direction));
   const crossing = [...cross.values()].map((c) => ({ from: c.from, to: c.to, corridor: c.corridor, vph: c.n / hours }))
     .sort((x, y) => y.vph - x.vph || x.from.localeCompare(y.from) || x.to.localeCompare(y.to));

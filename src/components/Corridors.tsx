@@ -1,9 +1,15 @@
-import { Fragment } from 'react';
-import type { DemandIntent } from '../types';
+import { Fragment, useMemo } from 'react';
+import type { AreaBundle, DemandIntent } from '../types';
 import type { BaselineIntents } from '../lib/baseline-intents';
-import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, multiSentence, carsText, corridorView, crossingLines, crossingSentences, percentText, reasonsOf, type CorridorDefs, type CorridorPeriod, type CorridorView, type FlowRow } from '../lib/corridors';
-import { BASIS_HELP, BASIS_TEXT } from '../lib/intents';
+import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, multiSentence, carsText, corridorView, crossingLines, crossingSentences, flowMap, flowMapId, flowMapsIntro, mapPeriod, percentText, reasonsOf, type CorridorDefs, type CorridorPeriod, type CorridorView, type FlowRow } from '../lib/corridors';
+import { BASIS_HELP, BASIS_TEXT, describePaths } from '../lib/intents';
+import { buildIntentMap } from '../lib/intentmap';
+import { ATTRIBUTION } from '../lib/mapexport';
+import type { NetIndex } from '../lib/naming';
+import { buildBaseMap } from '../lib/picture';
+import type { Mode } from '../lib/ramps';
 import { AnchorHeading } from './Anchor';
+import { IntentMap } from './IntentMap';
 
 export const CORRIDORS_ID = 'where-cars-cut-through';
 
@@ -11,11 +17,12 @@ export type CorridorStatus = 'loading' | 'missing' | 'pending' | 'stale' | 'ok';
 const STATUS_NOTE: Record<Exclude<CorridorStatus, 'ok'>, string> = {
   loading: 'Loading today’s through cars by corridor…',
   pending: 'Today’s through cars by corridor appear once the simulation engine has started.',
-  missing: 'The stored traffic is not available, so the table of corridors is not shown.',
-  stale: 'The stored traffic was computed for a different version of the model than the one loaded, so the table of corridors is not shown.',
+  missing: 'The stored traffic is not available, so the flows and their maps are not shown.',
+  stale: 'The stored traffic was computed for a different version of the model than the one loaded, so the flows and their maps are not shown.',
 };
 
 interface Props {
+  net: AreaBundle['network']; index: NetIndex; mode: Mode;
   defs: DemandIntent[];
   file: BaselineIntents | null;
   status: CorridorStatus;
@@ -44,76 +51,99 @@ function Reasons({ intents, byIntent, order, periodName }: { intents: DemandInte
   );
 }
 
-/** The section "Where cars cut through": today's through cars by corridor and direction, heaviest first, with the reasons behind each flow in a closed disclosure. */
-export function Corridors({ defs, file, status, order, first, periodName }: Props) {
+/** The section "Where cars cut through": today's through cars by corridor and direction, heaviest first, one card per flow with its cars an hour, a map of its typical path and the reasons behind it in a closed disclosure. */
+export function Corridors({ net, index, mode, defs, file, status, order, first, periodName }: Props) {
   const lead = first ?? order[0];
   const cdefs = file?.corridorDefs;
   const periods = file ? Object.fromEntries(Object.entries(file.periods).map(([p, v]) => [p, v.corridors])) : {};
   const view: CorridorView | null = cdefs && lead ? corridorView(cdefs, periods, order, lead) : null;
   const shown = view ? order.filter((p) => periods[p]) : order;
-  const named = (r: FlowRow) => (r.direction ? r.direction : '');
+  const base = useMemo(() => buildBaseMap(net), [net]);
   return (
     <section aria-labelledby={CORRIDORS_ID}>
       <AnchorHeading id={CORRIDORS_ID} className="sticky-h" label="Where cars cut through">Where cars cut through</AnchorHeading>
       <p>{CORRIDOR_INTRO}</p>
       <p>{corridorRule()}</p>
       {status !== 'ok' && <p className="muted" role="status">{STATUS_NOTE[status]}</p>}
-      {status === 'ok' && !view && <p className="muted">This stored traffic has no table of corridors yet.</p>}
-      {view && cdefs && (
+      {status === 'ok' && !view && <p className="muted">This stored traffic has no flows by corridor yet.</p>}
+      {view && cdefs && lead && (
         <>
-          <table className="flow-table" role="table">
-            <caption className="sr-only">Through cars on the side streets by corridor and direction, cars an hour and share of all through cars, today’s traffic</caption>
-            <thead>
-              <tr role="row"><th scope="col">Corridor and direction</th>{shown.map((p) => <th scope="col" key={p}>{periodName(p)}<span className="sr-only"> cars an hour and share</span></th>)}</tr>
-            </thead>
-            <tbody>
-              {view.rows.map((r) => (
-                <tr role="row" key={r.key} className="flow-row">
-                  <th scope="row">
-                    <span className="flow-corridor">{r.corridorName}</span>
-                    {named(r) && <span className="flow-direction">{named(r)}</span>}
-                    <details className="flow-why">
-                      <summary>Why these cars are here</summary>
-                      <p className="flow-streets"><strong>Streets in this corridor:</strong> {streetList(cdefs, r.corridor)}.</p>
-                      <Reasons intents={defs} byIntent={r.byIntent} order={shown} periodName={periodName} />
-                    </details>
-                  </th>
-                  {shown.map((p) => <td key={p} data-label={periodName(p)} className="flow-num"><span className="flow-cars">{carsText(r.vph[p] ?? 0)}</span> <span className="flow-pct">{percentText(r.share[p] ?? 0)}</span></td>)}
-                </tr>
-              ))}
-              {view.folded.length > 0 && (
-                <tr role="row" className="flow-row flow-folded">
-                  <th scope="row">
-                    <span className="flow-corridor">Smaller flows</span>
-                    <span className="flow-direction">{view.folded.length} {view.folded.length === 1 ? 'flow' : 'flows'}, each under {Math.round(FOLD_SHARE * 100)}% of through cars</span>
-                    <details className="flow-why">
-                      <summary>What is in the smaller flows</summary>
-                      <ul className="flow-small">
-                        {view.folded.map((r) => (
-                          <li key={r.key}>
-                            <strong>{r.corridorName}{named(r) ? `, ${named(r)}` : ''}:</strong> {shown.map((p) => `${periodName(p)} ${carsText(r.vph[p] ?? 0)}`).join(', ')} an hour.
-                            <Reasons intents={defs} byIntent={r.byIntent} order={shown} periodName={periodName} />
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  </th>
-                  {shown.map((p) => <td key={p} data-label={periodName(p)} className="flow-num"><span className="flow-cars">{carsText(view.foldedVph[p] ?? 0)}</span> <span className="flow-pct">{percentText(view.foldedShare[p] ?? 0)}</span></td>)}
-                </tr>
-              )}
-            </tbody>
-            <tfoot>
-              <tr role="row">
-                <th scope="row">All through cars</th>
-                {shown.map((p) => <td key={p} data-label={periodName(p)} className="flow-num"><span className="flow-cars">{carsText(view.totals[p] ?? 0)}</span> <span className="flow-pct">100%</span></td>)}
-              </tr>
-            </tfoot>
-          </table>
+          <p>{flowMapsIntro(periodName(lead))}</p>
+          <ul className="reasons flow-cards">
+            {view.rows.map((r) => (
+              <FlowCard key={r.key} r={r} cdefs={cdefs} defs={defs} net={net} index={index} mode={mode} base={base} order={shown} period={mapPeriod(r, shown, lead)} periodName={periodName} />
+            ))}
+            {view.folded.length > 0 && (
+              <li className="reason flow-card flow-folded">
+                <h4>Smaller flows</h4>
+                <p className="flow-direction">{view.folded.length} {view.folded.length === 1 ? 'flow' : 'flows'}, each under {Math.round(FOLD_SHARE * 100)}% of through cars</p>
+                <Nums vph={view.foldedVph} share={view.foldedShare} order={shown} periodName={periodName} />
+                <details className="flow-why">
+                  <summary>What is in the smaller flows</summary>
+                  <ul className="flow-small">
+                    {view.folded.map((r) => (
+                      <li key={r.key}>
+                        <strong>{r.corridorName}{r.direction ? `, ${r.direction}` : ''}:</strong> {shown.map((p) => `${periodName(p)} ${carsText(r.vph[p] ?? 0)}`).join(', ')} an hour.
+                        <Reasons intents={defs} byIntent={r.byIntent} order={shown} periodName={periodName} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            )}
+          </ul>
+          <p className="flow-total"><strong>All through cars:</strong> {shown.map((p) => `${periodName(p)} ${carsText(view.totals[p] ?? 0)}`).join(', ')} an hour.</p>
           <p className="muted small">{CORRIDOR_TABLE_NOTE}</p>
-          <Notes cdefs={cdefs} order={shown} lead={lead!} periodName={periodName} periods={periods} />
+          <Notes cdefs={cdefs} order={shown} lead={lead} periodName={periodName} periods={periods} />
         </>
       )}
     </section>
+  );
+}
+
+function Nums({ vph, share, order, periodName }: { vph: Record<string, number>; share: Record<string, number>; order: string[]; periodName: (id: string) => string }) {
+  return (
+    <dl className="reason-nums flow-nums">
+      {order.map((p) => (
+        <div key={p}>
+          <dt>{periodName(p)}</dt>
+          <dd><span className="flow-cars">{carsText(vph[p] ?? 0)}</span><span className="sr-only"> cars an hour,</span> <span className="flow-pct">{percentText(share[p] ?? 0)}</span></dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function FlowCard({ r, cdefs, defs, net, index, mode, base, order, period, periodName }: {
+  r: FlowRow; cdefs: CorridorDefs; defs: DemandIntent[]; net: AreaBundle['network']; index: NetIndex; mode: Mode; base: ReturnType<typeof buildBaseMap>; order: string[]; period: string; periodName: (id: string) => string;
+}) {
+  const fm = useMemo(() => flowMap(net, index, r, period), [net, index, r, period]);
+  const model = useMemo(() => (fm && fm.paths.segments.length ? buildIntentMap(net, index, fm.paths, base, null, fm) : null), [fm, net, index, base]);
+  const text = fm ? describePaths(net, index, fm.paths, fm) : '';
+  const title = r.direction ? `${r.corridorName}, ${r.direction}` : r.corridorName;
+  const widest = fm ? Math.round(fm.paths.maxVph) : 0;
+  const name = periodName(period);
+  const alt = `${title}. Map of today’s traffic in the ${name}. ${text} The widest line is about ${widest} ${widest === 1 ? 'car' : 'cars'} an hour.`;
+  return (
+    <li className="reason flow-card">
+      <AnchorHeading as="h4" id={flowMapId(r)} label={title}>{title}</AnchorHeading>
+      <Nums vph={r.vph} share={r.share} order={order} periodName={periodName} />
+      {model && (
+        <figure>
+          <IntentMap model={model} mode={mode} alt={alt} />
+          <figcaption>
+            <p>{text}</p>
+            <p className="muted">{name}, today’s traffic. Widest line: {widest} an hour. {ATTRIBUTION}.</p>
+          </figcaption>
+        </figure>
+      )}
+      {!model && <p className="muted">{fm ? text : 'No map: the stored traffic has no path for this flow.'}</p>}
+      <details className="flow-why">
+        <summary>Why these cars are here</summary>
+        <p className="flow-streets"><strong>Streets in this corridor:</strong> {streetList(cdefs, r.corridor)}.</p>
+        <Reasons intents={defs} byIntent={r.byIntent} order={order} periodName={periodName} />
+      </details>
+    </li>
   );
 }
 

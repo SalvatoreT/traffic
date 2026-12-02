@@ -50,7 +50,7 @@ export function baselineVerdict(f: BaselineIntents, loaded: Loaded): BaselineVer
   return 'ok';
 }
 
-const validCorridors = (c: CorridorPeriod): boolean => !!c && Array.isArray(c.flows) && c.flows.every((f) => typeof f.corridor === 'string' && typeof f.direction === 'string' && typeof f.vph === 'number' && Array.isArray(f.byIntent))
+const validCorridors = (c: CorridorPeriod): boolean => !!c && Array.isArray(c.flows) && c.flows.every((f) => typeof f.corridor === 'string' && typeof f.direction === 'string' && typeof f.vph === 'number' && Array.isArray(f.byIntent) && [f.links, f.enter, f.leave].every((x) => x === undefined || (Array.isArray(x) && x.length % 2 === 0)))
   && Array.isArray(c.crossing) && typeof c.multi?.vph === 'number' && typeof c.multi?.second === 'number';
 const validDefs = (d: CorridorDefs): boolean => !!d && Array.isArray(d.corridors) && d.corridors.every((c) => typeof c.id === 'string' && typeof c.name === 'string' && Array.isArray(c.streets))
   && typeof d.otherName === 'string' && typeof d.secondShare === 'number';

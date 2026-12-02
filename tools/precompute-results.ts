@@ -108,7 +108,7 @@ const areaCfgPath = join(root, 'data/areas', `${area}.json`);
 const areaCfg = existsSync(areaCfgPath) ? JSON.parse(readFileSync(areaCfgPath, 'utf8')) : {};
 const corridorCfg = corridorCfgOf(areaCfg);
 const corridorHash = corridorCfg ? (await hashText(JSON.stringify(corridorCfg))).slice(0, 16) : '';
-const haveCorridors = (p: string) => sameInputs(oldBaselines) && !!oldBaselines!.periods[p]?.corridors && oldBaselines!.corridorDefs?.configHash === corridorHash;
+const haveCorridors = (p: string) => sameInputs(oldBaselines) && !!oldBaselines!.periods[p]?.corridors?.flows.every((f) => f.links && f.enter && f.leave) && oldBaselines!.corridorDefs?.configHash === corridorHash;
 
 // Baselines are shared: today's traffic does not depend on the scenario.
 const todo = baselinesOnly ? [] : [...wants.values()].filter((w) => force || !current(readResult(w.key)));

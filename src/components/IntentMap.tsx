@@ -23,8 +23,8 @@ export function IntentMap({ model, mode, alt }: { model: IntentMapModel; mode: M
       {model.lines.map((l) => <path key={`c${l.link}`} d={l.d} fill="none" stroke={c.casing} strokeWidth={n1(l.w + 2.4 * unit)} strokeLinecap="butt" strokeLinejoin="round" />)}
       {model.lines.map((l) => <path key={`l${l.link}`} d={l.d} fill="none" stroke={c.line} strokeWidth={n1(l.w)} strokeLinecap="butt" strokeLinejoin="round" strokeDasharray={`${n1(INTENT_DASH[0] * l.w)} ${n1(INTENT_DASH[1] * l.w)}`} />)}
       {model.arrows.map((a, i) => {
-        const s = Math.max(6 * unit, 1.3 * a.w);
-        return <path key={i} transform={`translate(${n1(a.x)} ${n1(a.y)}) rotate(${n1(a.angle)})`} d={`M${n1(-s)} ${n1(-0.75 * s)}L${n1(s)} 0L${n1(-s)} ${n1(0.75 * s)}Z`} fill={c.line} stroke={c.casing} strokeWidth={n1(1.2 * unit)} strokeLinejoin="round" />;
+        const s = Math.max(6 * unit, 1.3 * a.w), sw = Math.max(1.6 * unit, 0.22 * a.w);
+        return <path key={i} transform={`translate(${n1(a.x)} ${n1(a.y)}) rotate(${n1(a.angle)})`} d={`M${n1(-s)} ${n1(-s)}L${n1(s)} 0L${n1(-s)} ${n1(s)}Z`} fill={c.casing} stroke={c.line} strokeWidth={n1(sw)} strokeLinejoin="round" />;
       })}
       {model.ramp && (
         <g>

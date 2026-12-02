@@ -9,12 +9,12 @@ import { aggregate, CHANGE_TOP, DEAD_BAND } from '../../src/lib/change';
 import { CARDS } from '../../src/lib/metrics';
 import { EARLY_NOTE, EARLY_SECONDS, RUN_SECONDS } from '../../src/lib/run';
 import { formatValue, type Kind } from '../../src/lib/format';
-import { BASIS_HELP, BASIS_TEXT } from '../../src/lib/intents';
+import { BASIS_HELP, BASIS_TEXT, describePaths } from '../../src/lib/intents';
 import { calibrationCaveat } from '../../src/lib/caveat';
 import { buildIndex, type NetIndex } from '../../src/lib/naming';
 import { blockMeasured } from '../../src/lib/scope';
 import { isLocal } from '../../src/lib/intents';
-import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, corridorView, crossingLines, crossingSentences, multiSentence, carsText, percentText, reasonsOf, type CorridorPeriod, type FlowRow } from '../../src/lib/corridors';
+import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, corridorView, crossingLines, crossingSentences, flowMap, mapPeriod, multiSentence, carsText, percentText, reasonsOf, type CorridorPeriod, type FlowRow } from '../../src/lib/corridors';
 import { ROUTE_CAVEAT } from '../../src/lib/throughroutes';
 import { SPEED_LIMITS_MPH, SIGNAL_CYCLES_S } from '../../src/lib/selection';
 import {
@@ -390,8 +390,13 @@ export function corridorLines(i: LlmsInput): string[] {
     ...(view.folded.length ? [['Smaller flows', `${view.folded.length} flows`, ...shown.map((p) => cell({ vph: view.foldedVph, share: view.foldedShare }, p))]] : []),
     ['All through cars', '', ...shown.map((p) => `${carsText(view.totals[p])} (100%)`)],
   ]), '', CORRIDOR_TABLE_NOTE, '');
+  const idx = buildIndex(i.network);
+  const path = (r: FlowRow) => {
+    const p = mapPeriod(r, shown, lead), fm = flowMap(i.network, idx, r, p);
+    return fm ? [`Typical path, ${label(p)}: ${describePaths(i.network, idx, fm.paths, fm)}`, ''] : [];
+  };
   for (const r of view.rows) {
-    out.push(`### ${r.corridorName}, ${r.direction}`, '', `Streets in this corridor: ${streets(r.corridor)}.`, '', 'Why these cars are here:', '', ...reasons(r).map((x) => `- ${x}`), '');
+    out.push(`### ${r.corridorName}, ${r.direction}`, '', `Streets in this corridor: ${streets(r.corridor)}.`, '', ...path(r), 'Why these cars are here:', '', ...reasons(r).map((x) => `- ${x}`), '');
   }
   if (view.folded.length) {
     out.push('### Smaller flows', '', `Each is under ${Math.round(FOLD_SHARE * 100)}% of the through cars in every period.`, '');

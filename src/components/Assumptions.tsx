@@ -58,7 +58,7 @@ export function Assumptions({ bundle, index, mode, hashes, fingerprint }: Props)
         The measured inputs, the data behind them and the research are on the{' '}
         <NavLink view="sources" className="link">Sources</NavLink> page.
       </p>
-      {defs?.length ? <Corridors defs={defs} file={status === 'ok' ? baseline.value : null} status={status} order={order.map((p) => p.id)} first={first} periodName={periodName} /> : null}
+      {defs?.length ? <Corridors net={bundle.network} index={index} mode={mode} defs={defs} file={status === 'ok' ? baseline.value : null} status={status} order={order.map((p) => p.id)} first={first} periodName={periodName} /> : null}
       {defs?.length ? <Reasons defs={defs} bundle={bundle} index={index} mode={mode} baseline={baseline.value} status={status} order={order.map((p) => p.id)} first={first} periodName={periodName} /> : null}
       <Movements file={assumed.value} loaded={assumed.done} order={order.map((p) => p.id)} periodName={periodName} demandHash={hashes?.demand ?? null} net={bundle.network} mode={mode} />
       <DerivedTargets file={assumed.value} order={order.map((p) => p.id)} first={first} periodName={periodName} />
@@ -272,7 +272,7 @@ function Reasons({ defs, bundle, index, mode, baseline, status, order, first, pe
         any other goes under Other. On side streets where volunteers counted the cars driving through, the PM peak trips are fitted to that count; the split between reasons is still assumed. <strong>{BASIS_TEXT.observed}:</strong> {BASIS_HELP.observed} <strong>{BASIS_TEXT.assumed}:</strong> {BASIS_HELP.assumed}
       </p>
       <p>
-        The table above sorts the same through cars by where they drive. Each map below shows today’s traffic in the {first ? periodName(first) : 'baseline'}: the dashed violet line is the typical path of that reason’s cars, drawn wider where more cars an hour use the street, with arrowheads for the direction.
+        The cards above sort the same through cars by where they drive. Each map below shows today’s traffic in the {first ? periodName(first) : 'baseline'}: the dashed violet line is the typical path of that reason’s cars, drawn wider where more cars an hour use the street, with arrowheads for the direction.
         {other && ` Through cars that fit none of the reasons are tallied as Other: ${Math.round(other.vehiclesPerHour)} an hour.`}
       </p>
       {status !== 'ok' && <p className="muted" role="status">{STATUS_NOTE[status]}</p>}

@@ -6,7 +6,8 @@ import { Corridors } from '../components/Corridors';
 import { buildFixture } from '../fixtures/area';
 import { corridorLines } from '../../tools/lib/llms-docs';
 import type { BaselineIntents } from './baseline-intents';
-import { corridorView, crossingLines, crossingSentences, FOLD_SHARE, reasonsOf, type CorridorDefs, type CorridorPeriod } from './corridors';
+import { buildIndex } from './naming';
+import { corridorView, crossingLines, crossingSentences, flowMap, flowMapId, FOLD_SHARE, mapPeriod, reasonsOf, type CorridorDefs, type CorridorPeriod } from './corridors';
 
 const defs: CorridorDefs = {
   corridors: [
@@ -96,16 +97,55 @@ const file = (): BaselineIntents => ({
   corridorDefs: { ...defs, configHash: 'h' },
 });
 
+const fixture = buildFixture();
+const net = fixture.network;
+const nid = (i: number, j: number) => j * 6 + i;
+const linkOf = (a: number, b: number) => net.links.find((l) => l.from === a && l.to === b)!.id;
+// Cedar St eastbound from West Edge Ave to East Edge Ave, one block of Grove Way off it that leads nowhere drawn, and the arterial before it.
+const cedar = [0, 1, 2, 3, 4].map((i) => linkOf(nid(i, 2), nid(i + 1, 2)));
+const spur = linkOf(nid(2, 3), nid(2, 4));
+const arterial = linkOf(nid(0, 1), nid(0, 2));
+const passage = { links: [...cedar.flatMap((l) => [l, 40]), spur, 30, arterial, 50], enter: [nid(0, 2), 40], leave: [nid(5, 2), 40] };
+
+describe('flow maps', () => {
+  const withLinks: CorridorPeriod = { ...pm, flows: pm.flows.map((f, i) => (i === 0 ? { ...f, ...passage } : f)) };
+  const v = corridorView(defs, { pm_peak: withLinks, am_peak: am }, ['pm_peak', 'am_peak'], 'pm_peak')!;
+  const idx = buildIndex(net);
+  it('draws only side-street lines that run from a border street to a border street', () => {
+    const r = v.rows.find((x) => x.key === 'a|Northbound')!;
+    expect(r.links.am_peak).toBeUndefined();
+    const m = flowMap(net, idx, r, 'pm_peak')!;
+    expect(m.paths.segments.map((s) => s.link).sort((a, b) => a - b)).toEqual([...cedar].sort((a, b) => a - b));
+    expect(m.paths.maxVph).toBe(40);
+    expect(m.from.map((e) => e.name)).toEqual(['West Edge Ave']);
+    expect(m.to.map((e) => e.name)).toEqual(['East Edge Ave']);
+    expect(flowMap(net, idx, r, 'am_peak')).toBeNull();
+  });
+  it('drops a chain cut short by a block too light to draw', () => {
+    const light = { ...passage, links: cedar.flatMap((l, k) => [l, k === 2 ? 1 : 40]) };
+    const p: CorridorPeriod = { ...pm, flows: pm.flows.map((f, i) => (i === 0 ? { ...f, ...light } : f)) };
+    const r = corridorView(defs, { pm_peak: p }, ['pm_peak'], 'pm_peak')!.rows.find((x) => x.key === 'a|Northbound')!;
+    expect(flowMap(net, idx, r, 'pm_peak')!.paths.segments).toEqual([]);
+  });
+  it('maps the lead period unless the flow has no cars in it', () => {
+    expect(mapPeriod({ vph: { pm_peak: 5, am_peak: 9 } }, ['pm_peak', 'am_peak'], 'pm_peak')).toBe('pm_peak');
+    expect(mapPeriod({ vph: { pm_peak: 0, am_peak: 9 } }, ['pm_peak', 'am_peak'], 'pm_peak')).toBe('am_peak');
+  });
+  it('gives each flow a distinct anchor', () => {
+    expect(flowMapId({ corridor: 'b', direction: 'West Rd to East Rd' })).toBe('flow-b-west-rd-to-east-rd');
+    expect(new Set(v.rows.map(flowMapId)).size).toBe(v.rows.length);
+  });
+});
+
 describe('the Where cars cut through section', () => {
-  const props = { defs: intents, file: file(), status: 'ok' as const, order: ['pm_peak', 'am_peak'], first: 'pm_peak', periodName: (p: string) => (p === 'pm_peak' ? 'PM peak' : 'AM peak') };
+  const props = { net, index: buildIndex(net), mode: 'light' as const, defs: intents, file: file(), status: 'ok' as const, order: ['pm_peak', 'am_peak'], first: 'pm_peak', periodName: (p: string) => (p === 'pm_peak' ? 'PM peak' : 'AM peak') };
   const html = renderToStaticMarkup(createElement(Corridors, props));
-  it('shows real table markup with a row per headline flow and the total', () => {
-    expect(html).toContain('<table');
-    expect(html).toContain('scope="col"');
-    expect(html).toContain('scope="row"');
-    expect(html).toContain('Alpha St');
-    expect(html).toContain('Northbound');
-    expect(html).toContain('All through cars');
+  it('shows a card per headline flow with its cars an hour and share in every period, and the total', () => {
+    expect(html).not.toContain('<table');
+    expect(html.match(/class="reason flow-card"/g)).toHaveLength(5);
+    expect(html).toContain('Alpha St, Northbound');
+    expect(html).toContain('<dt>PM peak</dt><dd><span class="flow-cars">50</span><span class="sr-only"> cars an hour,</span> <span class="flow-pct">50%</span></dd>');
+    expect(html).toContain('<strong>All through cars:</strong> PM peak 100, AM peak 50 an hour.');
     expect(html).toContain('hypotheses');
   });
   it('keeps the reasons, the evidence labels and the streets inside closed disclosures, not at the top level', () => {
@@ -125,20 +165,36 @@ describe('the Where cars cut through section', () => {
     const outside = one.replace(/<details[\s\S]*?<\/details>/g, '');
     expect(outside).not.toContain('Other way');
   });
-  it('says why there is no table when the stored traffic is stale or missing', () => {
-    expect(renderToStaticMarkup(createElement(Corridors, { ...props, file: null, status: 'stale' }))).not.toContain('<table');
+  it('draws no maps from a file without passages', () => {
+    expect(html).not.toContain('class="imap"');
+    expect(html).toContain('No map: the stored traffic has no path for this flow.');
+  });
+  it('puts a flow’s map in its own card, with its numbers and reasons', () => {
+    const f = file();
+    f.periods.pm_peak.corridors = { ...pm, flows: pm.flows.map((x, i) => (i === 0 ? { ...x, ...passage } : x)) };
+    const out = renderToStaticMarkup(createElement(Corridors, { ...props, file: f }));
+    const card = out.slice(out.indexOf('id="flow-a-northbound"'), out.indexOf('</li>', out.indexOf('Why these cars are here')));
+    expect(out.match(/class="imap"/g)).toHaveLength(1);
+    expect(card).toContain('class="imap"');
+    expect(card).toContain('Alpha St, Northbound. Map of today’s traffic in the PM peak. Mostly turns off West Edge Ave, uses Cedar St eastbound, and rejoins East Edge Ave.');
+    expect(card).toContain('From West Edge Ave');
+    expect(card).toContain('<span class="flow-cars">50</span>');
+    expect(card).toContain('Why these cars are here');
+  });
+  it('says why there are no flows when the stored traffic is stale or missing', () => {
+    expect(renderToStaticMarkup(createElement(Corridors, { ...props, file: null, status: 'stale' }))).not.toContain('flow-card');
     expect(renderToStaticMarkup(createElement(Corridors, { ...props, file: null, status: 'missing' }))).toContain('not available');
   });
 });
 
 describe('the text page', () => {
-  const bundle = buildFixture();
+  const bundle = fixture;
   const id = bundle.demand.periods[0].id;
   const f = file();
   f.periods = { [id]: { ...f.periods.pm_peak } };
   f.inputs = { networkHash: 'a'.repeat(64), demandHash: 'b'.repeat(64), simulator: 's' };
   const lines = corridorLines({
-    site: 'https://site.test', area: bundle.entry, demand: { ...bundle.demand, intents }, hashes: { network: 'a'.repeat(64), demand: 'b'.repeat(64) }, simulator: null, baselineIntents: f,
+    site: 'https://site.test', area: bundle.entry, network: bundle.network, demand: { ...bundle.demand, intents }, hashes: { network: 'a'.repeat(64), demand: 'b'.repeat(64) }, simulator: null, baselineIntents: f,
   } as never).join('\n');
   it('mirrors the tab: headline rows with cars and shares, reasons under each, the folded flows and the notes', () => {
     expect(lines).toContain('## Where cars cut through');

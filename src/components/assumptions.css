@@ -79,18 +79,12 @@
 .derived-table th, .derived-table td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 .derived-table td:not(:first-of-type):not(:last-child) { font-variant-numeric: tabular-nums; text-align: right; }
 
-.flow-table { width: 100%; margin: .6rem 0 .3rem; border-collapse: collapse; font-size: .95rem; }
-.flow-table th, .flow-table td { padding: .55rem .6rem; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
-.flow-table thead th { border-top: 0; border-bottom: 2px solid var(--border); font-size: .8rem; color: var(--muted); font-weight: 600; }
-.flow-table thead th:not(:first-child), .flow-table td.flow-num { text-align: right; }
-.flow-table tfoot th, .flow-table tfoot td { border-top: 2px solid var(--border); font-weight: 600; }
-.flow-table tbody th { font-weight: 400; }
-.flow-table td.flow-num { width: 7rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.flow-cars { font-weight: 600; font-size: 1.05rem; }
+.flow-cars { font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .flow-pct { color: var(--muted); font-size: .8rem; }
-.flow-corridor { display: block; font-weight: 600; }
 .flow-direction { display: block; color: var(--muted); font-size: .9rem; }
-.flow-why { margin-top: .3rem; font-size: .88rem; max-width: 60ch; }
+.flow-card h4 { overflow-wrap: anywhere; }
+.flow-total { margin: .2rem 0 .3rem; }
+.flow-why { margin-top: auto; padding-top: .2rem; font-size: .88rem; max-width: 60ch; }
 .flow-why summary { cursor: pointer; min-height: 24px; padding: .2rem 0; font-weight: 600; font-size: .85rem; }
 .flow-streets { margin: .3rem 0; font-size: .85rem; overflow-wrap: anywhere; }
 .flow-reasons, .flow-small { margin: .3rem 0 0; padding: 0; list-style: none; }
