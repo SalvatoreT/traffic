@@ -63,7 +63,7 @@ Items are order-independent: `a~b` and `b~a` are the same scenario.
 
 ## Building a link by hand
 
-1. Find the place and take its item from `npm run simulate -- --find "Colby St & 60th St"`. It prints, for each matching block or intersection, every intervention that can go there with its `item` string, its label as the app words it, and its JSON form.
+1. Find the place and take its item from `npm run simulate -- --find "Colby St & 60th St"`. It prints, for each matching block or intersection, every intervention that can go there with its `item` string, its label as the app words it, and its JSON form. Without the CLI, the site's place pages hold the same items: `/places.md` lists every block and intersection in the study area and links one page per street, `/places/<street>.md`.
 2. Join the items you want with `~` and put them after `s=`.
 3. Add `a=<area>` and `p=<period>`.
 
