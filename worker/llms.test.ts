@@ -80,13 +80,51 @@ describe("text pages for language models", () => {
   });
 });
 
+describe("place pages", () => {
+  const files = {
+    "areas/llms/places.md": { body: "# Places\n", etag: '"pl"' },
+    "areas/llms/places/colby-street.md": { body: "# Colby\n", etag: '"c"' },
+  };
+  it("serves the index and a street page from the bucket as markdown", async () => {
+    for (const [path, body] of [["/places.md", "# Places\n"], ["/places/colby-street.md", "# Colby\n"]]) {
+      const r = await get(path, env(files));
+      expect(r.status).toBe(200);
+      expect(r.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+      expect(r.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(await r.text()).toBe(body);
+    }
+  });
+  it("answers 404, not the app page, for a street that was not published", async () => {
+    const r = await get("/places/no-such-street.md", env(files));
+    expect(r.status).toBe(404);
+    expect(r.headers.get("content-type")).toContain("text/plain");
+  });
+  it("reads a street page from the static assets in local development", async () => {
+    const seen: string[] = [];
+    const e = env({}, (req) => { seen.push(new URL(req.url).pathname); return new Response("# local\n", { headers: { "content-type": "text/markdown" } }); });
+    expect((await get("/places/colby-street.md", e)).status).toBe(200);
+    expect(seen).toEqual(["/data/llms/places/colby-street.md"]);
+  });
+  it("accepts only lowercase letters, digits and single dashes in the slug", async () => {
+    for (const path of ["/places/Colby.md", "/places/a/b.md", "/places/..%2Fx.md", "/places/-x.md", "/places/.md", "/places/a--b.md", "/places/x-.md", `/places/${"a".repeat(101)}.md`, "/places/"]) {
+      expect((await get(path, env(files))).status, path).toBe(404);
+    }
+  });
+});
+
 describe("configuration", () => {
+  it("routes the place pages before the static assets", () => {
+    const cfg = readFileSync(resolve(import.meta.dirname, "../wrangler.jsonc"), "utf8");
+    const first = JSON.parse(cfg.replace(/^\s*\/\/.*$/gm, "")).assets.run_worker_first as string[];
+    expect(first).toContain("/places/*");
+    expect(first).toContain("/places.md");
+  });
   it("lists every text route in run_worker_first", () => {
     const cfg = readFileSync(resolve(import.meta.dirname, "../wrangler.jsonc"), "utf8");
     const first = JSON.parse(cfg.replace(/^\s*\/\/.*$/gm, "")).assets.run_worker_first as string[];
     for (const p of TEXT_PATHS) expect(first).toContain(p);
   });
   it("lets the data upload carry the generated pages under areas/llms/", () => {
-    for (const f of ["llms.txt", "llms-full.txt", "proposals.md", "scenario-links.md"]) expect(isAllowedKey(`areas/llms/${f}`)).toBe(true);
+    for (const f of ["llms.txt", "llms-full.txt", "proposals.md", "scenario-links.md", "places.md", "places/colby-street.md"]) expect(isAllowedKey(`areas/llms/${f}`)).toBe(true);
   });
 });

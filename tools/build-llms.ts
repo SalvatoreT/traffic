@@ -1,10 +1,10 @@
 // Writes the text pages that let a language model read the site without running JavaScript: llms.txt, llms-full.txt, index.md, proposals.md,
-// methodology.md, assumptions.md, sources.md and copies of the three guide documents, into public/data/llms/ (published like the other data files, with `npm run data:push`).
+// methodology.md, assumptions.md, sources.md, places.md with one places/<street>.md per street, and copies of the three guide documents, into public/data/llms/ (published like the other data files, with `npm run data:push`).
 //   npm run data:llms [-- --area rockridge] [--data-dir public/data] [--out public/data/llms] [--site https://...] [--date 2026-11-15T00:00:00Z]
 // Everything comes from files already in public/data and docs/: run it after `npm run data`, `npm run data:results` and the proposal search, and before data:push.
 // With the WASM build present it also checks whether stored results came from the current simulator; without it, that check is skipped and the pages say so.
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { SITE_URL, SOURCE_REPO_URL } from '../src/config';
 import { parseProposals, proposalsUrl } from '../src/lib/proposals';
 import { parseAssumptions } from '../src/lib/assumptions';
@@ -73,7 +73,9 @@ try {
 
   const pages = buildPages(input);
   mkdirSync(outDir, { recursive: true });
+  rmSync(join(outDir, 'places'), { recursive: true, force: true });
   for (const [name, text] of Object.entries(pages)) {
+    mkdirSync(dirname(join(outDir, name)), { recursive: true });
     writeFileAtomic(join(outDir, name), text);
     console.log(`wrote ${join(outDir, name)} (${(text.length / 1024).toFixed(1)} KB)`);
   }

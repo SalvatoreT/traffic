@@ -14,11 +14,18 @@ export const TEXT_ROUTES: Record<string, { file: string; type: string; redirect?
   "/llms.txt": { file: "llms.txt", type: PLAIN },
   "/llms-full.txt": { file: "llms-full.txt", type: PLAIN },
   ...Object.fromEntries(
-    ["index", "proposals", "methodology", "assumptions", "sources", "scenario-links", "data-files", "run-locally"].map((n) => [`/${n}.md`, { file: `${n}.md`, type: MARKDOWN }]),
+    ["index", "proposals", "methodology", "assumptions", "sources", "scenario-links", "data-files", "run-locally", "places"].map((n) => [`/${n}.md`, { file: `${n}.md`, type: MARKDOWN }]),
   ),
 };
 
-export const textRoute = (pathname: string) => TEXT_ROUTES[pathname] ?? null;
+const PLACE_PAGE = /^\/places\/([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
+
+export function textRoute(pathname: string): { file: string; type: string; redirect?: string } | null {
+  const fixed = Object.hasOwn(TEXT_ROUTES, pathname) ? TEXT_ROUTES[pathname] : null;
+  if (fixed) return fixed;
+  const slug = PLACE_PAGE.exec(pathname)?.[1];
+  return slug && slug.length <= 100 ? { file: `places/${slug}.md`, type: MARKDOWN } : null;
+}
 /** Paths for `run_worker_first` in wrangler.jsonc. */
 export const TEXT_PATHS = Object.keys(TEXT_ROUTES);
 

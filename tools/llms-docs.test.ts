@@ -5,7 +5,8 @@ import { parseProposals } from '../src/lib/proposals';
 import { pathOfSlug, slugOf } from '../src/lib/share-path';
 import { decodeScenario } from '../src/lib/hash';
 import { buildIndex } from '../src/lib/naming';
-import { buildPages, currency, demote, examplesMd, linkRefs, section, streetsSection, table, type LlmsInput } from './lib/llms-docs';
+import { buildPages, currency, demote, examplesMd, linkRefs, placeSlugs, section, streetSlug, streetsSection, table, type LlmsInput } from './lib/llms-docs';
+import { UNNAMED } from '../src/lib/naming';
 
 const bundle = buildFixture();
 const entry = { ...bundle.entry, calibration: { status: 'uncalibrated' as const, note: 'Not calibrated: a test note.', defaultPeriod: 'am' } };
@@ -51,7 +52,7 @@ describe('currency of stored numbers', () => {
 describe('generated pages', () => {
   const pages = buildPages(input());
   it('writes every page', () => {
-    expect(Object.keys(pages).sort()).toEqual(['assumptions.md', 'data-files.md', 'index.md', 'llms-full.txt', 'llms.txt', 'methodology.md', 'proposals.md', 'run-locally.md', 'scenario-links.md', 'sources.md']);
+    expect(Object.keys(pages).filter((n) => !n.startsWith('places/')).sort()).toEqual(['assumptions.md', 'data-files.md', 'index.md', 'llms-full.txt', 'llms.txt', 'methodology.md', 'places.md', 'proposals.md', 'run-locally.md', 'scenario-links.md', 'sources.md']);
   });
   it('follows the llms.txt layout: H1, blockquote summary, sections of links with descriptions', () => {
     const t = pages['llms.txt'];
@@ -188,5 +189,104 @@ describe('street-by-street section', () => {
     expect(pages['index.md']).toContain('## Street by street');
     expect(pages['streets.md']).toBeUndefined();
     for (const [name, text] of Object.entries(pages)) expect(text, name).not.toMatch(/streets\.md|\/streets\b(?!-)/);
+  });
+});
+
+describe('place pages', () => {
+  const pages = buildPages(input());
+  const streetPages = Object.entries(pages).filter(([n]) => n.startsWith('places/'));
+  const idx = buildIndex(bundle.network);
+  const items = (md: string) => [...md.matchAll(/^\| .* \| `([a-z]{2},[^`]+)` \|$/gm)].map((m) => m[1]);
+
+  it('writes an index and a page per street, each with the standard header', () => {
+    expect(pages['places.md']).toBeDefined();
+    expect(streetPages.length).toBeGreaterThanOrEqual(1);
+    for (const [name, text] of [['places.md', pages['places.md']], ...streetPages]) {
+      expect(text.startsWith('# '), name).toBe(true);
+      expect(text, name).toContain('not a forecast');
+      expect(text, name).toContain('Generated 2026-01-02');
+    }
+  });
+  it('gives every link item of every street page exactly one placed intervention', () => {
+    let n = 0;
+    for (const [name, md] of streetPages) {
+      for (const item of items(md)) {
+        const d = decodeScenario(bundle.network, `#v1;s=${item}`);
+        expect(d.invalid, `${name} ${item}`).toBe(false);
+        expect(d.unplaced, `${name} ${item}`).toHaveLength(0);
+        expect(d.interventions, `${name} ${item}`).toHaveLength(1);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(0);
+  });
+  it('lists every study-area block and intersection in the index and on a street page', () => {
+    const index = pages['places.md'];
+    const all = streetPages.map(([, t]) => t).join('\n');
+    idx.blocks.forEach((b) => {
+      if (!b.inStudyArea) return;
+      expect(index).toContain(`- ${b.label}: [`);
+      expect(all).toContain(`### ${b.label}\n`);
+    });
+    for (const n of idx.intersections) {
+      if (!bundle.network.nodes[n].inStudyArea) continue;
+      if (idx.nodeStreets[n].every((x) => x === UNNAMED)) continue;
+      expect(index).toContain(`- ${idx.nodeName[n]}: [`);
+      expect(all).toContain(`### ${idx.nodeName[n]}\n`);
+    }
+  });
+  it('lists an intersection of two named streets on both pages with the same table', () => {
+    const tableOf = (md: string, heading: string) => md.split(`### ${heading}\n`)[1].split('\n### ')[0].split('\n## ')[0].split('\n\n').find((b) => b.startsWith('| Change'));
+    const n = idx.intersections.find((x) => bundle.network.nodes[x].inStudyArea && idx.nodeStreets[x].filter((s) => s !== UNNAMED).length === 2)!;
+    expect(n).toBeDefined();
+    const name = idx.nodeName[n];
+    const holders = streetPages.filter(([, t]) => t.includes(`### ${name}\n`));
+    expect(holders).toHaveLength(2);
+    expect(tableOf(holders[0][1], name)).toBe(tableOf(holders[1][1], name));
+    expect(holders[0][1]).toContain('Also listed on: [');
+  });
+  it('words a turn ban by direction of travel and kind of turn', () => {
+    const rows = streetPages.flatMap(([, t]) => t.split('\n').filter((l) => l.startsWith('| Turn ban:')));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r).toMatch(/^\| Turn ban: (north|east|south|west)bound on .+, (left turn onto|right turn onto|U-turn onto|turn onto|straight on to) .+ \| `tb,/);
+  });
+  it('gives the steps in llms.txt before the page list, and links the places index', () => {
+    const t = pages['llms.txt'];
+    expect(t.indexOf('## Build a scenario link for someone')).toBeGreaterThan(t.indexOf('## Read first'));
+    expect(t.indexOf('## Build a scenario link for someone')).toBeLessThan(t.indexOf('## Pages as text'));
+    expect(t).toContain('- [Places](https://site.test/places.md)');
+    expect(t).toContain('`am` (');
+    expect(t).toContain('no server-side API');
+    expect(pages['places.md']).toContain('in the list below');
+    expect(pages['llms-full.txt']).toContain('## Build a scenario link for someone');
+    expect(pages['llms-full.txt']).toContain('## Streets with place pages');
+    expect(pages['llms-full.txt']).not.toContain('### Intersections');
+  });
+  it('gives a worked example that decodes to two interventions', () => {
+    const link = /Example from this area: `([^`]+)`/.exec(pages['llms.txt'])![1];
+    expect(link.startsWith('https://site.test/#v1;')).toBe(true);
+    expect(decodeScenario(bundle.network, link.replace('https://site.test/', '')).interventions).toHaveLength(2);
+  });
+  it('makes slugs from street names', () => {
+    expect(streetSlug('Unnamed service road off Telegraph Avenue')).toBe('unnamed-service-road-off-telegraph-avenue');
+    expect(streetSlug('Rue de l\'Église')).toBe('rue-de-l-eglise');
+    expect(streetSlug('  --Colby St.--')).toBe('colby-st');
+    expect([...placeSlugs(['B St.', 'B St', 'B-St', 'A']).entries()]).toEqual([['A', 'a'], ['B St', 'b-st'], ['B St.', 'b-st-2'], ['B-St', 'b-st-3']]);
+  });
+  it('shows no figure line without a stored baseline', () => {
+    for (const [, t] of streetPages) expect(t).not.toContain('Today, cars an hour');
+  });
+  it('shows today\'s figures for a measured block and marks a stale baseline', () => {
+    const stats = new Float32Array(bundle.network.links.length * 4);
+    const link = bundle.network.links.find((l) => l.inStudyArea && (l.class === 'residential' || l.class === 'service'))!;
+    stats[link.id * 4] = 120; stats[link.id * 4 + 1] = 8; stats[link.id * 4 + 2] = 30;
+    const metrics = { time: 3600, cutThrough: { vehiclesPerHour: 5 } } as never;
+    const set = (demandHash: string) => ({ am: { period: 'am', metrics, linkStats: stats, key: 'k', computed: '2026-01-01T00:00:00Z', inputs: { networkHash: HASHES.network, demandHash, simulator: 's' }, seed: 1, seconds: 3600 } });
+    const fresh = Object.entries(buildPages(input({ baselines: set(HASHES.demand) }))).filter(([n]) => n.startsWith('places/')).map(([, t]) => t).join('\n');
+    expect(fresh).toMatch(/Today, cars an hour on this block, both directions \(through cars are part of all cars\): .*am .*120 all cars, 30 through cars/i);
+    expect(fresh).toContain('stored result `k`');
+    expect(fresh).not.toContain('**Out of date.**');
+    const stale = Object.entries(buildPages(input({ baselines: set('e'.repeat(64)) }))).filter(([n]) => n.startsWith('places/')).map(([, t]) => t).join('\n');
+    expect(stale).toContain('**Out of date.**');
   });
 });

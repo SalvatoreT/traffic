@@ -11,12 +11,14 @@ import { EARLY_NOTE, EARLY_SECONDS, RUN_SECONDS } from '../../src/lib/run';
 import { formatValue, type Kind } from '../../src/lib/format';
 import { BASIS_HELP, BASIS_TEXT, describePaths } from '../../src/lib/intents';
 import { calibrationCaveat } from '../../src/lib/caveat';
-import { buildIndex, type NetIndex } from '../../src/lib/naming';
+import { buildIndex, compassWord, UNNAMED, type NetIndex } from '../../src/lib/naming';
+import { turnKindOf } from '../../src/lib/turnkind';
+import { defaultPeriod } from '../../src/lib/run';
 import { blockMeasured } from '../../src/lib/scope';
 import { isLocal } from '../../src/lib/intents';
 import { FOLD_SHARE, CORRIDOR_INTRO, CORRIDOR_TABLE_NOTE, corridorRule, corridorView, crossingLines, crossingSentences, corridorGroups, flowMap, mapPeriod, multiSentence, carsText, percentText, reasonsOf, type CorridorPeriod, type FlowRow } from '../../src/lib/corridors';
 import { ROUTE_CAVEAT } from '../../src/lib/throughroutes';
-import { SPEED_LIMITS_MPH, SIGNAL_CYCLES_S } from '../../src/lib/selection';
+import { SPEED_LIMITS_MPH, SIGNAL_CYCLES_S, controlLabel } from '../../src/lib/selection';
 import {
   allTrafficHeadline, allTrafficNote, allTrafficRows, beforeAfterPct, comparisonText, cutThroughHeadline, evidenceNote, formatComputed, harmHeadline, hashMatches, INTERVAL_SCOPE, intervalText, linkHash, periodsPhrase,
   provenanceLine, proposalNotices, bestForText, detourText, banHeadline, seedsPhrase, signedNum, signedPct, listOptions, type Proposal, type ProposalGroup, type Proposals,
@@ -29,7 +31,7 @@ import {
 } from '../../src/lib/methodology';
 import { pathOfSlug, slugOf } from '../../src/lib/share-path';
 import { INTERVENTION_TYPES } from './intervention-types';
-import { blockPlace, nodePlace, linkFor } from './describe-network';
+import { blockPlace, nodePlace, linkFor, type BlockPlace, type NodePlace, type PlaceOption } from './describe-network';
 import { diverterOptions } from '../../src/lib/diverter';
 import { filterChoices } from '../../src/lib/blocked';
 
@@ -468,6 +470,139 @@ export function streetsSection(i: LlmsInput): string {
   return out.join('\n');
 }
 
+// --- places
+
+/** A street name as a file name: lowercase ASCII, every run of other characters one dash. */
+export function streetSlug(name: string): string {
+  const s = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90).replace(/-+$/, '');
+  return s || 'street';
+}
+
+/** A slug for each street, in sorted order; a name that repeats an earlier slug gets -2, -3 and so on. */
+export function placeSlugs(streets: string[]): Map<string, string> {
+  const used = new Set<string>();
+  const out = new Map<string, string>();
+  for (const street of [...new Set(streets)].sort()) {
+    const base = streetSlug(street);
+    let slug = base;
+    for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
+    used.add(slug);
+    out.set(street, slug);
+  }
+  return out;
+}
+
+interface PlaceCatalog {
+  idx: NetIndex;
+  slugs: Map<string, string>;
+  blocks: BlockPlace[];
+  nodes: NodePlace[];
+}
+
+function placeCatalog(i: LlmsInput): PlaceCatalog {
+  const idx = buildIndex(i.network);
+  const blocks = idx.blocks.flatMap((b, n) => (b.inStudyArea ? [blockPlace(i.network, idx, n)] : []));
+  const nodes = idx.intersections.filter((n) => i.network.nodes[n].inStudyArea).map((n) => nodePlace(i.network, idx, n));
+  const slugs = placeSlugs([...blocks.map((b) => b.street), ...nodes.flatMap((n) => n.streets)]);
+  return { idx, slugs, blocks, nodes };
+}
+
+const placeUrl = (i: LlmsInput, c: PlaceCatalog, street: string) => abs(i, `/places/${c.slugs.get(street)}.md`);
+const byText = (a: string, b: string) => a.localeCompare(b);
+
+/** The option's own words with the place name left out, which the heading already gives. */
+function changeText(i: LlmsInput, idx: NetIndex, o: PlaceOption, place: string, how: 'on' | 'at'): string {
+  const iv = o.intervention;
+  if (iv.type === 'turn_ban') {
+    const kind = turnKindOf(i.network, iv.fromLink, iv.toLink);
+    const from = `${compassWord(i.network, iv.fromLink)} on ${idx.linkName[iv.fromLink]}`;
+    const to = idx.linkName[iv.toLink];
+    const turn = kind === 'straight' ? `straight on to ${to}` : `${kind === 'left' ? 'left turn' : kind === 'right' ? 'right turn' : kind === 'u-turn' ? 'U-turn' : 'turn'} onto ${to}`;
+    return `Turn ban: ${from}, ${turn}`;
+  }
+  return o.label.replace(` ${how} ${place}`, '');
+}
+
+const optionTable = (rows: string[][]) => (rows.length ? table(['Change', 'Link item'], rows) : 'No change is offered here.');
+
+function streetPage(i: LlmsInput, c: PlaceCatalog, street: string): string {
+  const { idx } = c;
+  const label = periodLabelOf(i.demand);
+  const periods = order(i).filter((p) => i.baselines[p]);
+  const views = new Map(periods.map((p) => [p, linkStatsView(i.baselines[p].linkStats)]));
+  const period = defaultPeriod(i.area, i.demand.periods);
+  const out: string[] = [header(i, { title: `Traffic: ${i.area.name}, places on ${street}`, human: '/', json: [`/data/${i.area.id}.network.json`] })];
+  out.push(`Every change the app offers on ${street} inside the study area, with the link item that encodes it. Join the items you want with \`~\` after \`s=\`: \`${i.site}/#v1;a=${i.area.id};p=${period};s=<item>~<item>\`. The full steps and every other street are at ${abs(i, '/places.md')}.`, '');
+  if (periods.length) {
+    const first = i.baselines[periods[0]];
+    const cur = currency(first.inputs, i);
+    out.push(`Today's figures below are from the stored baseline (no interventions) of one simulated hour at seed ${first.seed} (stored result \`${first.key}\`, computed ${first.computed.slice(0, 10)}).`, '');
+    if (!cur.current) out.push(outOfDate(cur), '');
+  }
+  out.push('## Blocks', '');
+  const blocks = c.blocks.filter((b) => b.street === street).sort((a, b) => byText(a.label, b.label));
+  if (blocks.length === 0) out.push('No block of this street is inside the study area.', '');
+  for (const b of blocks) {
+    out.push(`### ${b.label}`, '', `${b.class.charAt(0).toUpperCase()}${b.class.slice(1)}, ${b.lengthM} m, speed limit ${b.speedLimitMph} mph, ${b.twoWay ? 'two-way' : 'one-way'}.`, '');
+    if (periods.length && blockMeasured(idx.blocks[b.id])) {
+      const figs = periods.map((p) => { const a = aggregate(views.get(p)!, b.links); return `${label(p)} ${Math.round(a.flow)} all cars, ${Math.round(a.cut)} through cars`; });
+      out.push(`Today, cars an hour on this block, both directions (through cars are part of all cars): ${figs.join('; ')}.`, '');
+    }
+    out.push(optionTable(b.options.map((o) => [changeText(i, idx, o, b.label, 'on'), `\`${o.item}\``])), '');
+  }
+  out.push('## Intersections', '');
+  const nodes = c.nodes.filter((n) => n.streets.includes(street)).sort((a, b) => byText(a.name, b.name));
+  if (nodes.length === 0) out.push('No intersection of this street is inside the study area.', '');
+  for (const n of nodes) {
+    out.push(`### ${n.name}`, '', `Control today: ${controlLabel(i.network.nodes[n.id].control)}. Streets: ${list(n.streets)}.`, '');
+    const others = n.streets.filter((s) => s !== street);
+    if (others.length) out.push(`Also listed on: ${others.map((s) => `[${s}](${placeUrl(i, c, s)})`).join(', ')}`, '');
+    out.push(optionTable(n.options.map((o) => [changeText(i, idx, o, n.name, 'at'), `\`${o.item}\``])), '');
+  }
+  return `${out.join('\n')}\n`;
+}
+
+function placesIndex(i: LlmsInput, c: PlaceCatalog): string {
+  const out: string[] = [header(i, { title: `Traffic: ${i.area.name}, places`, human: '/', json: [`/data/${i.area.id}.network.json`] })];
+  out.push(linkRecipe(i, 'index'));
+  const streets = [...c.slugs.keys()];
+  out.push('## Streets', '', table(['Street', 'Blocks', 'Intersections', 'Page'], streets.map((s) => [s, c.blocks.filter((b) => b.street === s).length, c.nodes.filter((n) => n.streets.includes(s)).length, `[${c.slugs.get(s)}.md](${placeUrl(i, c, s)})`])), '');
+  out.push('## Blocks', '', ...[...c.blocks].sort((a, b) => byText(a.label, b.label)).map((b) => `- ${b.label}: [${b.street}](${placeUrl(i, c, b.street)})`), '');
+  out.push('## Intersections', '', ...[...c.nodes].filter((n) => n.streets.length).sort((a, b) => byText(a.name, b.name)).map((n) => `- ${n.name}: ${n.streets.map((s) => `[${s}](${placeUrl(i, c, s)})`).join(', ')}`), '');
+  return `${out.join('\n')}\n`;
+}
+
+/** The steps for turning a street page's link items into a scenario link, for a reader that cannot run code. */
+export function linkRecipe(i: LlmsInput, where: 'index' | 'llms'): string {
+  const period = defaultPeriod(i.area, i.demand.periods);
+  const entries = exampleEntries(i);
+  const block = entries.find((e) => e.group === 'block' && e.type === 'modal_filter');
+  const node = entries.find((e) => e.group === 'node' && e.type === 'control') ?? entries.find((e) => e.group === 'node');
+  const chosen = [block, node].filter((e): e is ExampleEntry => !!e);
+  const head = (e: ExampleEntry) => `${e.label.replace(` ${e.group === 'block' ? 'on' : 'at'} ${e.place}`, '').replace(/: .*$/, '').toLowerCase()} ${e.group === 'block' ? 'on' : 'at'} ${e.place}`;
+  const periods = i.demand.periods.map((p) => `\`${p.id}\` (${shortLabel(p.label)})`).join(', ');
+  return [
+    '## Build a scenario link for someone', '',
+    'You can set up a scenario for a person without running any code:', '',
+    `1. Find the street ${where === 'index' ? 'in the list below' : `at ${abs(i, '/places.md')}`} and open its page. Under each block and intersection, every change the app offers there has a link item.`,
+    '2. Copy the link item of each change you want, exactly as written.',
+    `3. Join the items with \`~\` after \`s=\`: \`${i.site}/#v1;a=${i.area.id};p=<period>;s=<item>~<item>\`. Periods: ${periods}. Without \`p=\` the app opens \`${period}\`.`,
+    '4. Give the person the link. Opening it places the changes on the map, runs one simulated hour in their own browser and shows the results beside today\'s traffic. A link that matches a published proposal opens with its stored results instead.',
+    '',
+    ...(chosen.length ? [`Example from this area: \`${i.site}/${linkFor(i.area.id, period, chosen.map((e) => e.item))}\` (${chosen.map(head).join('; ')}).`, ''] : []),
+    `You do not see the person's run. For figures you can quote, use the published packages at ${abs(i, '/proposals.md')}, which were run in advance; to run a scenario yourself, see ${abs(i, '/run-locally.md')}. The app leaves out an item it cannot place and says so. The full link grammar is at ${abs(i, '/scenario-links.md')}.`,
+    '',
+  ].join('\n');
+}
+
+/** `places.md` and one page per street, by file name. */
+export function placePages(i: LlmsInput): Record<string, string> {
+  const c = placeCatalog(i);
+  const pages: Record<string, string> = { 'places.md': placesIndex(i, c) };
+  for (const [street, slug] of c.slugs) pages[`places/${slug}.md`] = streetPage(i, c, street);
+  return pages;
+}
+
 // --- reference sections used by llms-full.txt
 
 export function typesMd(): string {
@@ -482,35 +617,42 @@ export function typesMd(): string {
   ].join('\n')).join('\n');
 }
 
-/** Worked examples taken from the area's own network, so they are always valid for it. */
-export function examplesMd(i: LlmsInput): string {
+interface ExampleEntry { group: 'block' | 'node'; type: string; label: string; item: string; place: string }
+
+/** Options of one study-area residential block and one study-area intersection, taken from the area's own network so they are always valid for it. */
+function exampleEntries(i: LlmsInput): ExampleEntry[] {
   const idx = buildIndex(i.network);
   const net = i.network;
-  const period = i.area.calibration?.defaultPeriod ?? i.demand.periods[0]?.id;
   const studyNode = idx.intersections.find((n) => net.nodes[n].inStudyArea && diverterOptions(net, idx, n).length === 2 && filterChoices(net, idx, n, []).streets.length > 0)
     ?? idx.intersections.find((n) => net.nodes[n].inStudyArea);
   const studyBlockIdx = idx.blocks.findIndex((b) => b.inStudyArea && b.cls === 'residential' && b.links.length === 2);
-  const rows: [string, string, string][] = [];
-  const items: string[] = [];
-  const add = (type: string, pick: string | ((o: { type: string; item: string }) => boolean), o: { type: string; label: string; item: string }[]) => {
+  const out: ExampleEntry[] = [];
+  const add = (group: 'block' | 'node', place: string, type: string, pick: string | ((o: PlaceOption) => boolean), o: PlaceOption[]) => {
     const hit = typeof pick === 'string' ? o.find((x) => x.type === pick) : o.find(pick);
-    if (hit) { rows.push([type, hit.label.replace(/: .*$/, ''), hit.item]); items.push(hit.item); }
+    if (hit) out.push({ group, type, label: hit.label, item: hit.item, place });
   };
   if (studyBlockIdx >= 0) {
     const b = blockPlace(net, idx, studyBlockIdx);
-    for (const t of ['modal_filter', 'speed_hump', 'slow_street', 'speed_limit', 'one_way']) add(t, t, b.options);
+    for (const t of ['modal_filter', 'speed_hump', 'slow_street', 'speed_limit', 'one_way']) add('block', b.label, t, t, b.options);
   }
   if (studyNode !== undefined) {
     const n = nodePlace(net, idx, studyNode);
-    add('modal_filter at an intersection', (x) => x.type === 'modal_filter' && !x.item.split(',')[2], n.options);
-    add('modal_filter on one street at an intersection', (x) => x.type === 'modal_filter' && x.item.split(',').length === 3, n.options);
-    for (const t of ['traffic_circle', 'control', 'diagonal_diverter', 'turn_ban']) add(t, t, n.options);
+    add('node', n.name, 'modal_filter at an intersection', (x) => x.type === 'modal_filter' && !x.item.split(',')[2], n.options);
+    add('node', n.name, 'modal_filter on one street at an intersection', (x) => x.type === 'modal_filter' && x.item.split(',').length === 3, n.options);
+    for (const t of ['traffic_circle', 'control', 'diagonal_diverter', 'turn_ban']) add('node', n.name, t, t, n.options);
   }
-  if (rows.length === 0) return '';
-  const combo = items.slice(0, 2);
+  return out;
+}
+
+/** Worked examples taken from the area's own network, so they are always valid for it. */
+export function examplesMd(i: LlmsInput): string {
+  const period = defaultPeriod(i.area, i.demand.periods);
+  const entries = exampleEntries(i);
+  if (entries.length === 0) return '';
+  const combo = entries.slice(0, 2).map((e) => e.item);
   return [
     `Examples from ${i.area.name}'s own network (each is valid as it stands):`, '',
-    table(['Type', 'What it does here', 'Item'], rows), '',
+    table(['Type', 'What it does here', 'Item'], entries.map((e) => [e.type, e.label.replace(/: .*$/, ''), e.item])), '',
     `Two of them together, in the ${period} period: \`${linkFor(i.area.id, period, combo)}\`. As a full link: \`${i.site}/${linkFor(i.area.id, period, combo)}\`.`, '',
   ].join('\n');
 }
@@ -578,13 +720,14 @@ export function llmsTxt(i: LlmsInput): string {
     '',
     `> A simulation of neighborhood traffic as it is today on a real street network, for trying interventions (modal filters, speed humps, one-way streets, turn bans and more) and comparing outcomes with the baseline. First study area: ${a.name}. It is a simulation, not a forecast: ${calibrationLine(a)}`,
     '',
-    'The site is a JavaScript app, so its pages are empty without scripts. Everything it says is in the text pages below, and everything it computes is in static JSON files. There is no server-side API that runs a scenario; to test an idea, run the model locally with the command-line tool described in /run-locally.md. The upload API under /api is for the maintainers and is not for visitors.',
+    'The site is a JavaScript app, so its pages are empty without scripts. Everything it says is in the text pages below, and everything it computes is in static JSON files. There is no server-side API that runs a scenario; to test an idea, run the model locally with the command-line tool described in /run-locally.md, or hand a person a scenario link they can open (see below). The upload API under /api is for the maintainers and is not for visitors.',
     '',
     '## Read first',
     '',
     `- [Overview](${abs(i, '/index.md')}): what the site does, the limits and calibration status, and today's baseline figures by period.`,
     `- [Everything in one file](${abs(i, '/llms-full.txt')}): all of this text, the definitions of every figure, the intervention types, the scenario link format, the data files and how to run the model.`,
     '',
+    linkRecipe(i, 'llms'),
     '## Pages as text',
     '',
     `- [Proposals](${abs(i, '/proposals.md')}): every published package of interventions with its figures, scenario link and the run that produced the numbers (human page: ${abs(i, '/proposals')}).`,
@@ -595,6 +738,7 @@ export function llmsTxt(i: LlmsInput): string {
     '## Using it',
     '',
     `- [Scenario link format](${abs(i, '/scenario-links.md')}): the complete grammar of a scenario link, how links are placed on the network and how to build one by hand.`,
+    `- [Places](${abs(i, '/places.md')}): every block and intersection with the link item for each change, one page per street.`,
     `- [Run the model yourself](${abs(i, '/run-locally.md')}): prerequisites and the commands to look up streets, run a scenario, follow where traffic goes when a closure is added, and read the JSON they print.`,
     `- [Data files](${abs(i, '/data-files.md')}): every JSON file, field by field, with units and what "out of date" means.`,
     '',
@@ -630,6 +774,7 @@ export function llmsFull(i: LlmsInput, pages: Record<string, string>): string {
   out.push('## Figures and definitions', '', figuresMd(i));
   out.push('## Intervention types', '', 'Each type, what it does in the simulation and how it is written in a scenario link and in JSON.', '', typesMd());
   out.push('## Scenario links', '', demote(strip(i.docs.scenarioLinks), 1), '', '### Examples for this area', '', examplesMd(i));
+  out.push(linkRecipe(i, 'llms'), '## Streets with place pages', '', section(pages['places.md'], 'Streets'), '');
   out.push('## Data files', '', dataListMd(i), '', demote(strip(i.docs.dataFiles), 1), '');
   out.push('## Licensing and attribution', '', section(i.docs.dataFiles, 'Licenses'), '', `The source repository is ${i.repo} (public). Its license file: ${i.repo}/blob/main/LICENSE. Map data © OpenStreetMap contributors (ODbL): keep that attribution visible when you show maps or numbers derived from it.`, '');
   out.push('## Run it yourself', '', demote(strip(i.docs.runLocally), 1), '');
@@ -652,6 +797,7 @@ export function buildPages(i: LlmsInput): Record<string, string> {
     'data-files.md': docPage(i, 'Data files', i.docs.dataFiles, 'docs/data-files.md'),
     'run-locally.md': docPage(i, 'Run the model yourself', i.docs.runLocally, 'docs/run-locally.md'),
   };
+  Object.assign(pages, placePages(i));
   pages['llms.txt'] = llmsTxt(i);
   pages['llms-full.txt'] = llmsFull(i, pages);
   return pages;
