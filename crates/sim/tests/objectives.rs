@@ -349,10 +349,14 @@ fn with_no_ban_in_the_list_the_tag_is_left_off() {
 /// The new filter package (five closures, best score, fewer through cars removed) and the old one (six closures, more removed, a larger
 /// rise on its worst block), next to a ban package that removes the most.
 fn two_filter_packages() -> Vec<Final> {
+    let mut low_rise = Final { score: 60.0, harm: 6.0, block_change: vec![-38.0, -20.0, 4.0], ..fin(&[0, 1, 2, 3, 4], 66.8, true, 10.0) };
+    low_rise = with_rise(low_rise, 80.0, Some(6.0));
+    let mut high_cut = Final { score: 54.0, harm: 19.0, block_change: vec![-40.0, -21.0, 4.0], ..fin(&[5, 6, 7, 8, 9, 10], 74.0, true, 12.0) };
+    high_cut = with_rise(high_cut, 195.0, Some(8.0));
     vec![
         with_bans(fin(&[10, 11, 12], 84.6, false, 27.4)),
-        Final { score: 60.0, harm: 6.0, ..fin(&[0, 1, 2, 3, 4], 66.8, true, 10.0) },
-        Final { score: 54.0, harm: 19.0, ..fin(&[5, 6, 7, 8, 9, 10], 74.0, true, 12.0) },
+        low_rise,
+        high_cut,
     ]
 }
 
@@ -391,4 +395,17 @@ fn most_removed_without_bans_is_never_dropped_as_dominated() {
     let (picks, _, _, dropped) = select_by_objectives(&f, &params(), 6);
     assert!(picks.iter().any(|pk| pk.idx == 2 && pk.objectives.contains(&Objective::MostRemovedNoTurnBans)));
     assert!(dropped.iter().all(|d| d.from != 2));
+}
+
+#[test]
+fn prior_package_does_not_block_a_new_package_with_resolvably_lower_detour_in_detour_pool() {
+    let mut prior_p5 = fin(&[0, 1, 2, 3], 48.1, true, 4.1);
+    prior_p5.prior = true;
+    prior_p5.harm = 48.0;
+    let mut new_low_detour = fin(&[4, 5, 6, 7, 8, 9], 47.9, true, 2.1);
+    new_low_detour.harm = 57.0;
+    let top = fin(&[10, 11, 12, 13, 14, 15], 76.8, true, 16.4);
+    let f = vec![top, prior_p5, new_low_detour];
+    let (picks, notes, _, _) = select_by_objectives(&f, &params(), 6);
+    assert!(picks.iter().any(|pk| pk.idx == 2 && pk.objectives.contains(&Objective::LeastDetour)), "{notes:?}");
 }

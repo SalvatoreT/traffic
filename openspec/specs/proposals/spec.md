@@ -315,7 +315,7 @@ Each published option SHALL carry `origin.kind`: `search` for a package this run
 - **THEN** its origin names the seed's kind and first date, and the report says so
 
 ### Requirement: Near-duplicate options are folded
-The search SHALL fold near-duplicate packages into one option before it picks the options, and SHALL keep the lightest option only if it survives the fold. The similarity thresholds are assumptions.
+The search SHALL fold near-duplicate packages into one option before it picks the options, and SHALL keep the lightest option only if it survives the fold. Two packages whose through-car changes on side-street blocks are within the picture-distance limit SHALL NOT be folded when one cuts more through cars and the other has a smaller largest all-car rise on one block by more than the rise noise. The similarity thresholds are assumptions.
 
 #### Scenario: Same places, other variant
 - **WHEN** two finalists act at the same set of places and differ only in the variant at a place, such as the leg a filter sits on
@@ -330,8 +330,12 @@ The search SHALL fold near-duplicate packages into one option before it picks th
 - **THEN** both are kept
 
 #### Scenario: Same picture
-- **WHEN** the distance between two finalists' through-car changes on the side-street blocks, `sum |a - b| / (sum |a| + sum |b|)` over the blocks averaged over periods and seeds, is at most 0.10
+- **WHEN** the distance between two finalists' through-car changes on the side-street blocks, `sum |a - b| / (sum |a| + sum |b|)` over the blocks averaged over periods and seeds, is at most 0.10, and neither cuts more through cars while the other has a smaller largest all-car rise by more than the rise noise
 - **THEN** one is kept and the other is folded into it, with the distance recorded
+
+#### Scenario: Same through picture, different single-block rise
+- **WHEN** two finalists at different places have a through-car picture distance at most 0.10, and one removes more through cars while the other has a smaller largest all-car rise on one block by more than the rise noise
+- **THEN** neither folds into the other, so both remain eligible for their respective objectives
 
 #### Scenario: Which one is kept
 - **WHEN** two packages are similar
@@ -984,11 +988,15 @@ The scenario link of a package SHALL list every ban of every ban set in it, and 
 - **THEN** it shows the changes as before
 
 ### Requirement: A link that holds a whole ban set reads as the set
-With ban sets on, the turn bans of a decoded seed or checked link that make up a whole generated set SHALL be folded into that set, the largest first, and the bans that are not part of a whole set SHALL stay single.
+With ban sets on, the turn bans of a decoded seed, warm-start package, or checked link that make up a whole candidate ban set, including capped `top-k` sets, SHALL be folded into that set, the largest first, and the bans that are not part of a whole set SHALL stay single.
 
 #### Scenario: Part of a set
 - **WHEN** a link holds 2 of the 3 bans of a set
 - **THEN** they stay two single turn bans
+
+#### Scenario: Top-k ban set in a known package
+- **WHEN** the search runs with `--ban-sets --max-turn-bans 5 --depth 6` and a seed holds the 5 turn bans of `top-5` plus 5 other changes
+- **THEN** the 5 turn bans fold into `top-5`, the package counts as 6 interventions, and it is adopted and rechecked
 
 ### Requirement: Ban sets can be listed without a search
 `explore --list-ban-sets FILE` SHALL write the ban sets of a study area (id, label, bans, movements and link), the sets it dropped with the reason, and the entry movements, and SHALL simulate nothing.
@@ -1108,3 +1116,10 @@ A stored redistribution item SHALL carry the label of the change that holds its 
 #### Scenario: A ban set among other changes
 - **WHEN** a package holds a ban set followed by a filter
 - **THEN** the items traced for the set's bans are labeled with the set and the filter's item with the filter
+
+### Requirement: Main-objective finalist pool keeps distinct places
+Before full-hour rechecking, the search SHALL supplement the main finalist pool with up to `max(finalists / 3, 3)` valid screened packages ranked by the main objective's screening score at distinct sets of places, matching the per-objective finalist rule. Recorded finite-space benchmark cases SHALL retain their existing finalist rule.
+
+#### Scenario: Same-place variants fill the top scores
+- **WHEN** several non-dominated screened packages differ only in the intervention variant at one junction and outscore a package that acts at a different set of places
+- **THEN** the distinct-place supplement forwards that other-places package to the full-hour recheck alongside the top-scoring variant

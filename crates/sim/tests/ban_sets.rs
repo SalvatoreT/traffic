@@ -395,3 +395,34 @@ fn the_cap_is_recorded_in_the_file_and_the_report_only_when_given() {
     assert!(capped.markdown.contains("Turn-ban cap: a package holds at most 3 individual turn bans"), "{}", capped.markdown);
     assert!(capped.cands.iter().all(|k| k.kind != "ban_set" || bansets::ban_count(std::slice::from_ref(&k.iv)) <= 3));
 }
+
+#[test]
+fn top_k_ban_set_in_a_known_package_collapses_before_depth_check() {
+    let s = study_of(mini(vec![]));
+    let ranked = interleaved(&s);
+    let hot = hot_for(&s, &ranked);
+    let mut p = Params::new("t");
+    p.periods = vec!["p".into()];
+    p.ban_sets = true;
+    p.max_turn_bans = Some(4);
+    p.depth = 2;
+    let mut cands = generate_search(&s, &hot, &p);
+    let top4_idx = cands.iter().position(|c| c.key == "bs:top-4").expect("top-4 candidate") as u16;
+    let top4 = cands[top4_idx as usize].iv.clone();
+    let filter = Intervention { ty: "modal_filter".into(), link: Some(14), ..Default::default() };
+    let mut raw = vec![filter];
+    raw.extend(bansets::flatten(std::slice::from_ref(&top4)).into_owned());
+    assert_eq!(raw.len(), 5, "uncollapsed link holds 1 filter + 4 single turn bans");
+    // Without candidate-based collapse, prepare_with only knows smaller structural sets and leaves > depth 2 items.
+    let structural = bansets::generate_capped(&s, &["p"], p.max_turn_bans).sets;
+    let partial = bansets::collapse(&structural, raw);
+    assert!(partial.len() > p.depth);
+    assert!(adopt_packages(&s, &p, &mut cands.clone(), std::slice::from_ref(&partial), "known package")[0].is_err());
+    // Collapsing against the search candidate pool flattens smaller subsets and folds all 4 bans into top-4 (2 <= depth 2).
+    let collapsed = bansets::collapse_with_cands(&cands, partial);
+    assert_eq!(collapsed.len(), 2);
+    let adopted = adopt_packages(&s, &p, &mut cands, &[collapsed], "known package");
+    let set = adopted[0].as_ref().expect("collapses to 2 interventions and passes depth 2");
+    assert_eq!(set.len(), 2);
+    assert!(set.contains(&top4_idx));
+}

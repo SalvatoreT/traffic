@@ -55,6 +55,16 @@ fn one_change_apart(a: &[u16], b: &[u16]) -> bool {
     only_a <= 1 && only_b <= 1
 }
 
+fn trades_removal_for_rise(a: &Final, b: &Final) -> bool {
+    let (af, bf) = (super::report::Figures::of(a), super::report::Figures::of(b));
+    let noise = match (af.rise_half, bf.rise_half) {
+        (Some(x), Some(y)) => (x * x + y * y).sqrt(),
+        _ => super::NOISE_FLOOR_VEH_H,
+    };
+    (af.reduction_pct > bf.reduction_pct && af.rise - bf.rise > noise)
+        || (bf.reduction_pct > af.reduction_pct && bf.rise - af.rise > noise)
+}
+
 /// Whether two rechecked packages count as near-duplicates, and why.
 pub fn similar(a: &Final, b: &Final) -> Option<Why> {
     if !a.places.is_empty() && a.places == b.places {
@@ -62,6 +72,9 @@ pub fn similar(a: &Final, b: &Final) -> Option<Why> {
     }
     if one_change_apart(&a.set, &b.set) && !beats(a, b) && !beats(b, a) {
         return Some(Why::OneChange);
+    }
+    if trades_removal_for_rise(a, b) {
+        return None;
     }
     picture_distance(&a.block_change, &b.block_change).filter(|d| *d <= PICTURE_DISTANCE_MAX).map(Why::Picture)
 }

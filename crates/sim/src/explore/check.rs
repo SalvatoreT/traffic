@@ -21,7 +21,10 @@ pub fn check_links(study: &Study, p: &Params, links: &[String], subsets: bool, s
     let mut sets: Vec<Vec<u16>> = Vec::new();
     let ban_sets = if p.ban_sets { super::bansets::generate_capped(study, &p.periods.iter().map(String::as_str).collect::<Vec<_>>(), p.max_turn_bans).sets } else { Vec::new() };
     for link in links {
-        let ivs = match decode_scenario(&study.net, &study.topo, study.origin, link).map(|v| super::bansets::collapse(&ban_sets, v)) {
+        let ivs = match decode_scenario(&study.net, &study.topo, study.origin, link).map(|v| {
+            let v = super::bansets::collapse(&ban_sets, v);
+            if p.ban_sets { super::bansets::collapse_with_cands(&cands, v) } else { v }
+        }) {
             Ok(v) => v,
             Err(e) => {
                 println!("\n{link}\n  does not decode: {e}");

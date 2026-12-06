@@ -527,3 +527,21 @@ pub fn collapse(sets: &[Set], ivs: Vec<Intervention>) -> Vec<Intervention> {
     out.extend(folded);
     out
 }
+
+/// Collapse turn bans (including any smaller `ban_set` from an earlier structural pass) against every `ban_set` candidate in `cands`, largest set first.
+pub fn collapse_with_cands(cands: &[Cand], ivs: Vec<Intervention>) -> Vec<Intervention> {
+    let sets: Vec<Set> = cands
+        .iter()
+        .filter(|c| c.kind == KIND)
+        .map(|c| Set {
+            id: c.key.strip_prefix("bs:").unwrap_or(&c.key).to_string(),
+            label: c.label.clone(),
+            moves: pairs(&c.iv),
+            note: String::new(),
+        })
+        .collect();
+    if sets.is_empty() {
+        return ivs;
+    }
+    collapse(&sets, flatten(&ivs).into_owned())
+}

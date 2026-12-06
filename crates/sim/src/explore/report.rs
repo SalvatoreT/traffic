@@ -607,7 +607,7 @@ fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: 
         }
         match published.iter().copied().find(|&j| {
             let b = &finals[j];
-            !beats(a, b) && b.harm <= a.harm + NOISE_FLOOR_VEH_H && b.set.len() <= a.set.len()
+            !beats(a, b) && b.harm <= a.harm + NOISE_FLOOR_VEH_H && b.set.len() <= a.set.len() && (!detour || !detour_lower(a, b))
         }) {
             Some(j) => {
                 notes[i] = format!("does not beat finalist {}, which an earlier search published, on through cars: kept that one so the list does not churn", j + 1);
@@ -1256,9 +1256,15 @@ pub fn explore(study: &Study, p: &Params) -> Outcome {
     for (i, c) in cands.iter().enumerate() {
         eprintln!("  {:3} [{}] {}", i + 1, c.kind, c.label);
     }
-    let warm = adopt_warm_start(study, p, &mut cands);
+    let warm_pkgs: Vec<Vec<Intervention>> = p.warm_start.iter().map(|w| if p.ban_sets { super::bansets::collapse_with_cands(&cands, w.clone()) } else { w.clone() }).collect();
+    let mut warm: Vec<Vec<u16>> = Vec::new();
+    for set in adopt_packages(study, p, &mut cands, &warm_pkgs, "warm start package").into_iter().flatten() {
+        if !warm.contains(&set) {
+            warm.push(set);
+        }
+    }
     // Known packages: each is adopted onto the candidate list like a warm-start package and always rechecked in full.
-    let pkgs: Vec<Vec<Intervention>> = p.known.iter().map(|k| k.ivs.clone()).collect();
+    let pkgs: Vec<Vec<Intervention>> = p.known.iter().map(|k| if p.ban_sets { super::bansets::collapse_with_cands(&cands, k.ivs.clone()) } else { k.ivs.clone() }).collect();
     let mut known = KnownSummary { loaded: p.known.len() + p.known_dropped.len(), rechecked: 0, dropped: p.known_dropped.clone() };
     for d in &known.dropped {
         eprintln!("known package dropped: {}: {}", d.link, d.reason);
@@ -1298,8 +1304,12 @@ pub fn explore(study: &Study, p: &Params) -> Outcome {
         let rec = super::supplement::run(&ctx, &mut state, &p.supplement, allowance, &pairs, &all_known);
         eprintln!("supplementary moves (experimental): {} screening run(s), stopped on {}", rec["charged"], rec["stop"]);
     }
-    let fin_idx = pick_finalists(&state.evals, p.finalists, &all_known);
-    let mut fin_idx = fin_idx;
+    let mut fin_idx = pick_finalists(&state.evals, p.finalists, &all_known);
+    for i in pick_finalists_for(&ctx, &state.evals, (p.finalists / 3).max(3), &BeamLimit::main(p)) {
+        if !fin_idx.iter().any(|&j| state.evals[j].set == state.evals[i].set) {
+            fin_idx.push(i);
+        }
+    }
     for &obj in &others {
         let lim = BeamLimit::for_objective(obj, p, &cands);
         for i in pick_finalists_for(&ctx, &state.evals, (p.finalists / 3).max(3), &lim) {

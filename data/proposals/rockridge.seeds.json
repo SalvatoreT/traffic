@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "rockridge",
-  "cap": 35,
+  "cap": 45,
   "seeds": [
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p642ut2~mn,9q9p3fr7b5~mn,9q9p3cz9dy~mn,9q9p3cq6m9~mn,9q9p3cwkcz~mf,9q9p3cqyux",
@@ -338,11 +338,132 @@
       "source": "search",
       "note": "",
       "added": "2026-12-01",
-      "lastPublished": "2026-12-01",
+      "lastPublished": "2026-12-06",
       "group": "unconstrained",
       "size": 2,
-      "changePct": -35.7,
-      "score": 29.5
+      "changePct": -37.4,
+      "score": 31.6
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~mn,9q9p642ut2~mn,9q9p3cxtt7~mf,9q9p3cqb23~mn,9q9p3cx02b,125~mf,9q9p643b1e",
+      "source": "hand",
+      "note": "Six filters sealing 63rd & Colby, 63rd & Hillegass, 62nd east of Hillegass, Colby & McAuley, Martin east of Ayala, and Forest at Ayala (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "2026-12-06",
+      "group": "unconstrained",
+      "size": 6,
+      "changePct": -76.6,
+      "score": 57.2
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~dd,9q9p642ut2,41~ow,9q9p61b6t3,260~mf,9q9p3cx9rf~mf,9q9p3cqb23~mf,9q9p3crqtn",
+      "source": "hand",
+      "note": "Westbound 60th east of Colby, diagonal diverter at 63rd & Hillegass, filter at 63rd & Colby, and Claremont-edge block filters on Colby, Martin, and Forest leaving interior intersections open for local circulation (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "",
+      "group": "",
+      "size": 6,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~dd,9q9p642ut2,41~ow,9q9p61b6t3,260~mf,9q9p3cx9rf~mf,9q9p3cqb23~mn,9q9p3cx02b,125",
+      "source": "hand",
+      "note": "Variant of westbound-60th and Claremont-edge filter package using leg filter on Forest at Ayala (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "",
+      "group": "",
+      "size": 6,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~dd,9q9p642ut2,41~mf,9q9p61b6t3~mn,9q9p3cxtt7~mf,9q9p3cqb23~mf,9q9p3crqtn",
+      "source": "hand",
+      "note": "Mid-block filter on 60th east of Colby with diagonal diverter at 63rd & Hillegass and filters at 63rd & Colby, Colby & McAuley, Martin, and Forest (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "",
+      "group": "",
+      "size": 6,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~mn,9q9p642ut2~mf,9q9p643b1e~mf,9q9p3cqb23~mn,9q9p3cx02b,125",
+      "source": "hand",
+      "note": "Five-filter package sealing 63rd & Colby, 63rd & Hillegass, 62nd east of Hillegass, Martin, and Forest while leaving Colby & McAuley open (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "",
+      "group": "",
+      "size": 5,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=ow,9q9p642z5y,175~ow,9q9p642cyc,355~ow,9q9p3fr726,175~ow,9q9p3fpq53,355~ow,9q9p3crqtn,305~tb,9q9p3fx20z,80,175~tb,9q9p61c5xf,35,335~tb,9q9p648cuw,260,175~tb,9q9p3crvgs,35,230~tb,9q9p3cpnsz,15,300",
+      "source": "hand",
+      "note": "No-closures package pairing opposing one-ways converging at 63rd on Colby and Hillegass with westbound Forest and top-5 entry turn bans (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "",
+      "group": "",
+      "size": 10,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=dd,9q9p3fpkk7,41~dd,9q9p642ut2,41~ow,9q9p643b1e,260~ss,9q9p3cx9rf~ss,9q9p642z5y~ss,9q9p3crqtn",
+      "source": "hand",
+      "note": "Low-detour package pairing diagonal diverters at 62nd & Colby and 63rd & Hillegass with westbound 62nd east of Hillegass and Slow Streets on Colby, Hillegass, and Forest (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "2026-12-06",
+      "group": "unconstrained",
+      "size": 6,
+      "changePct": -47.1,
+      "score": 42.4
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=dd,9q9p3fpkk7,41~dd,9q9p642ut2,41~ow,9q9p643b1e,260~ss,9q9p3cx9rf~ss,9q9p642z5y",
+      "source": "hand",
+      "note": "Five-change low-detour package pairing diagonal diverters at 62nd & Colby and 63rd & Hillegass with westbound 62nd east of Hillegass and Slow Streets on Colby and Hillegass (discovery seeds 1-3).",
+      "added": "2026-12-06",
+      "lastPublished": "",
+      "group": "",
+      "size": 5,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~dd,9q9p642ut2,41~mn,9q9p3cxtt7~mn,9q9p3cq6m9~mn,9q9p3cx02b~ow,9q9p61b6t3,260",
+      "source": "search",
+      "note": "",
+      "added": "2026-12-06",
+      "lastPublished": "2026-12-06",
+      "group": "unconstrained",
+      "size": 6,
+      "changePct": -73.0,
+      "score": 66.6
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~mn,9q9p642ut2~dd,9q9p3cz9dy,128~mf,9q9p3crqtn~tb,9q9p61c5xf,35,335~tb,9q9p648cuw,260,175~tb,9q9p3crvgs,35,230~tb,9q9p3cpnsz,15,300",
+      "source": "search",
+      "note": "",
+      "added": "2026-12-06",
+      "lastPublished": "2026-12-06",
+      "group": "unconstrained",
+      "size": 5,
+      "changePct": -56.6,
+      "score": 52.0
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=ow,9q9p642cyc,175~ow,9q9p3crqtn,125~ow,9q9p643tqv,80~ss,9q9p3cx9rf~tb,9q9p61c5xf,35,270~tb,9q9p61c5xf,35,335~tb,9q9p648cuw,260,175~tb,9q9p3crvgs,35,230~tb,9q9p3cpnsz,15,300",
+      "source": "search",
+      "note": "",
+      "added": "2026-12-06",
+      "lastPublished": "2026-12-06",
+      "group": "unconstrained",
+      "size": 6,
+      "changePct": -47.1,
+      "score": 42.1
     }
   ]
 }

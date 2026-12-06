@@ -1671,6 +1671,20 @@ mod similar_options {
         assert_eq!(similar(&a, &c), None);
         let (none, other) = (with(&[5, 6], &["b5", "b6"], 40.0, &[]), with(&[7, 8], &["b7", "b8"], 40.0, &[]));
         assert_eq!(similar(&none, &other), None);
+        // Same through-car picture, but one cuts more through cars while adding much more all-car traffic on one block: kept apart.
+        let mut high_cut = with(&[0, 1], &["b1", "b2"], 77.0, &[-40.0, -20.0, 4.0]);
+        let mut low_rise = with(&[2, 3], &["b3", "b4"], 72.5, &[-38.0, -19.0, 4.0]);
+        let pr = |scen: f64| traffic_sim::explore::report::PeriodRes {
+            base_through: 0.0, scen_through: 0.0, cut_pct: 0.0, effect: Paired::none(), worst: 0, block_base: 30.0, block_scen: scen, block_through_inc: 0.0,
+            block_effect: Paired::none(), penalty_block: None, penalty: 0.0, blocks_above: 0,
+        };
+        high_cut.by_period = vec![pr(220.0)];
+        low_rise.by_period = vec![pr(110.0)];
+        assert_eq!(similar(&high_cut, &low_rise), None);
+        assert_eq!(similar(&low_rise, &high_cut), None);
+        // When the higher-reduction package also has no worse rise, picture folding still applies.
+        high_cut.by_period = vec![pr(115.0)];
+        assert!(matches!(similar(&high_cut, &low_rise), Some(Why::Picture(_))));
     }
 
     #[test]
