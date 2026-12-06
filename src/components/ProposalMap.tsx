@@ -272,6 +272,14 @@ export function ProposalMap({ net, index, p, group, ivs, areaId, mode, periodLab
 
   return (
     <section className="pm" aria-label={`Map of ${p.title}`}>
+      {sel && !mapSeen && tipText && (
+        <div className="pm-peek-slot">
+          <div className="pm-peek">
+            <span aria-hidden="true"><strong>{tipText.title}</strong>{tipText.lines[0] ? `: ${tipText.lines[0]}` : ''}</span>
+            <button type="button" className="btn small-btn" onClick={() => showOnMap(grid.current?.querySelector<HTMLElement>(`[data-pm="${selectionKey}"]`) ?? null)}>Show on map<span className="sr-only">: {tipText.title}</span></button>
+          </div>
+        </div>
+      )}
       <div ref={grid} className="pm-grid">
         <div className="pm-mapcol">
           <div ref={box} className="pm-frame" style={{ aspectRatio: `${v.w} / ${v.h}`, '--ar': v.w / v.h } as React.CSSProperties} onPointerLeave={leave}>
@@ -385,12 +393,6 @@ export function ProposalMap({ net, index, p, group, ivs, areaId, mode, periodLab
             {children && <div className="pm-extra">{children}</div>}
           </div>
         </div>
-        {sel && !mapSeen && tipText && (
-          <div className="pm-peek">
-            <span aria-hidden="true"><strong>{tipText.title}</strong>{tipText.lines[0] ? `: ${tipText.lines[0]}` : ''}</span>
-            <button type="button" className="btn small-btn" onClick={() => showOnMap(grid.current?.querySelector<HTMLElement>(`[data-pm="${selectionKey}"]`) ?? null)}>Show on map<span className="sr-only">: {tipText.title}</span></button>
-          </div>
-        )}
       </div>
     </section>
   );
