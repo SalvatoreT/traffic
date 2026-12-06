@@ -1616,6 +1616,9 @@ fn a_frozen_shortlist_on_unused_seeds_is_a_confirmation() {
     assert_eq!(detour["cutoffMinutes"], 6.0);
     assert!(detour["secondsPerTrip"].is_null() && detour["effect"].is_null());
     assert!(!pr["objectives"].as_array().unwrap().iter().any(|obj| obj == "least-detour"));
+    // The confirmation baseline records no select links, so the hot-block list must come from the search baseline.
+    let hot = o.markdown.split("select-link analysis of the first discovery seed in each period):\n\n").nth(1).and_then(|t| t.lines().next()).unwrap();
+    assert!(!hot.ends_with(": 0"), "{hot}");
 }
 
 

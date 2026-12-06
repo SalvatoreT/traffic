@@ -1,6 +1,6 @@
 //! Recheck of the finalists, choice of the options to publish (design D4, D5), their titles and summaries, and the output files.
 
-use super::cands::{adopt, conflicts, profile_allows, Cand};
+use super::cands::{adopt, conflicts, profile_allows, Cand, Hotspots};
 use super::naming::describe;
 use super::paired::{diffs, option_gain, r2, CtPairs, Paired, Status, LEVEL, MIN_PAIRS, REPORT_METHOD};
 use super::refs::resolve;
@@ -1423,7 +1423,7 @@ pub fn explore(study: &Study, p: &Params) -> Outcome {
     }
     eprintln!("chose {} option(s); total {:.0}s", picks.len(), t0.elapsed().as_secs_f64());
     let json = build_json(study, p, &all, est_base, &shown, &ref_finals, &known, &Estimation { seeds: est_p.seeds.clone(), confirmed: !p.confirm_seeds.is_empty(), shortlist, failed }, &sim);
-    let markdown = build_markdown(study, p, &ctx_all, &state, &finals, &picks, &notes, &t0, &ref_finals, &known, &shown, &sim);
+    let markdown = build_markdown(study, p, &ctx_all, &base.hot, &state, &finals, &picks, &notes, &t0, &ref_finals, &known, &shown, &sim);
     let today = util::today_utc();
     let published: Vec<seeds::Entry> = picks
         .iter()
@@ -1774,7 +1774,7 @@ pub fn build_json(study: &Study, p: &Params, cands: &[Cand], base: &Baseline, sh
 }
 
 #[allow(clippy::too_many_arguments)]
-fn build_markdown(study: &Study, p: &Params, ctx: &Ctx, state: &SearchState, finals: &[Final], picks: &[Pick], notes: &[String], t0: &std::time::Instant, ref_finals: &[Final], known: &KnownSummary, shown: &[Final], sim: &SimilarOut) -> String {
+fn build_markdown(study: &Study, p: &Params, ctx: &Ctx, hot: &Hotspots, state: &SearchState, finals: &[Final], picks: &[Pick], notes: &[String], t0: &std::time::Instant, ref_finals: &[Final], known: &KnownSummary, shown: &[Final], sim: &SimilarOut) -> String {
     let (cands, base) = (ctx.cands, ctx.base);
     let mut md = String::new();
     let confirmed = !p.confirm_seeds.is_empty();
@@ -1820,17 +1820,17 @@ fn build_markdown(study: &Study, p: &Params, ctx: &Ctx, state: &SearchState, fin
         NOISE_SIGMAS, NOISE_FLOOR_VEH_H, GOAL_NOISE_FLOOR_PCT
     );
     let mut hb: Vec<usize> = (0..study.harm_blocks.len()).collect();
-    hb.sort_by(|&a, &b| base.hot.block_ct[study.harm_blocks[b]].partial_cmp(&base.hot.block_ct[study.harm_blocks[a]]).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b)));
-    let _ = writeln!(md, "Blocks carrying the most through trips in the baseline (through trips an hour, select-link analysis):\n");
+    hb.sort_by(|&a, &b| hot.block_ct[study.harm_blocks[b]].partial_cmp(&hot.block_ct[study.harm_blocks[a]]).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b)));
+    let _ = writeln!(md, "Blocks carrying the most through trips in the search baseline (through trips an hour, select-link analysis of the first discovery seed in each period):\n");
     for &b in hb.iter().take(8) {
         let blk = &study.idx.blocks[study.harm_blocks[b]];
-        let _ = writeln!(md, "- {}: {:.0}", blk.label, base.hot.block_ct[study.harm_blocks[b]]);
+        let _ = writeln!(md, "- {}: {:.0}", blk.label, hot.block_ct[study.harm_blocks[b]]);
     }
-    let mut nodes: Vec<usize> = (0..study.net.nodes.len()).filter(|&n| base.hot.node_ct[n] > 0.0).collect();
-    nodes.sort_by(|&a, &b| base.hot.node_ct[b].partial_cmp(&base.hot.node_ct[a]).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b)));
+    let mut nodes: Vec<usize> = (0..study.net.nodes.len()).filter(|&n| hot.node_ct[n] > 0.0).collect();
+    nodes.sort_by(|&a, &b| hot.node_ct[b].partial_cmp(&hot.node_ct[a]).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(&b)));
     let _ = writeln!(md, "\nIntersections with the most through movements (through trips an hour):\n");
     for &n in nodes.iter().take(5) {
-        let _ = writeln!(md, "- {}: {:.0}", study.idx.node_label(n as u32), base.hot.node_ct[n]);
+        let _ = writeln!(md, "- {}: {:.0}", study.idx.node_label(n as u32), hot.node_ct[n]);
     }
     let _ = writeln!(md, "\n## Candidates ({})\n", cands.len());
     for (i, c) in cands.iter().enumerate() {
