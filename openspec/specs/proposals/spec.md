@@ -289,7 +289,7 @@ Inside the beam, a package SHALL be ranked by its cut-through reduction minus a 
 - **THEN** the beam still keeps the singles that cut through cars most, and the package can be reached
 
 ### Requirement: Stable options
-When a package no earlier search published is not beaten by one an earlier search published on through cars, has at least as much harm (within the harm noise floor) and no fewer interventions, the earlier package SHALL be listed and the new one dropped with a note saying so. "Beats" SHALL mean that the interval of the per-seed difference in through cars, with the two packages paired on the same seeds, lies on the side of the new package and the mean difference is at least the practical floor of the reduction. With fewer paired runs than the comparison needs, or runs that are not the same pairs, only the practical floor on the means SHALL apply, and the output SHALL say that the evidence is insufficient. A package an earlier search published SHALL be dropped for dominance only by a package that beats it. The list SHALL always include its lightest option.
+When a package no earlier search published is not beaten by one an earlier search published on through cars, has at least as much harm (within the harm noise floor) and no fewer interventions, the earlier package SHALL be listed and the new one dropped with a note saying so. "Beats" SHALL mean that the interval of the per-seed difference in through cars, with the two packages paired on the same seeds, lies on the side of the new package and the mean difference is at least the practical floor of the reduction. With fewer paired runs than the comparison needs, or runs that are not the same pairs, only the practical floor on the means SHALL apply, and the output SHALL say that the evidence is insufficient. A package an earlier search published SHALL be dropped for dominance only by a package that beats it. In the pool the least-detour objective chooses from, an earlier package SHALL NOT be kept over a new one whose residents' detour is lower: the paired interval of the difference lies above zero, or, with too few pairs, the means differ by more than the detour tie. The list SHALL always include its lightest option.
 
 #### Scenario: Within noise
 - **WHEN** a new package cuts through cars 2 points more than a published one on average, but the per-seed differences change sign so that their interval includes zero
@@ -298,6 +298,10 @@ When a package no earlier search published is not beaten by one an earlier searc
 #### Scenario: A lead on every seed
 - **WHEN** a new package cuts through cars 2 points more than a published one on average, by a similar amount on every seed
 - **THEN** the new one is listed and the published one is dominated
+
+#### Scenario: Lower detour
+- **WHEN** a new package is within noise of a published one on through cars, with no less harm and no fewer interventions, and its residents' detour is lower on the paired comparison
+- **THEN** the published one does not block it in the least-detour pool, and the new one can win least detour
 
 #### Scenario: Clearly better
 - **WHEN** a new package beats a published one, with no more harm or interventions

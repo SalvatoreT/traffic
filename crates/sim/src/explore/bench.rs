@@ -497,7 +497,9 @@ pub fn screen_table(res: &Results, case: &Case, spec: &RunSpec) -> ScreenTable {
     ScreenTable { rows }
 }
 
-/// The finalists production forwards to the recheck: `pick_finalists` and each other objective's own finalists.
+/// The finalists production forwarded to the recheck when the benchmark cases were frozen: `pick_finalists` and each other objective's
+/// own finalists. Production has since added the main objective's distinct-place finalists (2026-12-05); this keeps the old rule so
+/// recorded cases replay unchanged.
 pub fn finalists(ctx: &Ctx, st: &SearchState, known: &[Vec<u16>]) -> Vec<usize> {
     let mut ids = pick_finalists(&st.evals, ctx.p.finalists, known);
     for &obj in ctx.p.objectives.iter().filter(|o| **o != Objective::MostRemoved && o.has_beam()) {
