@@ -1,7 +1,7 @@
 {
   "version": 1,
   "area": "rockridge",
-  "cap": 45,
+  "cap": 55,
   "seeds": [
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p642ut2~mn,9q9p3fr7b5~mn,9q9p3cz9dy~mn,9q9p3cq6m9~mn,9q9p3cwkcz~mf,9q9p3cqyux",
@@ -85,11 +85,11 @@
       "source": "search",
       "note": "published by an earlier search (group unconstrained, option p6, 2026-11-17 through-car change -27.9%)",
       "added": "2026-11-17",
-      "lastPublished": "2026-11-24",
+      "lastPublished": "2026-12-07",
       "group": "unconstrained",
       "size": 2,
-      "changePct": -32.6,
-      "score": 30.6
+      "changePct": -30.1,
+      "score": 23.5
     },
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=dd,9q9p3fpkk7,41~mn,9q9p642ut2,175.355~mn,9q9p3cq6m9,120.300~mn,9q9p3cx02b",
@@ -349,11 +349,11 @@
       "source": "hand",
       "note": "Six filters sealing 63rd & Colby, 63rd & Hillegass, 62nd east of Hillegass, Colby & McAuley, Martin east of Ayala, and Forest at Ayala (discovery seeds 1-3).",
       "added": "2026-12-06",
-      "lastPublished": "2026-12-06",
+      "lastPublished": "2026-12-07",
       "group": "unconstrained",
       "size": 6,
-      "changePct": -76.6,
-      "score": 57.2
+      "changePct": -76.8,
+      "score": -12.1
     },
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~dd,9q9p642ut2,41~ow,9q9p61b6t3,260~mf,9q9p3cx9rf~mf,9q9p3cqb23~mf,9q9p3crqtn",
@@ -415,11 +415,11 @@
       "source": "hand",
       "note": "Low-detour package pairing diagonal diverters at 62nd & Colby and 63rd & Hillegass with westbound 62nd east of Hillegass and Slow Streets on Colby, Hillegass, and Forest (discovery seeds 1-3).",
       "added": "2026-12-06",
-      "lastPublished": "2026-12-06",
+      "lastPublished": "2026-12-07",
       "group": "unconstrained",
       "size": 6,
-      "changePct": -47.1,
-      "score": 42.4
+      "changePct": -46.3,
+      "score": 17.8
     },
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=dd,9q9p3fpkk7,41~dd,9q9p642ut2,41~ow,9q9p643b1e,260~ss,9q9p3cx9rf~ss,9q9p642z5y",
@@ -464,6 +464,105 @@
       "size": 6,
       "changePct": -47.1,
       "score": 42.1
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fnqdk~mn,9q9p3fpkk7~dd,9q9p642ut2,41~mf,9q9p643b1e~ss,9q9p3cq5y6~ss,9q9p3cnpkj",
+      "source": "hand",
+      "note": "Low-spillover balanced: 63rd & Dana, 62nd & Colby, 62nd east filters, 63rd & Hillegass diverter, Martin and Ayala Slow Streets (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "",
+      "group": "",
+      "size": 6,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fnqdk~mn,9q9p3fpkk7~mn,9q9p642ut2~mf,9q9p643b1e~ss,9q9p3cq5y6",
+      "source": "hand",
+      "note": "5-change pure filters plus Slow Street: 63rd & Dana, 62nd & Colby, 63rd & Hillegass, 62nd east filters, Martin Slow Street (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "",
+      "group": "",
+      "size": 5,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fpkk7~mn,9q9p642ut2~mf,9q9p643b1e~mn,9q9p3fnqdk~ss,9q9p3cq5y6~ss,9q9p3cnpkj",
+      "source": "hand",
+      "note": "6-change pure filters plus Slow Streets: 63rd & Dana, 62nd & Colby, 63rd & Hillegass, 62nd east filters, Martin and Ayala Slow Streets (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "2026-12-07",
+      "group": "unconstrained",
+      "size": 6,
+      "changePct": -54.4,
+      "score": 45.5
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fnqdk~mn,9q9p3fpkk7~dd,9q9p642ut2,41~ss,9q9p3cq5y6~ss,9q9p3crqtn",
+      "source": "hand",
+      "note": "5-change low-spillover: 63rd & Dana and 62nd & Colby filters, 63rd & Hillegass diverter, Martin and Forest Slow Streets (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "",
+      "group": "",
+      "size": 5,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=ss,9q9p3cx9rf~ss,9q9p642z5y~ss,9q9p3cq5y6~ss,9q9p3cnpkj~ow,9q9p643b1e,260~tb,9q9p3fqngp,260,170~tb,9q9p3fx20z,260,175~tb,9q9p648cuw,260,175",
+      "source": "hand",
+      "note": "Zero-closure low-spillover: Colby, Hillegass, Martin, Ayala Slow Streets, westbound 62nd east, Alcatraz left-turn bans (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "",
+      "group": "",
+      "size": 8,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=ss,9q9p3cx9rf~ss,9q9p642z5y~ss,9q9p3cq5y6~ss,9q9p3crqtn~ss,9q9p3cnpkj~ow,9q9p643b1e,260",
+      "source": "hand",
+      "note": "Zero-closure, zero-ban: Colby, Hillegass, Martin, Forest, Ayala Slow Streets plus westbound 62nd east (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "",
+      "group": "",
+      "size": 6,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=ss,9q9p3cx9rf~ss,9q9p642z5y~ss,9q9p3cq5y6~ss,9q9p3crqtn~ss,9q9p3cnpkj~ss,9q9p3fn62h",
+      "source": "hand",
+      "note": "Pure Slow Streets network: Colby, Hillegass, Martin, Forest, 62nd, Ayala (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "2026-12-07",
+      "group": "unconstrained",
+      "size": 6,
+      "changePct": -27.6,
+      "score": 24.9
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=dd,9q9p642ut2,41~ss,9q9p3cx9rf~ss,9q9p3cq5y6",
+      "source": "hand",
+      "note": "3-change low-spillover: 63rd & Hillegass diverter plus Colby and Martin Slow Streets (confirmed seeds 601-610)",
+      "added": "2026-12-07",
+      "lastPublished": "",
+      "group": "",
+      "size": 3,
+      "changePct": null,
+      "score": null
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~mn,9q9p642ut2~mn,9q9p3cz9dy~mn,9q9p3cx02b~mn,9q9p3fq4xp~tb,9q9p3fx20z,80,175~tb,9q9p61c5xf,35,335~tb,9q9p648cuw,260,175~tb,9q9p3crvgs,35,230~tb,9q9p3cpnsz,15,300",
+      "source": "search",
+      "note": "",
+      "added": "2026-12-07",
+      "lastPublished": "2026-12-07",
+      "group": "unconstrained",
+      "size": 6,
+      "changePct": -62.9,
+      "score": 43.4
     }
   ]
 }

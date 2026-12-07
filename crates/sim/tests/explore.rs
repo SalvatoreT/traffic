@@ -922,13 +922,20 @@ fn a_reference_can_name_one_street_of_a_junction() {
 fn listed_options_beat_every_smaller_listed_option_on_through_cars() {
     use traffic_sim::explore::report::select_options;
     let mk = |n: usize, red: f64, harm: f64| fixture_final(n, red, harm, false);
-    // The three-intervention package has less harm than the single one, so it is not dominated, but it cuts through cars less.
-    let finals = vec![mk(1, 49.0, 80.0), mk(3, 40.0, 0.0), mk(5, 90.0, 60.0), mk(4, 70.0, 10.0), mk(6, 80.0, 20.0)];
+    // The three-intervention package has less harm than the single one (within NOISE_FLOOR_VEH_H), so it is not dominated, and even when
+    // forced past the simpler filter it is dropped by Pareto-consistent listing because it cuts through cars less without clearly lower harm.
+    let finals = vec![
+        mk(1, 49.0, 20.0),
+        Final { forced: true, ..mk(3, 40.0, 15.0) },
+        mk(5, 90.0, 20.0),
+        mk(4, 70.0, 10.0),
+        Final { forced: true, ..mk(6, 80.0, 15.0) },
+    ];
     let (picks, notes) = select_options(&finals, 5);
     let listed: Vec<usize> = picks.iter().map(|p| p.idx).collect();
     assert!(!listed.contains(&1), "{listed:?}");
     assert!(notes[1].contains("not listed"), "{}", notes[1]);
-    assert!(!listed.contains(&4), "a larger package that cuts less than a smaller listed one is left out: {listed:?}");
+    assert!(!listed.contains(&4), "a larger package that cuts less than a smaller listed one without clearly lower harm is left out: {listed:?}");
     for a in &picks {
         for b in &picks {
             let (x, y) = (&finals[a.idx], &finals[b.idx]);
@@ -938,6 +945,32 @@ fn listed_options_beat_every_smaller_listed_option_on_through_cars() {
         }
     }
     assert!(listed.contains(&2) && listed.contains(&0));
+}
+
+#[test]
+fn larger_package_with_clearly_lower_harm_stays_listed() {
+    use traffic_sim::explore::objectives::Objective;
+    use traffic_sim::explore::report::select_by_objectives;
+    let p = Params::new("t");
+    assert_eq!(p.harm_weight, 0.5);
+    let mk = |set: &[u16], red: f64, harm: f64| Final {
+        set: set.to_vec(),
+        base_vph: 100.0,
+        scen_vph: 100.0 - red,
+        reduction_pct: red,
+        harm,
+        score: red - p.harm_weight * harm,
+        places: set.iter().map(|c| format!("p{c}")).collect(),
+        ..Final::default()
+    };
+    // 5-change package: -57%, harm 46, score = 57 - 0.5 * 46 = 34.
+    // 6-change package: -54%, harm 20, score = 54 - 0.5 * 20 = 44 (harm is 26 lower, > NOISE_FLOOR_VEH_H = 10).
+    let finals = vec![mk(&[0, 1, 2, 3, 4], 57.0, 46.0), mk(&[10, 11, 12, 13, 14, 15], 54.0, 20.0)];
+    let (picks, notes, _, _) = select_by_objectives(&finals, &p, 6);
+    let listed: Vec<usize> = picks.iter().map(|pk| pk.idx).collect();
+    assert!(listed.contains(&1), "6-change low-harm package stays listed: {notes:?}");
+    let winner = picks.iter().find(|pk| pk.objectives.contains(&Objective::MostRemoved)).expect("most-removed winner");
+    assert_eq!(winner.idx, 1);
 }
 
 #[test]

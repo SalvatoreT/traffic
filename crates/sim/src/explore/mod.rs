@@ -118,7 +118,7 @@ impl Params {
             minutes: 60.0,
             budget_evals: None,
             jobs: std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1),
-            harm_weight: 0.1,
+            harm_weight: 0.5,
             expand: 16,
             finalists: 12,
             options: 6,

@@ -9,7 +9,7 @@ use super::Params;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Objective {
-    /// Today's rule: through cars removed, less the existing light penalty for the largest all-car rise on one block.
+    /// Today's rule: through cars removed, less the penalty for the largest all-car rise on one block.
     MostRemoved,
     /// The best package made only of measures that close nothing to cars.
     NoClosures,
@@ -75,7 +75,7 @@ impl Objective {
 
     pub fn rule(self) -> String {
         match self {
-            Objective::MostRemoved => "Through cars removed, minus the light penalty for the largest all-car rise on one block.".into(),
+            Objective::MostRemoved => "Through cars removed, minus the penalty for the largest all-car rise on one block.".into(),
             Objective::NoClosures => "The same score, among packages made only of measures that close nothing to cars: Slow Streets, one-ways, all-way stops, traffic circles, speed humps and turn bans. No modal filters or diverters.".into(),
             Objective::LeastDetour => format!(
                 "The smallest increase in elapsed time per requested car trip with an end inside the study area, measured until completion or the run cutoff, among packages that remove at least {:.0}% of the most removed (ASSUMPTION: the share). Ties and differences the paired comparison cannot resolve go to the larger reduction, then fewer changes.",

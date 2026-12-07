@@ -645,12 +645,18 @@ fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: 
             None => keep.push(i),
         }
     }
-    // Pareto-consistent listing: a larger package is listed only if it cuts through cars by more than every smaller one that is listed.
+    // Pareto-consistent listing: a larger package is listed only if it cuts through cars by more than every smaller one that is listed,
+    // or has clearly lower harm (more than NOISE_FLOOR_VEH_H lower).
     let mut by_size = keep.clone();
     by_size.sort_by(|&a, &b| finals[a].set.len().cmp(&finals[b].set.len()).then(finals[b].reduction_pct.partial_cmp(&finals[a].reduction_pct).unwrap_or(std::cmp::Ordering::Equal)).then(a.cmp(&b)));
     let mut consistent: Vec<usize> = Vec::new();
     for &i in &by_size {
-        match consistent.iter().copied().find(|&j| finals[j].set.len() < finals[i].set.len() && finals[j].reduction_pct >= finals[i].reduction_pct && (!detour || finals[j].detour_s <= finals[i].detour_s)) {
+        match consistent.iter().copied().find(|&j| {
+            finals[j].set.len() < finals[i].set.len()
+                && finals[j].reduction_pct >= finals[i].reduction_pct
+                && finals[j].harm <= finals[i].harm + NOISE_FLOOR_VEH_H
+                && (!detour || finals[j].detour_s <= finals[i].detour_s)
+        }) {
             Some(j) => notes[i] = format!("not listed: smaller finalist {} cuts through cars at least as much", j + 1),
             None => consistent.push(i),
         }

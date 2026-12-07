@@ -6,7 +6,7 @@
 cargo run --release -p traffic-sim --bin explore -- --area rockridge \
   --periods pm_peak,am_peak --beam 3 --depth 8 --candidates 40 \
   [--seeds 1-3] [--confirm-seeds 101-110 | --no-confirm] [--screen-minutes 30] [--minutes 60] [--budget-evals N] [--jobs N] \
-  [--harm-weight 0.1] [--expand 16] [--finalists 12] [--options 6] [--objectives all|LIST] [--ban-sets [--max-turn-bans N]] [--out FILE] [--report FILE]
+  [--harm-weight 0.5] [--expand 16] [--finalists 12] [--options 6] [--objectives all|LIST] [--ban-sets [--max-turn-bans N]] [--out FILE] [--report FILE]
 ```
 
 The default run is the whole job. It searches and rechecks on seeds 1 to 3, then reruns the chosen shortlist on ten seeds that took no part in the search (`--confirm-seeds 101-110`), and those ten paired runs are what the file publishes. It replaces `public/data/<area>.proposals.json` and the report: the file holds one list.
@@ -120,7 +120,7 @@ Of a similar group one package is kept: the one with the larger reduction if it 
 
 Options are chosen for named objectives (`explore/objectives.rs`), and each published option lists the objectives it is the best for in `objectives` (ids `most-removed`, `no-closures`, `least-detour`, `fewest-changes`, `no-turn-bans`, `most-removed-no-turn-bans`). Each objective has a rule, and every threshold in them is an assumption:
 
-1. Most cut-through removed: the search score, through cars removed less the light penalty for the largest all-car rise on one block.
+1. Most cut-through removed: the search score, through cars removed less the penalty for the largest all-car rise on one block.
 2. No street closures: the same score among packages made only of measures that close nothing to cars (Slow Streets, one-ways, all-way stops, traffic circles, speed humps, turn bans). Its beam may combine only those candidates.
 3. Least detour for residents: among packages that remove at least half (`DETOUR_REDUCTION_FLOOR`) of the most removed in its pool, the one with the smallest added trip time per trip for trips that start or end inside the study area. A difference the paired comparison cannot resolve (the interval of the per-seed difference includes zero, or with fewer than ten shared seeds a gap of at most `DETOUR_TIE_S`, 1 s) goes to the package that removes more through cars, then to the one with fewer changes. The beam for this goal ranks partial packages by detour once they pass the floor (half of the best reduction screened so far) and by reduction below it. The detour is the mean trip time of completed car trips with an end inside the study area, scenario minus baseline on the same seed, averaged over the periods (`residentsDetour.secondsPerTrip`, with `effect` and `vehicleMinutesPerHour`). Only trips that complete in the run are timed.
 4. Fewest changes: the same score among packages of at most two changes.

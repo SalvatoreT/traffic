@@ -13,7 +13,7 @@ fn usage(msg: &str) -> ! {
     eprintln!(
         "usage: explore --area ID [--periods pm_peak,am_peak] [--seeds 1-10] [--beam 3] [--depth 8] [--candidates 40]\n\
          \x20              [--confirm-seeds 101-110] [--no-confirm]   (defaults: --seeds 1-3 --confirm-seeds 101-110; seeds accept lists or ranges: 1-10)\n\
-         \x20              [--screen-minutes 30] [--minutes 60] [--budget-evals N] [--jobs N] [--harm-weight 0.1] [--expand 16]\n\
+         \x20              [--screen-minutes 30] [--minutes 60] [--budget-evals N] [--jobs N] [--harm-weight 0.5] [--expand 16]\n\
          \x20              [--bypass-locations N] [--supplement delete|swap|coordinated|all]   (experimental, off by default)\n\
          \x20              [--finalists 12] [--options 6] [--ban-sets] [--max-turn-bans N]   ban sets as candidates; with N no package holds more than N individual turn bans\n\
          \x20              [--objectives all|most-removed,no-closures,least-detour,fewest-changes,no-turn-bans,most-removed-no-turn-bans] [--out public/data/ID.proposals.json] [--report data/proposals/ID.md]\n\
