@@ -1,5 +1,5 @@
 {
- "_note": "DATA: weekday peak-hour turning-movement counts at intersections in the model area, transcribed from the traffic appendices of two certified environmental impact reports (public documents of the City of Oakland). Volumes are vehicles per hour by approach (SB arrives on the N leg, WB on the E leg, NB on the S leg, EB on the W leg) and movement (L left, T through, R right, U U-turn), for the peak hour of each intersection. Leg bearings (from the intersection toward the leg) and coordinates are read from OpenStreetMap geometry and only serve to place each leg on the network. Provenance and method: data/demand/README.md, \"Seventeenth round\". No growth factor is applied (ASSUMPTION).",
+ "_note": "DATA: weekday peak-hour turning-movement counts at intersections in the model area, transcribed from the traffic appendices of two certified environmental impact reports and from a consultant transportation memorandum in a Planning Commission case file (public documents of the City of Oakland). Volumes are vehicles per hour by approach (SB arrives on the N leg, WB on the E leg, NB on the S leg, EB on the W leg) and movement (L left, T through, R right, U U-turn), for the peak hour of each intersection. Leg bearings (from the intersection toward the leg) and coordinates are read from OpenStreetMap geometry and only serve to place each leg on the network. Provenance and method: data/demand/README.md, \"Seventeenth round\". No growth factor is applied (ASSUMPTION).",
  "sources": {
   "CHRCO-EIR2014": {
    "citation": "[CHRCO-EIR2014]",
@@ -12,6 +12,12 @@
    "document": "Safeway Shopping Center, College and Claremont Avenues, Draft Environmental Impact Report (City of Oakland, July 2011, SCH 2009112008), Appendix: traffic count sheets (Tuesday 2010-03-16, 4 to 7 PM, peak hour from 5:15 PM, National Data & Surveying Services) and Synchro worksheets by Fehr & Peers",
    "url": "https://www.oaklandca.gov/files/assets/city/v/1/planning-amp-building/documents/dp/ceqa/2011-present/college-avenue-safeway-deir_2024-05-10-203917_bvqg.pdf",
    "counts": "Volumes of the \"Existing PM Peak Hour\" worksheets: the counts, plus the vehicles left in queue at the end of the hour on the approaches the report names (Ashby Ave and Claremont Ave eastbound; Alcatraz Ave and College Ave northbound and southbound), so they are demand volumes. No AM count exists."
+  },
+  "CCA-Transport2020": {
+   "citation": "[CCA-Transport2020]",
+   "document": "California College of the Arts Oakland Campus Project, Non-CEQA Elements, draft memorandum by Fehr & Peers to Urban Planning Partners, December 21, 2020 (WC19-3574), Attachment I of the City of Oakland Planning Commission case file PLN20141 / ER19003 (5212 Broadway): Figure 3, Existing Conditions Peak Hour Intersection Traffic Volumes, from multimodal counts on Tuesday 2019-01-29",
+   "url": "https://www.oaklandca.gov/files/assets/city/v/1/public-meetings/planning-commission/2024/item-1-attachment-i-cca-at-5212-broadway-case-file-pln20141-pln20141pudf-01.-er19003-nonceqa-transportation-10.16.2024.pdf",
+   "counts": "Peak-hour volumes as Figure 3 shows them (AM and PM; the memo does not name the peak hours). They balance exactly between adjacent intersections along Broadway in both periods, so the consultant smoothed them along the corridor. The project driveway on Clifton St (intersection 6) is not used. The memo's StreetLight-based estimates at five other intersections are not counts and are kept apart in rockridge.intersection-estimates.json."
   }
  },
  "intersections": [
@@ -838,6 +844,300 @@
      "EB": {
       "L": 442,
       "T": 108,
+      "R": 67
+     }
+    }
+   }
+  },
+  {
+   "id": "broadway-broadway-terrace",
+   "label": "Broadway and Broadway Terrace",
+   "source": "CCA-Transport2020",
+   "date": "2019-01-29",
+   "lat": 37.837146,
+   "lon": -122.250731,
+   "legs": {
+    "N": {
+     "street": "Broadway",
+     "bearing": 26
+    },
+    "S": {
+     "street": "Broadway",
+     "bearing": 205
+    },
+    "E": {
+     "street": "Broadway Terrace",
+     "bearing": 88
+    }
+   },
+   "volumes": {
+    "am": {
+     "SB": {
+      "L": 19,
+      "T": 484
+     },
+     "WB": {
+      "L": 402,
+      "R": 18
+     },
+     "NB": {
+      "T": 304,
+      "R": 187
+     }
+    },
+    "pm": {
+     "SB": {
+      "L": 47,
+      "T": 394
+     },
+     "WB": {
+      "L": 202,
+      "R": 18
+     },
+     "NB": {
+      "T": 581,
+      "R": 466
+     }
+    }
+   }
+  },
+  {
+   "id": "broadway-clifton",
+   "label": "Broadway and Clifton St",
+   "source": "CCA-Transport2020",
+   "date": "2019-01-29",
+   "lat": 37.83679,
+   "lon": -122.250945,
+   "legs": {
+    "N": {
+     "street": "Broadway",
+     "bearing": 26
+    },
+    "E": {
+     "street": "Clifton Street",
+     "bearing": 116
+    }
+   },
+   "volumes": {
+    "am": {
+     "SB": {
+      "L": 24,
+      "T": 862
+     },
+     "WB": {
+      "L": 27,
+      "R": 18
+     },
+     "NB": {
+      "T": 473,
+      "R": 44
+     }
+    },
+    "pm": {
+     "SB": {
+      "L": 6,
+      "T": 590
+     },
+     "WB": {
+      "L": 21,
+      "R": 13
+     },
+     "NB": {
+      "T": 1034,
+      "R": 11
+     }
+    }
+   },
+   "note": "Stop sign on Clifton St in Figure 3; the network node is a signal. The S leg is not mapped: the unnamed southbound slip lane to College Ave starts at this node, so the Broadway link south of it carries only part of the counted southbound volume. The N leg of the Broadway and College Ave count carries the same vehicles."
+  },
+  {
+   "id": "broadway-college",
+   "label": "Broadway and College Ave",
+   "source": "CCA-Transport2020",
+   "date": "2019-01-29",
+   "lat": 37.836351,
+   "lon": -122.251265,
+   "legs": {
+    "N": {
+     "street": "Broadway",
+     "bearing": 26
+    },
+    "S": {
+     "street": "Broadway",
+     "bearing": 206
+    },
+    "W": {
+     "street": "College Avenue",
+     "bearing": 357
+    }
+   },
+   "volumes": {
+    "am": {
+     "SB": {
+      "T": 805,
+      "R": 84
+     },
+     "EB": {
+      "R": 245
+     },
+     "NB": {
+      "L": 246,
+      "T": 517
+     }
+    },
+    "pm": {
+     "SB": {
+      "T": 538,
+      "R": 73
+     },
+     "EB": {
+      "R": 388
+     },
+     "NB": {
+      "L": 272,
+      "T": 1045
+     }
+    }
+   },
+   "note": "Figure 3 draws College Ave as the west leg; it leaves Broadway heading north (bearing 357). Its approach is labeled EB here, as in the figure: its right turn goes south on Broadway, and the northbound left and southbound right turns enter it."
+  },
+  {
+   "id": "broadway-coronado",
+   "label": "Broadway, Coronado Ave and Coronado St",
+   "source": "CCA-Transport2020",
+   "date": "2019-01-29",
+   "lat": 37.835674,
+   "lon": -122.251697,
+   "legs": {
+    "N": {
+     "street": "Broadway",
+     "bearing": 27
+    },
+    "S": {
+     "street": "Broadway",
+     "bearing": 205
+    },
+    "E": {
+     "street": "Coronado Street",
+     "bearing": 134
+    },
+    "W": {
+     "street": "Coronado Avenue",
+     "bearing": 297
+    }
+   },
+   "volumes": {
+    "am": {
+     "SB": {
+      "L": 107,
+      "T": 937,
+      "R": 6
+     },
+     "WB": {
+      "L": 12,
+      "R": 142
+     },
+     "NB": {
+      "T": 605,
+      "R": 31
+     },
+     "EB": {
+      "L": 16,
+      "T": 1,
+      "R": 8
+     }
+    },
+    "pm": {
+     "SB": {
+      "L": 95,
+      "T": 818,
+      "R": 13
+     },
+     "WB": {
+      "L": 48,
+      "T": 2,
+      "R": 188
+     },
+     "NB": {
+      "L": 12,
+      "T": 1073,
+      "R": 41
+     },
+     "EB": {
+      "L": 56,
+      "T": 16,
+      "R": 38
+     }
+    }
+   }
+  },
+  {
+   "id": "broadway-51st-pleasant-valley",
+   "label": "Broadway, 51st St and Pleasant Valley Ave",
+   "source": "CCA-Transport2020",
+   "date": "2019-01-29",
+   "lat": 37.834433,
+   "lon": -122.252469,
+   "legs": {
+    "N": {
+     "street": "Broadway",
+     "bearing": 26
+    },
+    "S": {
+     "street": "Broadway",
+     "bearing": 208
+    },
+    "E": {
+     "street": "Pleasant Valley Avenue",
+     "bearing": 129
+    },
+    "W": {
+     "street": "51st Street",
+     "bearing": 315
+    }
+   },
+   "volumes": {
+    "am": {
+     "SB": {
+      "L": 282,
+      "T": 547,
+      "R": 128
+     },
+     "WB": {
+      "L": 119,
+      "T": 369,
+      "R": 240
+     },
+     "NB": {
+      "L": 83,
+      "T": 296,
+      "R": 97
+     },
+     "EB": {
+      "L": 100,
+      "T": 241,
+      "R": 103
+     }
+    },
+    "pm": {
+     "SB": {
+      "L": 455,
+      "T": 306,
+      "R": 143
+     },
+     "WB": {
+      "L": 93,
+      "T": 358,
+      "R": 273
+     },
+     "NB": {
+      "L": 89,
+      "T": 694,
+      "R": 191
+     },
+     "EB": {
+      "L": 159,
+      "T": 596,
       "R": 67
      }
     }

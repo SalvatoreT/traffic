@@ -1,0 +1,137 @@
+{
+ "_note": "NOT COUNTS: weekday peak-hour turning-movement volumes that Fehr & Peers estimated from StreetLight Data (fall 2019) for a diversion check, because manual counts could not be taken during the pandemic [CCA-Transport2020]. Rounded to 10 veh/h. Movements keep the Synchro labels of the source worksheets (approach direction as Synchro draws it, then L, T or R), which need not match compass bearings. The demand build does not read this file; it is kept for reading checks only.",
+ "source": {
+  "citation": "[CCA-Transport2020]",
+  "document": "California College of the Arts Oakland Campus Project, Non-CEQA Elements (Fehr & Peers, December 21, 2020), Synchro 10 HCM worksheets 'Existing No Project AM Peak' and 'PM Peak', dated 09/15/2020",
+  "method": "Memo p. 23: 'Intersection movement counts were collected using StreetLight Data, with data from Fall 2019 being used as the basis of the counts (current manual turning movement counts were not collected due to the on-going Covid-19 pandemic).'"
+ },
+ "intersections": [
+  {
+   "id": "broadway-terrace-thomas",
+   "label": "Broadway Terrace and Thomas Ave",
+   "control": "two-way stop (Thomas Ave stops)",
+   "volumes": {
+    "am": {
+     "EBL": 30,
+     "EBT": 140,
+     "WBT": 460,
+     "WBR": 10,
+     "SBL": 10,
+     "SBR": 40
+    },
+    "pm": {
+     "EBL": 30,
+     "EBT": 530,
+     "WBT": 160,
+     "WBR": 10,
+     "SBL": 10,
+     "SBR": 20
+    }
+   }
+  },
+  {
+   "id": "thomas-monroe",
+   "label": "Thomas Ave and Monroe Ave",
+   "control": "two-way stop (NB stops)",
+   "volumes": {
+    "am": {
+     "EBT": 60,
+     "EBR": 40,
+     "WBL": 10,
+     "WBT": 110,
+     "NBL": 20,
+     "NBR": 20
+    },
+    "pm": {
+     "EBT": 180,
+     "EBR": 20,
+     "WBL": 10,
+     "WBT": 90,
+     "NBL": 30,
+     "NBR": 10
+    }
+   }
+  },
+  {
+   "id": "broadway-manila-monroe",
+   "label": "Broadway, Manila Ave and Monroe Ave",
+   "control": "signal",
+   "volumes": {
+    "am": {
+     "EBL": 80,
+     "EBT": 40,
+     "EBR": 30,
+     "WBL": 60,
+     "WBT": 40,
+     "WBR": 30,
+     "NBL": 60,
+     "NBT": 250,
+     "NBR": 10,
+     "SBL": 50,
+     "SBT": 630,
+     "SBR": 60
+    },
+    "pm": {
+     "EBL": 160,
+     "EBT": 40,
+     "EBR": 20,
+     "WBL": 30,
+     "WBT": 80,
+     "WBR": 10,
+     "NBL": 10,
+     "NBT": 630,
+     "NBR": 10,
+     "SBL": 150,
+     "SBT": 380,
+     "SBR": 70
+    }
+   }
+  },
+  {
+   "id": "bryant-manila",
+   "label": "Bryant Ave and Manila Ave",
+   "control": "two-way stop (NB stops)",
+   "volumes": {
+    "am": {
+     "EBT": 80,
+     "EBR": 10,
+     "WBL": 40,
+     "WBT": 120,
+     "NBL": 10,
+     "NBR": 70
+    },
+    "pm": {
+     "EBT": 150,
+     "EBR": 10,
+     "WBL": 20,
+     "WBT": 140,
+     "NBL": 10,
+     "NBR": 70
+    }
+   }
+  },
+  {
+   "id": "college-bryant",
+   "label": "College Ave and Bryant Ave",
+   "control": "two-way stop (WB stops)",
+   "volumes": {
+    "am": {
+     "WBL": 30,
+     "WBR": 20,
+     "NBT": 280,
+     "NBR": 30,
+     "SBL": 50,
+     "SBT": 330
+    },
+    "pm": {
+     "WBL": 10,
+     "WBR": 20,
+     "NBT": 420,
+     "NBR": 40,
+     "SBL": 40,
+     "SBT": 340
+    }
+   }
+  }
+ ]
+}

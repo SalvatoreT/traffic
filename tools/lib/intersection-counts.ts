@@ -106,6 +106,17 @@ function junctionMovement(net: IxNet, nodes: Map<number, { x: number; y: number 
   return paths.length === 1 ? { kind: 'path', first: first.id, last: last.id, links: paths[0], junction: true } : null;
 }
 
+/** A slip link belongs to a leg only when its far end reaches another leg of the same count: an inbound slip ends on a node of another leg's exit links, an outbound slip starts on a node of another leg's approach links. At split junctions a nearby slip of a neighboring junction would otherwise be counted on the leg. */
+export function keepReachingSlips(legs: Record<string, IxLegLinks>, linkOf: Map<number, IxNet['links'][number]>): Record<string, IxLegLinks> {
+  const nodesOf = (ids: number[]) => new Set(ids.flatMap((id) => [linkOf.get(id)!.from, linkOf.get(id)!.to]));
+  return Object.fromEntries(Object.entries(legs).map(([k, m]) => {
+    const others = Object.entries(legs).filter(([o]) => o !== k).map(([, x]) => x);
+    const exits = nodesOf(others.flatMap((x) => x.outBase)), approaches = nodesOf(others.flatMap((x) => x.inBase));
+    const inSlip = m.inSlip.filter((id) => exits.has(linkOf.get(id)!.to)), outSlip = m.outSlip.filter((id) => approaches.has(linkOf.get(id)!.from));
+    return [k, { ...m, inSlip, outSlip, in: [...m.inBase, ...inSlip], out: [...m.outBase, ...outSlip] }];
+  }));
+}
+
 /** Count stations of every counted intersection. Periods without a count get no target; midday may take the PM count times `middayFactor` at reduced weight (ASSUMPTION). */
 export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, toXY: (lat: number, lon: number) => [number, number], middayFactor: number | null): { stations: IxStation[]; report: IxReport } {
   const nodes = new Map(net.nodes.map((n) => [n.id, n]));
@@ -115,7 +126,7 @@ export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, to
   const mid = cfg.middayFromPm && middayFactor !== null ? cfg.periods.midday : undefined;
   for (const c of file.intersections) {
     const p = toXY(c.lat, c.lon);
-    const legs = Object.fromEntries(Object.entries(c.legs).map(([k, leg]) => [k, mapLeg(leg!, p, net, nodes, cfg)])) as Record<string, IxLegLinks>;
+    const legs = keepReachingSlips(Object.fromEntries(Object.entries(c.legs).map(([k, leg]) => [k, mapLeg(leg!, p, net, nodes, cfg)])) as Record<string, IxLegLinks>, linkOf);
     const src = file.sources[c.source];
     const corridor = `intersection count ${c.id}`;
     const year = /^(\d{4})-/.test(c.date) ? Number(c.date.slice(0, 4)) : null;
