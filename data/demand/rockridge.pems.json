@@ -1,0 +1,42 @@
+{
+ "area": "rockridge",
+ "demandConfig": "data/demand/rockridge.config.json",
+ "_note": "PeMS detector volumes (change add-pems-detector-volumes). Read by tools/pems.ts only; kept out of the demand config because the demand build and the membership evidence hash that file. Files are downloaded by hand from the Caltrans PeMS Data Clearinghouse [CaltransPeMS]. ASSUMPTION: minObservedPct 70, minDays 10 and matchM 150 are not from a source. months [] reads every station-hour file in dir.",
+ "dir": "data/demand/raw/pems",
+ "out": "data/demand/raw/pems-rockridge.json",
+ "report": "data/demand/raw/pems-rockridge.md",
+ "routes": [
+  24,
+  13
+ ],
+ "laneTypes": [
+  "OR",
+  "FR",
+  "ML"
+ ],
+ "padDeg": 0.01,
+ "periodHours": {
+  "am_peak": [
+   7,
+   8
+  ],
+  "midday": [
+   11,
+   12
+  ],
+  "pm_peak": [
+   16,
+   17
+  ]
+ },
+ "weekdays": [
+  2,
+  3,
+  4
+ ],
+ "minObservedPct": 70,
+ "minDays": 10,
+ "matchM": 150,
+ "months": [],
+ "excludeDates": []
+}

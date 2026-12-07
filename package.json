@@ -13,6 +13,7 @@
     "cf-typegen": "wrangler types",
     "data": "tsx tools/import-osm.ts && tsx tools/build-demand.ts && tsx tools/build-demand.ts --view training && tsx tools/build-assumptions.ts",
     "data:split": "tsx tools/build-demand.ts --freeze-split",
+    "data:pems": "tsx tools/pems.ts",
     "data:cv": "tsx tools/build-demand.ts --view training",
     "data:assumptions": "tsx tools/build-assumptions.ts",
     "data:cordon": "tsx tools/cordon-prior.ts",

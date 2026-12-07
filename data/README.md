@@ -13,6 +13,7 @@ and generated study-area files live in the Cloudflare R2 bucket `traffic-data`:
 
 - `npm run data:fetch`: download source data from its origins (Overpass, Oakland open data, Census)
 - `npm run data`: regenerate `public/data/*` from the local source files, in order: network (`import-osm`), then demand (`build-demand`), which reads the network
+- `npm run data:pems`: convert PeMS detector files into hourly volumes per demand period (`data/demand/README.md`). Someone with a free PeMS account downloads them from the Data Clearinghouse (District 4: station metadata and `station_hour` for the chosen months, for example March to May 2024 to match the Alameda CTC monitoring) into `data/demand/raw/pems/`; the site needs a login, so the tool never fetches them
 - `npm run data:push`: upload sources and generated files to R2 and update `data/manifest.json`
   (needs `wrangler login`)
 - `npm run data:pull`: download everything listed in `data/manifest.json` from R2
