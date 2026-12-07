@@ -50,6 +50,17 @@ describe('published intersection counts', () => {
     expect(stations.filter((s) => s.feature && s.id.startsWith('ix oak-fig')).length).toBe(3);
     expect(report.intersections).toBe(2);
   });
+  it('counts a shared link once when two counts of one source give it the same volumes', () => {
+    const f = file();
+    f.intersections[1].volumes = { pm: { NB: { R: 335 } } };
+    const { stations, report } = intersectionStations(f, net, cfg, toXY, 0.6);
+    expect(stations.some((s) => s.id === 'ix ramp E leaving')).toBe(false);
+    expect(stations.find((s) => s.id === 'ix oak-fig W entering')!.links).toEqual([8]);
+    expect(report.notes.some((n) => n.includes('ix oak-fig W entering') && n.includes('counted once'))).toBe(true);
+    const g = file();
+    g.intersections[1].volumes = { pm: { NB: { R: 336 } } };
+    expect(intersectionStations(g, net, cfg, toXY, 0.6).stations.some((s) => s.id === 'ix ramp E leaving')).toBe(true);
+  });
   it('marks a counted ramp leg so it can replace the ramp ADT station', () => {
     const { stations, report } = intersectionStations(file(), net, cfg, toXY, null);
     const r = stations.find((s) => s.id === 'ix ramp S entering')!;

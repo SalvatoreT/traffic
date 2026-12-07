@@ -13,6 +13,17 @@ For a counted intersection leg, an unnamed one-way link that leaves the leg's st
 
 ## ADDED Requirements
 
+### Requirement: A link two counts share is one station when the source gives it one volume
+When two leg stations of one source sit on the same links and carry the same target in every period, the build SHALL keep the first and drop the second, with a note in the fit report. Stations with different volumes SHALL both stay.
+
+#### Scenario: Balanced corridor figure
+- **WHEN** a figure shows the same northbound volume leaving one intersection and entering the next on the one link between them
+- **THEN** the fit has one station on that link, and the split cannot hold one copy while the fit uses the other
+
+#### Scenario: Two counting days
+- **WHEN** two counts of one link from the same report differ
+- **THEN** both stations stay
+
 ### Requirement: Model-estimated turning movements stay out of the fit
 Turning movements that a source estimates from location data or a model, not from a count, SHALL NOT enter the fit as count stations. They SHALL be kept in a separate file that labels them as estimates and names their source.
 

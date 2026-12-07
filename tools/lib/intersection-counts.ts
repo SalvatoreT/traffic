@@ -117,6 +117,9 @@ export function keepReachingSlips(legs: Record<string, IxLegLinks>, linkOf: Map<
   }));
 }
 
+const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
+const sameTarget = (a: Record<string, number>, b: Record<string, number>) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
+
 /** Count stations of every counted intersection. Periods without a count get no target; midday may take the PM count times `middayFactor` at reduced weight (ASSUMPTION). */
 export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, toXY: (lat: number, lon: number) => [number, number], middayFactor: number | null): { stations: IxStation[]; report: IxReport } {
   const nodes = new Map(net.nodes.map((n) => [n.id, n]));
@@ -164,6 +167,8 @@ export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, to
         const ramp = !!leg!.ramp;
         // Slip lanes cross the counted leg at the opposite end from its main links.
         const detectors: DetectorEnd[] = dir === 'entering' ? ls.map((l) => m.inSlip.includes(l) ? 'start' : 'stop') : ls.map((l) => m.outSlip.includes(l) ? 'stop' : 'start');
+        const twin = stations.find((q) => q.source === c.source && !q.feature && sameSet(q.links, ls) && sameTarget(q.target, withMid(vol)));
+        if (twin) { rep.notes.push(`intersection count ${c.id}: the ${k} leg ${dir} is ${twin.id} (same links and volumes in the source), counted once`); used = true; continue; }
         stations.push({
           id: `ix ${c.id} ${k} ${dir}`, label: `${c.label}, ${ramp ? 'ramp' : leg!.street} (${k} leg) ${dir}`, basis, corridor, links: ls, detectors, target: withMid(vol), derived: mid && vol[cfg.periods.pm] ? [mid] : undefined,
           weight: ramp ? cfg.rampWeight : cfg.weight, weightByPeriod: wMid(ramp ? cfg.rampWeight : cfg.weight), tolPct: cfg.tolerancePct, rampLinks: ramp ? ls : undefined, source: c.source, year,
