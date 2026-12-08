@@ -158,11 +158,19 @@ The assessment SHALL score the count stations on the simulator's flows in two gr
 - **THEN** it has a table with one row per counted block of Colby Street and Hillegass Avenue, with counted, modeled, ratio, GEH and whether the block was held out
 
 ### Requirement: Observed arterial travel times in the assessment
-The targets file MAY list arterial segments by street and the two cross streets, with their published length and observed peak-period speeds by year. For each listed segment the assessment SHALL report the free-flow time, the simulated time (free-flow time plus the mean delay per vehicle on each link, seed mean with its interval, scaled to the published length), the observed speeds and whether the simulated time lies inside the range of the observed years.
+A travel-time file of the area (`data/calibration/<area>.travel-times.json`, read only by the assessment) MAY list arterial segments by street and the two cross streets, with their published length and observed peak-period speeds by year; a segment MAY list any number of years. For each listed segment the assessment SHALL report the free-flow time, the simulated time (free-flow time plus the mean delay per vehicle on each link, seed mean with its interval, scaled to the published length), the observed speeds and whether the simulated time lies inside the range of the observed years. Neither the demand build nor the membership loop SHALL read the travel-time file.
 
 #### Scenario: Telegraph Avenue
-- **WHEN** the targets file lists Telegraph Avenue from 51st Street to Russell Street with four observed PM speeds
-- **THEN** the PM section of the assessment has a row with the simulated seconds and speed, the four observed speeds and yes or no for the range
+- **WHEN** the travel-time file lists Telegraph Avenue from 51st Street to Russell Street with six observed PM speeds
+- **THEN** the PM section of the assessment has a row with the simulated seconds and speed, the six observed speeds and yes or no for the range
+
+#### Scenario: Segment with two observed years
+- **WHEN** the travel-time file lists Ashby Avenue from Telegraph Avenue to College Avenue with PM speeds for 2022 and 2024 only
+- **THEN** the row's observed range runs between the times of those two speeds
+
+#### Scenario: Editing travel times leaves the fit evidence valid
+- **WHEN** a speed is added to the travel-time file
+- **THEN** the membership evidence and the run manifests still match and the demand builds without a new membership loop
 
 ### Requirement: Through cars on the counted blocks
 The calibration report SHALL keep observed block volumes and freeway shares separate from simulated unique vehicles using any part of the corridor. When an observation counts vehicles traveling a whole street in one direction, the model SHALL count continuous traversals in that direction between the recorded endpoints. Counts of vehicles ending along a street and summaries across blocks SHALL NOT supply an upper bound on unique users of a corridor. For each select-link target that lists `observedVehPerHour` for the period and a freeway share, `throughCheck` in the report JSON SHALL give the observed volume, the observed freeway share, the observed freeway-end trips (their product), the modeled through cars per hour (neither trip end in the study area) and the modeled trips per hour with a freeway end. When the target also lists `wholeStreetVehPerHour`, the through-car section SHALL give an observed through range from that value up to the block volume less `endAlongVehPerHour`. A whole-street count that is a target of the demand fit SHALL be marked fitted (`fitted: true`).

@@ -89,6 +89,58 @@ Claremont Ave: checked end to end. OSM lanes (3 with one forward and one backwar
 
 Ramp junctions: after joining all four SR-24 terminals are single signalized nodes (Aileen/Telegraph and Clifton/Claremont off-ramps, Hudson/Claremont and 56th/Telegraph on-ramps) with 2-lane ramp approaches at 35 mph. Mean discharge in the PM peak (seeds 1 to 3, measured before the third round): Aileen off-ramp 584 veh/h (offered 656), Clifton off-ramp 914 veh/h (offered about 1,025), on-ramps 783 and 555 veh/h. That is 290 to 460 veh/h per lane averaged over the hour; the signal gives the ramp 30 to 45% of the cycle and the shortfall is downstream spill-back on Claremont and Telegraph, not the ramp signal itself. Before the third round the remaining gridlock removals were mostly vehicles queued on the 4-lane freeway stub behind the single-lane Clifton off-ramp (26 of about 45 removals over six seeds at scale 0.3). The third round checked the ramp lanes against OSM: the off-ramps are tagged one lane for most of their length and two lanes (turn lanes left | left;through;right at Clifton, left | right at Aileen) on the final way before the signal, and the importer keeps that per segment (a test covers it), so no lane count is lost. After step M the stub accounts for about one removal per run.
 
+## Fifty-seventh round: the 2019 Broadway counts (fails the keep rule, not adopted) (2026-12-07)
+
+The project lead asked for more traffic data and picked three sources: Alameda CTC arterial speeds for 2022 and 2024 (change add-actc-2024-arterial-speeds, a travel-time check only), Caltrans PeMS detector volumes on SR-24 (change add-pems-detector-volumes, a converter that waits for the downloaded files), and the 2019 turning counts at five Broadway intersections from the California College of the Arts campus memo [CCA-Transport2020] (change add-cca-broadway-counts). Only the Broadway counts reach the fit, so this round refitted the demand with them on the round 56 simulator and settings.
+
+### What changed in the inputs
+
+- Five intersections on Broadway, from Broadway Terrace to 51st St/Pleasant Valley Ave, AM and PM peak hours, counted Tuesday 2019-01-29. Each intersection is a corridor of its own in the split. At 7 years old they keep full weight but count as older counts, and the station rule judges only counts from the last 5 years, so the judged population is the one round 56 was judged on.
+- A slip link joins a leg only when its far end reaches another leg of the same count, and a link that two counts of one source share is one station when both give it the same volumes (the north legs of Clifton St and Coronado). The 14 earlier intersections map to the same stations.
+- The split was re-frozen: 359 groups over 377 stations, 88 groups (98 stations) held out. No existing group changed sides.
+
+### Run
+
+Cloud container, four cores, 2026-12-07, fingerprint 3142ff3a8f8d129d7e2735334196b44f (the laptop was not used). The membership loop ran its cap of eight passes in about 82 minutes without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 4.05 / 2.87 | 2.80 / 2.47 | 2.30 / 2.08 | 1.99 / 1.85 | 1.94 / 1.70 | 1.87 / 1.61 | 1.54 / 1.45 |
+| Shipped AM | 3.67 / 2.72 | 2.85 / 2.16 | 2.00 / 1.77 | 1.43 / 1.65 | 1.61 / 1.58 | 1.52 / 1.56 | 1.45 / 1.47 |
+| Training PM | 4.00 / 2.98 | 2.04 / 2.43 | 1.99 / 2.13 | 1.82 / 1.90 | 1.73 / 1.70 | 1.87 / 1.59 | 1.57 / 1.57 |
+| Training AM | 3.37 / 2.40 | 2.40 / 1.93 | 1.79 / 1.72 | 1.57 / 1.62 | 1.37 / 1.54 | 1.47 / 1.50 | 0.98 / 1.41 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 81 82 84 86 86 86 87 85 of 89; shipped AM 73 72 72 70 71 72 70 71 of 77; held out PM 13 15 15 15 15 15 16 15 of 18; held out AM 16 17 17 17 17 17 17 17 of 19. Shipped demand ddfb50b636f9bd17, cross-validation demand 7a0728c92dd6db97, membership f542a94f03de395a and 5922619ccef37c3b. Validation 67 of 74, unchanged.
+
+### Keep rule, ten seeds
+
+Baseline: the published round 56 demand (83b9ed27ae867ad3) with the cross-validation demand rebuilt in this container (924b3e8167b2), on the round 56 split.
+
+| Line | Seeds 1-10 | Seeds 11-20 |
+| --- | --- | --- |
+| PM recent fitted | 83 to 84 of 89 | 81 to 86 of 89 |
+| PM recent held out | 16 to 15 of 18 | 15 to 15 of 18 |
+| AM recent fitted | 72 to 70 of 77 | 70 to 71 of 77 |
+| AM recent held out | 17 to 17 of 19 | 17 to 17 of 19 |
+| D5 headline shares (PM) | 4 of 4, mean error 2.7 to 4.4 | 4 of 4, 2.9 to 4.9 |
+| Whole-street traversals | 8 of 8 | 8 of 8 |
+
+D16 holds in every period on both sets. The rule fails: PM held out falls on seeds 1 to 10, to 83%, below the 85% station rule, so PM would lose its calibrated status on the published seeds. AM fitted falls on seeds 1 to 10, and the headline-share error rises on both sets (Colby St SB to the freeway 45.8 to 50.3, observed 45; Hillegass Ave NB from the freeway 46.3 to 51.7 on seeds 11 to 20, observed 47). No held-out line is higher on both sets. The new held-out miss is 60th St EB between Howell St and Canning St (counted 23, 63 on the cross-validation demand), far from Broadway.
+
+The Broadway stations themselves, within GEH 5 on seeds 1 to 10: AM 18 of 19 fitted and 8 of 9 held out, PM 10 of 19 and 8 of 9. Clifton St east of Broadway (node 990) ends one block past Broadway in the network, and no trip in the round 56 demand starts or ends there. In the AM both of its legs read 0 on all ten seeds, against 45 and 68 veh/h counted. In the PM the model carries about 60% of the count on the Broadway approaches at College Ave (232 against 388 eastbound into the south leg, 165 against 272 northbound into the west leg) and 376 against 599 leaving Broadway Terrace on the north leg. The new ACTC segments on the round 56 demand point the same way: in the PM, College Ave between Broadway and Miles Ave and Broadway northbound between College Ave and SR-24 are faster than observed (145 s against 149 to 168 s; 162 s against 173 to 180 s), while in the AM both are slower.
+
+### Verdict
+
+Not adopted (project lead, 2026-12-07). Round 56 stays published. The Broadway counts stay in the count file with `"fit": false` on their source, so the build leaves them out and the inputs are round 56's again: stations c9db41c930ac, split be72380b485e (round 56's file; a re-freeze gives the same groups but a newer explanatory sentence), shipped demand 83b9ed27ae867ad3, cross-validation demand 924b3e8167b2. The lead then had the round 56 assessment republished with the ACTC table on that cross-validation demand. Its judged lines match round 56 (PM 83 of 89 and 16 of 18, AM 72 of 77 and 17 of 19, headline error 2.7). Figures scored on the cross-validation runs move slightly against the laptop's 347ce759f34a (older PM held out 15 of 29 instead of 14), and the area caveat still quotes the December 1 figures. Nothing in the data bucket changed: the noise file is byte for byte the live one.
+
+### Next
+
+- Before the Broadway counts return to the fit: give Clifton St east of Broadway trip ends (the campus and the homes behind it) or leave its legs out, and find why Broadway near College Ave runs light and fast in the PM.
+- Remove the unread `travelTimes` block from `rockridge.targets.json` before the next membership loop starts (the loop's evidence hashes the file).
+- The loop's stop rule again did not fire at 1.25.
+
+Evidence: `openspec/changes/archive/2026-12-08-add-cca-broadway-counts/evidence/` (the loop report, the dry run, and the four assessments: baseline and candidate on both seed sets).
+
 ## Fifty-sixth round: the external audit's fixes, a new fit on the fixed simulator, and the calibrated status (adopted and published 2026-12-01)
 
 An external audit of the code (2026-11-30) listed bugs in the simulator, the demand pipeline and the app, plus speedups. The project lead asked for every finding to be checked and the confirmed ones fixed, then for a full round and a publish. Six validators checked the findings against the code. Confirmed bugs were fixed in six changes, and seven speedup changes that leave every result bit for bit the same were merged after them. The simulator changed, so every published file was stale, and this round rebuilt the model and the published set on the fixed code. It ends the stop of 2026-11-21 ("Stopping point" in round 55): that stop was for tuning rounds, and this round was ordered because the model's code changed.

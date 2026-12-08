@@ -9,4 +9,4 @@
 
 - [x] 2.1 Rebuild the cross-validation demand and check its hash against the published one (cloud rebuild 924b3e8167b2, published 347ce759f34a: one PM station differs by 1 veh/h, so the published set is not refreshed on its own)
 - [x] 2.2 Two-seed diagnostic (`--diagnostic --suffix actc-check`, PM and AM): the table lists all 15 segments with their observed years
-- [ ] 2.3 The published table is refreshed by the ten-seed assessment of the next calibration round (change add-cca-broadway-counts); then run the tests and archive
+- [x] 2.3 Round 57 (change add-cca-broadway-counts) was not adopted, so the round 56 assessment was republished with the table on 2026-12-07 (project lead), on this container's rebuild of the cross-validation demand (924b3e8167b2); then run the tests and archive

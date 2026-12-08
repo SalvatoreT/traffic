@@ -30,3 +30,10 @@ Turning movements that a source estimates from location data or a model, not fro
 #### Scenario: Estimates in a traffic memo
 - **WHEN** a memo gives turning movements from a location-data vendor because manual counts were not taken
 - **THEN** the values go in the estimates file and no demand build reads them
+
+### Requirement: A count source can be held out of the fit
+A source record in the intersection count file MAY set `fit` to false. The build SHALL then make no station from any intersection of that source, in either view, and the fit report SHALL name each intersection left out. A source without the field SHALL be fitted as before.
+
+#### Scenario: Counts kept after a failed round
+- **WHEN** a round that fitted a new source is not adopted and the source record is marked `"fit": false`
+- **THEN** the stations file is the one the adopted round was built from, and the fit report lists the source's intersections as held out of the fit
