@@ -17,7 +17,9 @@
    "citation": "[CCA-Transport2020]",
    "document": "California College of the Arts Oakland Campus Project, Non-CEQA Elements, draft memorandum by Fehr & Peers to Urban Planning Partners, December 21, 2020 (WC19-3574), Attachment I of the City of Oakland Planning Commission case file PLN20141 / ER19003 (5212 Broadway): Figure 3, Existing Conditions Peak Hour Intersection Traffic Volumes, from multimodal counts on Tuesday 2019-01-29",
    "url": "https://www.oaklandca.gov/files/assets/city/v/1/public-meetings/planning-commission/2024/item-1-attachment-i-cca-at-5212-broadway-case-file-pln20141-pln20141pudf-01.-er19003-nonceqa-transportation-10.16.2024.pdf",
-   "counts": "Peak-hour volumes as Figure 3 shows them (AM and PM; the memo does not name the peak hours). They balance exactly between adjacent intersections along Broadway in both periods, so the consultant smoothed them along the corridor. The project driveway on Clifton St (intersection 6) is not used. The memo's StreetLight-based estimates at five other intersections are not counts and are kept apart in rockridge.intersection-estimates.json."
+   "counts": "Peak-hour volumes as Figure 3 shows them (AM and PM; the memo does not name the peak hours). They balance exactly between adjacent intersections along Broadway in both periods, so the consultant smoothed them along the corridor. The project driveway on Clifton St (intersection 6) is not used. The memo's StreetLight-based estimates at five other intersections are not counts and are kept apart in rockridge.intersection-estimates.json.",
+   "fit": false,
+   "fitNote": "Held out of the fit since 2026-12-07. Calibration round 57 fitted these counts and failed the keep rule (data/calibration/rockridge.record.md), so the project lead kept round 56. In the network, Clifton Street east of Broadway ends one block past Broadway with no trip ends in the round 56 demand, and in the AM its legs carried no cars. The Broadway approaches at College Avenue and Broadway Terrace carried about 60% of the counted PM volume. A later round fixes both before these counts go back into the fit."
   }
  },
  "intersections": [

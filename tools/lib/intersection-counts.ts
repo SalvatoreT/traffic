@@ -12,7 +12,7 @@ export interface IxCount {
   volumes: Record<string, Partial<Record<'SB' | 'WB' | 'NB' | 'EB', IxTurns>>>;
   note?: string;
 }
-export interface IxFile { sources: Record<string, { citation: string; document: string; url: string; counts: string }>; intersections: IxCount[] }
+export interface IxFile { sources: Record<string, { citation: string; document: string; url: string; counts: string; fit?: boolean; fitNote?: string }>; intersections: IxCount[] }
 export interface IxConfig {
   file: string; periods: Record<string, string>; weight: number; rampWeight: number; movementWeight: number; minMovementVeh: number; tolerancePct: number;
   nodeMaxM: number; bearingTolDeg: number; middayFromPm?: boolean; middayWeightFactor?: number; freewayClass: string;
@@ -128,6 +128,7 @@ export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, to
   const rep: IxReport = { intersections: 0, legs: 0, movements: 0, ramps: 0, notes: [] };
   const mid = cfg.middayFromPm && middayFactor !== null ? cfg.periods.midday : undefined;
   for (const c of file.intersections) {
+    if (file.sources[c.source]?.fit === false) { rep.notes.push(`intersection count ${c.id}: its source ${c.source} is held out of the fit`); continue; }
     const p = toXY(c.lat, c.lon);
     const legs = keepReachingSlips(Object.fromEntries(Object.entries(c.legs).map(([k, leg]) => [k, mapLeg(leg!, p, net, nodes, cfg)])) as Record<string, IxLegLinks>, linkOf);
     const src = file.sources[c.source];

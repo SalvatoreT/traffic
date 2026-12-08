@@ -61,6 +61,14 @@ describe('published intersection counts', () => {
     g.intersections[1].volumes = { pm: { NB: { R: 336 } } };
     expect(intersectionStations(g, net, cfg, toXY, 0.6).stations.some((s) => s.id === 'ix ramp E leaving')).toBe(true);
   });
+  it('leaves out the intersections of a source held out of the fit', () => {
+    const f = file();
+    f.sources.doc.fit = false;
+    const { stations, report } = intersectionStations(f, net, cfg, toXY, 0.6);
+    expect(stations).toEqual([]);
+    expect(report.intersections).toBe(0);
+    expect(report.notes.filter((n) => n.includes('held out of the fit')).length).toBe(2);
+  });
   it('marks a counted ramp leg so it can replace the ramp ADT station', () => {
     const { stations, report } = intersectionStations(file(), net, cfg, toXY, null);
     const r = stations.find((s) => s.id === 'ix ramp S entering')!;
