@@ -74,7 +74,7 @@ export function buildMockProposals(network: Network, computed: { networkHash: st
   };
   const tweak = (ivs: Intervention[], differs: string[], cut: number): Tweak => ({
     link: encodeScenario(network, ivs, { area: network.id }), differs, why: 'same-places', origin: { kind: 'search' },
-    ...(variant === 'legacy' ? {} : { cutThrough: { baselineVehPerHour: 118, scenarioVehPerHour: +(118 * (1 + cut / 100)).toFixed(1), changePct: cut, role: 'selection', seeds: SEEDS } }),
+    ...(variant === 'legacy' ? {} : { cutThrough: { baselineVehPerHour: 118, scenarioVehPerHour: +(118 * (1 + cut / 100)).toFixed(1), changePct: cut, role: 'selection', seeds: SEEDS }, largestRiseVehPerHour: 37, residentsDetour: { secondsPerTrip: 1.3 } }),
   });
   const stale = variant === 'stale', legacy = variant === 'legacy';
   const { simulator, ...inputs } = computed;

@@ -65,7 +65,8 @@ pub fn check_links(study: &Study, p: &Params, links: &[String], subsets: bool, s
     let finals: Vec<Final> = recheck(&ctx, &sets);
     for (set, f) in sets.iter().zip(&finals) {
         println!("\nrecheck of {} intervention(s): {}", set.len(), match &f.reject { Some(w) => format!("REJECTED, {w}"), None => "no rejection".into() });
-        println!("  through cars an hour, mean of periods: {:.1} -> {:.1} ({:+.1}%); score {:+.1}; ranking penalty {:.0} on {}", f.base_vph, f.scen_vph, -f.reduction_pct, f.score, f.harm, study.idx.blocks[study.harm_blocks[f.worst]].label);
+        let penalty = if f.harm > 0.0 { format!("{:.0} on {}", f.harm, study.idx.blocks[study.harm_blocks[f.worst]].label) } else { "0 (no block's all-traffic increase passes its noise band)".into() };
+        println!("  through cars an hour, mean of periods: {:.1} -> {:.1} ({:+.1}%); score {:+.1}; ranking penalty {penalty}", f.base_vph, f.scen_vph, -f.reduction_pct, f.score);
         println!(
             "  block with the largest through-car increase: {} ({:+.0}; {}), {} block(s) with a resolved increase, {} past the noise band",
             study.idx.blocks[study.harm_blocks[f.through.worst]].label,
@@ -79,7 +80,17 @@ pub fn check_links(study: &Study, p: &Params, links: &[String], subsets: bool, s
         let c = &f.detour_coverage;
         println!("  Resident elapsed time through the {}-minute cutoff was {elapsed}. Unfinished requests numbered {} of {} at baseline and {} of {} with the package.", p.minutes, c.baseline_unfinished, c.baseline_requests, c.scenario_unfinished, c.scenario_requests);
         for (name, r) in p.periods.iter().zip(&f.by_period) {
-            println!("  {name}: through {:.0} -> {:.0} ({:+.1}%); all-traffic block with the largest increase {} {:.0} -> {:.0}", r.base_through, r.scen_through, r.cut_pct, study.idx.blocks[study.harm_blocks[r.worst]].label, r.block_base, r.block_scen);
+            let penalty = r.penalty_block.map_or_else(|| "no block past its noise band".into(), |b| format!("penalty {:.0} on {}", r.penalty, study.idx.blocks[study.harm_blocks[b]].label));
+            println!(
+                "  {name}: through {:.0} -> {:.0} ({:+.1}%); all-traffic block with the largest increase {} {:.0} -> {:.0} ({}); {penalty}",
+                r.base_through,
+                r.scen_through,
+                r.cut_pct,
+                study.idx.blocks[study.harm_blocks[r.worst]].label,
+                r.block_base,
+                r.block_scen,
+                super::report::interval_phrase(&r.block_effect)
+            );
         }
         if subsets && set.len() > 1 {
             let mut all: Vec<Vec<u16>> = Vec::new();
@@ -94,10 +105,12 @@ pub fn check_links(study: &Study, p: &Params, links: &[String], subsets: bool, s
             for s in &all {
                 let e = &st.evals[st.cache[s]];
                 let names: Vec<String> = s.iter().map(|&i| format!("{}", set.iter().position(|&x| x == i).unwrap() + 1)).collect();
-                let worst = if e.inc.is_empty() { String::new() } else { study.idx.blocks[study.harm_blocks[e.worst]].label.clone() };
+                let label = |b: usize| study.idx.blocks[study.harm_blocks[b]].label.clone();
+                let harm = if e.harm > 0.0 { format!("harm {:.0} on {}", e.harm, label(e.worst)) } else { "harm 0 (none past its band)".into() };
+                let raw = (0..e.inc.len()).max_by(|&a, &b| e.inc[a].partial_cmp(&e.inc[b]).unwrap_or(std::cmp::Ordering::Equal).then(b.cmp(&a))).map_or_else(String::new, |b| format!(", largest all-car rise {:+.0} on {}", e.inc[b], label(b)));
                 match &e.reject {
                     Some(w) => println!("    [{}] REJECTED: {w}", names.join(",")),
-                    None => println!("    [{}] score {:+.1}, cut-through -{:.1}%, harm {:.0} on {}", names.join(","), e.score, e.reduction_pct, e.harm, worst),
+                    None => println!("    [{}] score {:+.1}, cut-through -{:.1}%, {harm}{raw}", names.join(","), e.score, e.reduction_pct),
                 }
             }
         }

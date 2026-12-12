@@ -39,6 +39,8 @@ export interface ThroughHarm {
 export interface Variant {
   link: string; differs: string[]; why?: string; origin?: { kind: string };
   cutThrough?: { baselineVehPerHour: number; scenarioVehPerHour: number; changePct: number; role?: string; seeds?: number[] };
+  largestRiseVehPerHour?: number;
+  residentsDetour?: { secondsPerTrip: number | null };
 }
 export interface ResidentsDetour {
   method?: 'requested-elapsed-to-cutoff';
@@ -304,7 +306,7 @@ export function staleInputs(computed: Pick<ProposalGroup['computed'], 'networkHa
 }
 
 /** The version of the reporting method this reader understands: the pairing, the interval and the selection rules. Written by the search as `computed.reportMethod`. */
-export const REPORT_METHOD = 'paired-t-4';
+export const REPORT_METHOD = 'paired-t-5';
 
 export type EvidenceState = 'current' | 'stale' | 'unverified';
 export interface EvidenceStatus {
@@ -653,6 +655,14 @@ export function largestAllCarRise(p: Pick<Proposal, 'byPeriod'>): number {
     if (d > m) m = d;
   }
   return m;
+}
+/** The two costs of a variant beside its through-car figure, as the option card words them; a part is left out when the file did not record it. */
+export function variantCostParts(v: Pick<Variant, 'largestRiseVehPerHour' | 'residentsDetour'>): string[] {
+  const parts: string[] = [];
+  if (typeof v.largestRiseVehPerHour === 'number' && Number.isFinite(v.largestRiseVehPerHour)) parts.push(`largest rise in all cars on one block ${signedNum(v.largestRiseVehPerHour, 'cars an hour', 0)}`);
+  const s = v.residentsDetour?.secondsPerTrip;
+  if (typeof s === 'number' && Number.isFinite(s)) parts.push(`resident detour ${signedNum(s, 's', 1)} per requested resident trip`);
+  return parts;
 }
 /** The published order: most through cars removed first; ties go to fewer changes, then the smaller largest all-car rise. Mirrors `order_options` in `explore/similar.rs`. */
 export function compareOptions(a: Proposal, b: Proposal): number {

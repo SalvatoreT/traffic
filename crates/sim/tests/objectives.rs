@@ -409,3 +409,167 @@ fn prior_package_does_not_block_a_new_package_with_resolvably_lower_detour_in_de
     let (picks, notes, _, _) = select_by_objectives(&f, &params(), 6);
     assert!(picks.iter().any(|pk| pk.idx == 2 && pk.objectives.contains(&Objective::LeastDetour)), "{notes:?}");
 }
+
+// ---------------------------------------------------------------- ranking review of 2026-12-12
+
+/// A finalist as the review's tables give it: summary values with no seed arrays, scored at the default harm weight.
+fn reviewed(set: &[u16], cut: f64, harm: f64, delay: f64) -> Final {
+    let p = params();
+    Final { harm, score: traffic_sim::explore::search::score(&p, cut, harm), closes: true, ..fin(set, cut, true, delay) }
+}
+
+fn tagged(picks: &[traffic_sim::explore::report::Pick], goal: Objective) -> Option<usize> {
+    picks.iter().find(|pk| pk.objectives.contains(&goal)).map(|pk| pk.idx)
+}
+
+fn only(goals: &[Objective]) -> Params {
+    Params { objectives: goals.to_vec(), ..params() }
+}
+
+#[test]
+fn a_variant_at_the_same_places_keeps_the_fewest_changes_tag_it_wins() {
+    use traffic_sim::explore::similar::{similar, Why};
+    // Finalists 24 (diverter, published before) and 69 (filter) of the December 7 report: 28.5% removed with penalty 24, 26.4% with 12.
+    let mut a = reviewed(&[1, 2], 28.5, 24.0, 2.1);
+    a.prior = true;
+    let b = Final { places: a.places.clone(), ..reviewed(&[2, 3], 26.4, 12.0, 0.3) };
+    let pair = [a, b];
+    assert_eq!(objective_winner(&pair, Objective::FewestChanges, &[0, 1]), Some(1));
+    let (picks, _, folds, _) = select_by_objectives(&pair, &params(), 6);
+    assert_eq!(tagged(&picks, Objective::FewestChanges), Some(1));
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(1), "one option carries both tags when the goals agree");
+    // The removal-only goal still prefers the diverter; its tag is left off because no listed option holds a ban, but it stays listed.
+    assert_eq!(objective_winner(&pair, Objective::MostRemovedNoTurnBans, &[0, 1]), Some(0));
+    assert!(picks.iter().any(|pk| pk.idx == 0) && folds.is_empty(), "{folds:?}");
+    // With a penalty gap inside the rise noise the two are near-duplicates, and the winner is still chosen first.
+    let close = [Final { harm: 21.0, score: 28.5 - 0.5 * 21.0, ..pair[0].clone() }, pair[1].clone()];
+    assert_eq!(similar(&close[0], &close[1]), Some(Why::Places));
+    let (picks, notes, folds, _) = select_by_objectives(&close, &only(&[Objective::MostRemoved, Objective::FewestChanges]), 6);
+    assert_eq!(picks.iter().map(|pk| (pk.idx, ids(pk))).collect::<Vec<_>>(), vec![(1, vec!["most-removed", "fewest-changes"])]);
+    assert_eq!(folds.iter().map(|f| (f.from, f.into, f.why.key())).collect::<Vec<_>>(), vec![(0, 1, "same-places")], "the variant link and reason are kept");
+    assert!(notes[0].starts_with("folded into finalist 2"), "{}", notes[0]);
+}
+
+#[test]
+fn two_goal_winners_stay_two_options_even_when_they_are_near_duplicates() {
+    let a = Final { places: vec!["x".into()], ..reviewed(&[1, 2], 28.5, 21.0, 2.1) };
+    let b = Final { places: vec!["x".into()], ..reviewed(&[2, 3], 26.4, 12.0, 0.3) };
+    // A weak ban package keeps a ban in the list, so the no-turn-bans tags stay on.
+    let ban = with_bans(reviewed(&[9], 5.0, 0.0, 0.0));
+    let (picks, _, folds, _) = select_by_objectives(&[a, b, ban], &params(), 6);
+    assert_eq!(tagged(&picks, Objective::MostRemovedNoTurnBans), Some(0));
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(1));
+    assert_eq!(tagged(&picks, Objective::FewestChanges), Some(1));
+    assert!(folds.iter().all(|f| f.from != 0 && f.from != 1), "{folds:?}");
+}
+
+#[test]
+fn a_one_change_variant_and_a_same_picture_package_do_not_hide_the_score_winner() {
+    use traffic_sim::explore::similar::{similar, Why};
+    let goals = only(&[Objective::MostRemoved, Objective::FewestChanges]);
+    // One change apart, neither beats the other on through cars: grouping first kept the earlier finalist, which scores lower.
+    let a = Final { places: vec!["a".into(), "b".into()], ..reviewed(&[1, 2], 27.0, 21.0, 1.0) };
+    let b = Final { places: vec!["a".into(), "c".into()], ..reviewed(&[1, 3], 26.4, 12.0, 1.0) };
+    assert_eq!(similar(&a, &b), Some(Why::OneChange));
+    let (picks, _, folds, _) = select_by_objectives(&[a, b], &goals, 6);
+    assert_eq!(tagged(&picks, Objective::FewestChanges), Some(1));
+    assert_eq!(folds.iter().map(|f| (f.from, f.into, f.why.key())).collect::<Vec<_>>(), vec![(0, 1, "one-change")]);
+    // Different places, the same through-car picture: the one that beats on through cars no longer hides the better score.
+    let a = Final { block_change: vec![-10.0, -5.0, 0.0], ..reviewed(&[1, 2, 3], 30.0, 21.0, 1.0) };
+    let b = Final { block_change: vec![-10.0, -5.5, 0.0], ..reviewed(&[4, 5, 6], 28.0, 12.0, 1.0) };
+    assert!(matches!(similar(&a, &b), Some(Why::Picture(_))));
+    let (picks, _, folds, _) = select_by_objectives(&[a, b], &only(&[Objective::MostRemoved]), 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(1));
+    assert_eq!(folds.iter().map(|f| (f.from, f.into, f.why.key())).collect::<Vec<_>>(), vec![(0, 1, "same-picture")]);
+}
+
+#[test]
+fn packages_that_trade_removal_for_a_clearly_smaller_rise_are_never_variants() {
+    use traffic_sim::explore::similar::similar;
+    // Same places and one change apart, but one removes more and the other's largest rise is lower by more than the floor.
+    let a = Final { places: vec!["x".into()], ..reviewed(&[1, 2], 28.5, 24.0, 2.1) };
+    let b = Final { places: vec!["x".into()], ..reviewed(&[1, 3], 28.0, 12.0, 0.3) };
+    assert!(similar(&a, &b).is_none());
+    let b = Final { harm: 15.0, ..b };
+    assert!(similar(&a, &b).is_some(), "a gap inside the noise is no tradeoff");
+}
+
+fn size_case(large_harm: f64, forced: bool) -> [Final; 2] {
+    let small = reviewed(&[1, 2, 3], 45.0, 20.0, 5.0);
+    let large = Final { forced, ..reviewed(&[4, 5, 6, 7], 44.0, large_harm, 1.0) };
+    [small, large]
+}
+
+#[test]
+fn a_strictly_better_score_with_a_lower_penalty_survives_both_size_checks() {
+    for forced in [false, true] {
+        for harm in [12.0, 10.0, 9.9] {
+            let pair = size_case(harm, forced);
+            assert_eq!(objective_winner(&pair, Objective::MostRemoved, &[0, 1]), Some(1));
+            let (picks, notes, _, _) = select_by_objectives(&pair, &params(), 6);
+            assert_eq!(tagged(&picks, Objective::MostRemoved), Some(1), "penalty {harm}, forced {forced}: {notes:?}");
+            // Publication order stays by through cars removed: the three-change package is listed first.
+            assert_eq!(picks.iter().map(|pk| pk.idx).collect::<Vec<_>>(), vec![0, 1], "penalty {harm}, forced {forced}");
+        }
+    }
+}
+
+#[test]
+fn a_dominated_package_a_tied_score_and_a_gain_inside_the_noise_still_go_to_the_smaller_package() {
+    // Only the score goal, so the larger package's lower detour does not list it for another goal.
+    let goals = only(&[Objective::MostRemoved]);
+    let (picks, notes, _, _) = select_by_objectives(&size_case(25.0, false), &goals, 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(0));
+    assert!(notes[1].starts_with("dominated by finalist 1"), "{}", notes[1]);
+    // 44 - 0.5 * 18 = 35 = 45 - 0.5 * 20: simplicity settles the tie.
+    let (picks, notes, _, _) = select_by_objectives(&size_case(18.0, false), &goals, 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(0));
+    assert!(notes[1].contains("simpler finalist 1"), "{}", notes[1]);
+    // A higher score built only from a through-car gain the comparison cannot resolve, at the same penalty, is noise.
+    let pair = [reviewed(&[1, 2, 3], 45.0, 20.0, 5.0), reviewed(&[4, 5, 6, 7], 45.5, 20.0, 5.0)];
+    let (picks, notes, _, _) = select_by_objectives(&pair, &goals, 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(0));
+    assert!(notes[1].contains("simpler finalist 1"), "{}", notes[1]);
+}
+
+#[test]
+fn the_churn_guard_yields_to_a_higher_score_with_a_lower_penalty_only() {
+    let [mut small, large] = size_case(12.0, false);
+    small.prior = true;
+    let (picks, notes, _, _) = select_by_objectives(&[small.clone(), large], &params(), 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(1), "{notes:?}");
+    // Same penalty and size, a through-car gain inside the floor: the published package stays.
+    let new = reviewed(&[4, 5, 6], 46.0, 20.0, 5.0);
+    let (picks, notes, _, _) = select_by_objectives(&[small, new], &params(), 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(0));
+    assert!(notes[1].contains("earlier search published"), "{}", notes[1]);
+}
+
+#[test]
+fn equal_costs_go_to_the_smaller_largest_rise() {
+    let a = with_rise(fin(&[1, 2], 30.0, true, 1.0), 40.0, Some(5.0));
+    let b = with_rise(fin(&[3, 4], 30.0, true, 1.0), 15.0, Some(5.0));
+    let pair = [a, b];
+    for goal in [Objective::MostRemoved, Objective::MostRemovedNoTurnBans, Objective::LeastDetour] {
+        assert_eq!(objective_winner(&pair, goal, &[0, 1]), Some(1), "{goal:?}");
+    }
+    let (picks, notes, _, _) = select_by_objectives(&pair, &only(&[Objective::MostRemoved]), 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(1));
+    assert!(notes[0].starts_with("dominated by finalist 2"), "{}", notes[0]);
+}
+
+#[test]
+fn a_package_that_trades_some_removal_for_a_clearly_smaller_rise_is_retained() {
+    // The Martin case: 31% removed with a +40.5 rise (paired half width 16.35) inside its band, against 30% with +15 (half width 5) on a
+    // larger package. Same penalty, so the first dominates the second on reduction, penalty and size.
+    let a = Final { harm: 9.0, score: 31.0 - 4.5, ..with_rise(fin(&[1, 2], 31.0, true, 1.0), 40.5, Some(16.35)) };
+    let b = Final { harm: 9.0, score: 30.0 - 4.5, ..with_rise(fin(&[3, 4, 5], 30.0, true, 1.0), 15.0, Some(5.0)) };
+    let (picks, notes, _, dropped) = select_by_objectives(&[a.clone(), b.clone()], &only(&[Objective::MostRemoved]), 6);
+    assert_eq!(tagged(&picks, Objective::MostRemoved), Some(0), "the score does not change");
+    assert!(picks.iter().any(|pk| pk.idx == 1 && pk.objectives.is_empty()), "the alternative is listed: {notes:?}");
+    assert!(dropped.is_empty());
+    // A rise only slightly smaller than the other's, within the noise of the two, protects nothing.
+    let near = with_rise(b, 30.0, Some(5.0));
+    let (picks, notes, _, _) = select_by_objectives(&[a, near], &only(&[Objective::MostRemoved]), 6);
+    assert!(picks.iter().all(|pk| pk.idx == 0), "{notes:?}");
+}

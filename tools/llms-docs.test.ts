@@ -99,6 +99,7 @@ describe('generated pages', () => {
     const one = p.slice(p.indexOf('### 5. '));
     expect(one).toContain('Variants (tweaks of this proposal');
     expect(one).toContain('- Use the filter on the next block instead — through cars an hour 118 → 105 (−11%; mean of 10 runs');
+    expect(one).toMatch(/- Use the filter on the next block instead — through cars an hour .*— largest rise in all cars on one block \+37 cars an hour; resident detour \+1\.3 s per requested resident trip: </);
   });
   it('says "Out of date" for a proposals file computed on other inputs, and still shows the numbers', () => {
     const stale = buildPages(input({}, 'stale'))['proposals.md'];

@@ -536,6 +536,16 @@ mod confirmation_tests {
     }
 }
 
+/// The finalists table's ranking-penalty cell: the all-traffic block behind the penalty and the penalty past its band, or that no block's
+/// all-traffic increase passed its band.
+pub fn penalty_cell(f: &Final, blk: &dyn Fn(usize) -> String) -> String {
+    if f.harm > 0.0 {
+        format!("{} ({:+.0})", blk(f.worst), f.harm)
+    } else {
+        "none past its band (0)".into()
+    }
+}
+
 /// Whether a package's through-car reduction is established. With at least `MIN_PAIRS` seed pairs the interval of the paired
 /// per-seed change must lie below zero; with fewer the evidence is insufficient and only the practical floor `GOAL_NOISE_FLOOR_PCT`
 /// (an assumption, not an uncertainty measure) screens it.
@@ -572,10 +582,84 @@ pub fn select_options(finals: &[Final], max: usize) -> (Vec<Pick>, Vec<String>) 
     (picks, notes)
 }
 
-/// `select_options` and the near-duplicates it folded into the options it kept (see `similar`).
-/// The packages of `pool` (finalist indices) that stay after the filters of the choice: established reductions, the stability rule, domination,
-/// simpler packages, the Pareto-consistent listing and near-duplicates. The notes of the packages that drop out are written to `notes`.
-fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: bool) -> (Vec<usize>, Vec<similar::Fold>) {
+/// How a pool picks its winner, which decides what the filters of the choice give way to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Rank {
+    /// The search score (most removed, no closures, fewest changes, no turn bans): a strictly higher score with a lower penalty survives the
+    /// size and stability checks.
+    Score,
+    /// Through cars removed alone (most removed without turn bans).
+    Removal,
+    /// Residents' detour among the packages above the reduction floor (least detour): a lower detour survives the checks.
+    Detour,
+}
+
+impl Rank {
+    pub fn of(obj: Objective) -> Rank {
+        match obj {
+            Objective::LeastDetour => Rank::Detour,
+            Objective::MostRemovedNoTurnBans => Rank::Removal,
+            _ => Rank::Score,
+        }
+    }
+}
+
+/// Scores closer than this are equal: floating-point slack, not a noise allowance.
+const SCORE_TIE: f64 = 1e-9;
+
+fn score_cmp(a: &Final, b: &Final) -> std::cmp::Ordering {
+    if (a.score - b.score).abs() <= SCORE_TIE {
+        std::cmp::Ordering::Equal
+    } else {
+        a.score.partial_cmp(&b.score).unwrap_or(std::cmp::Ordering::Equal)
+    }
+}
+
+/// Whether `a` has a strictly higher score than `b` with a lower penalty. A score lead built only from a through-car gain the paired
+/// comparison cannot resolve is noise, which the size and stability checks settle as before.
+fn outscores(a: &Final, b: &Final) -> bool {
+    score_cmp(a, b).is_gt() && a.harm < b.harm
+}
+
+/// The largest all-car rise on one block in any period, cars an hour as published (as `Figures::of` reads it; the penalty stands in when
+/// there are no periods).
+pub fn peak_rise(f: &Final) -> f64 {
+    f.by_period.iter().map(|r| r1(r.block_scen - r.block_base)).reduce(f64::max).unwrap_or(r1(f.harm))
+}
+
+/// The noise of two largest all-car rises: the half widths of their paired intervals combined, or `NOISE_FLOOR_VEH_H` (ASSUMPTION) when
+/// either has none.
+pub fn rise_noise(a: &Figures, b: &Figures) -> (f64, &'static str) {
+    match (a.rise_half, b.rise_half) {
+        (Some(x), Some(y)) => ((x * x + y * y).sqrt(), "paired intervals"),
+        _ => (NOISE_FLOOR_VEH_H, "floor"),
+    }
+}
+
+/// Whether `a`'s largest all-car rise on one block is smaller than `b`'s by more than the noise of the two rises (`rise_noise`).
+pub fn rise_lower(a: &Final, b: &Final) -> bool {
+    let (x, y) = (Figures::of(a), Figures::of(b));
+    y.rise - x.rise > rise_noise(&x, &y).0
+}
+
+/// Ties after a pool's own measure: fewer changes, then the smaller largest all-car rise on one block, then the earlier finalist.
+/// `Greater` means `a` wins.
+fn tie_order(finals: &[Final], a: usize, b: usize) -> std::cmp::Ordering {
+    finals[b]
+        .set
+        .len()
+        .cmp(&finals[a].set.len())
+        .then(peak_rise(&finals[b]).partial_cmp(&peak_rise(&finals[a])).unwrap_or(std::cmp::Ordering::Equal))
+        .then(b.cmp(&a))
+}
+
+/// The packages of `pool` (finalist indices) that stay after the filters of the choice: established reductions, the stability rule,
+/// domination, simpler packages and the Pareto-consistent listing. A check that would drop a package for another gives way when the package
+/// has a clearly smaller largest all-car rise on one block (`rise_lower`), in a score-ranked pool when it has a strictly higher score and a
+/// lower penalty (`outscores`), and in the detour pool when its detour is lower. Near-duplicates are not folded here, so each objective
+/// picks its winner before variants are grouped. The notes of the packages that drop out are written to `notes`.
+pub fn filter_pool(finals: &[Final], pool: &[usize], notes: &mut [String], rank: Rank) -> Vec<usize> {
+    let (detour, score) = (rank == Rank::Detour, rank == Rank::Score);
     let ok: Vec<usize> = pool
         .iter()
         .copied()
@@ -607,7 +691,12 @@ fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: 
         }
         match published.iter().copied().find(|&j| {
             let b = &finals[j];
-            !beats(a, b) && b.harm <= a.harm + NOISE_FLOOR_VEH_H && b.set.len() <= a.set.len() && (!detour || !detour_lower(a, b))
+            !beats(a, b)
+                && b.harm <= a.harm + NOISE_FLOOR_VEH_H
+                && b.set.len() <= a.set.len()
+                && (!detour || !detour_lower(a, b))
+                && !rise_lower(a, b)
+                && !(score && outscores(a, b))
         }) {
             Some(j) => {
                 notes[i] = format!("does not beat finalist {}, which an earlier search published, on through cars: kept that one so the list does not churn", j + 1);
@@ -616,14 +705,21 @@ fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: 
             None => true,
         }
     });
-    // A package an earlier search published is dominated by a new one only when the new one beats it on through cars (`beats`).
+    // A package an earlier search published is dominated by a new one only when the new one beats it on through cars (`beats`). When the
+    // other costs tie, the smaller largest all-car rise dominates.
     let dominated = |i: usize| {
         let a = &finals[i];
         ok.iter().copied().find(|&j| {
             let b = &finals[j];
             let at_least = if a.prior && !b.prior { beats(b, a) } else { b.reduction_pct >= a.reduction_pct };
             let ahead = if a.prior && !b.prior { beats(b, a) } else { b.reduction_pct > a.reduction_pct };
-            j != i && at_least && b.harm <= a.harm && b.set.len() <= a.set.len() && (!detour || b.detour_s <= a.detour_s) && (ahead || b.harm < a.harm || b.set.len() < a.set.len())
+            j != i
+                && at_least
+                && b.harm <= a.harm
+                && b.set.len() <= a.set.len()
+                && (!detour || b.detour_s <= a.detour_s)
+                && !rise_lower(a, b)
+                && (ahead || b.harm < a.harm || b.set.len() < a.set.len() || peak_rise(b) < peak_rise(a))
         })
     };
     let mut nd: Vec<usize> = Vec::new();
@@ -638,7 +734,12 @@ fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: 
         let a = &finals[i];
         let simpler = nd.iter().copied().filter(|_| !a.forced).find(|&j| {
             let b = &finals[j];
-            b.set.len() < a.set.len() && !beats(a, b) && a.harm >= b.harm - NOISE_FLOOR_VEH_H && (!detour || a.detour_s >= b.detour_s)
+            b.set.len() < a.set.len()
+                && !beats(a, b)
+                && a.harm >= b.harm - NOISE_FLOOR_VEH_H
+                && (!detour || a.detour_s >= b.detour_s)
+                && !rise_lower(a, b)
+                && !(score && outscores(a, b))
         });
         match simpler {
             Some(j) => notes[i] = format!("does not beat simpler finalist {} on through cars", j + 1),
@@ -646,22 +747,32 @@ fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: 
         }
     }
     // Pareto-consistent listing: a larger package is listed only if it cuts through cars by more than every smaller one that is listed,
-    // or has clearly lower harm (more than NOISE_FLOOR_VEH_H lower).
+    // has clearly lower harm (more than NOISE_FLOOR_VEH_H lower) or a clearly smaller largest all-car rise, or, in a score-ranked pool, a
+    // strictly higher score with a lower penalty.
     let mut by_size = keep.clone();
     by_size.sort_by(|&a, &b| finals[a].set.len().cmp(&finals[b].set.len()).then(finals[b].reduction_pct.partial_cmp(&finals[a].reduction_pct).unwrap_or(std::cmp::Ordering::Equal)).then(a.cmp(&b)));
     let mut consistent: Vec<usize> = Vec::new();
     for &i in &by_size {
+        let a = &finals[i];
         match consistent.iter().copied().find(|&j| {
-            finals[j].set.len() < finals[i].set.len()
-                && finals[j].reduction_pct >= finals[i].reduction_pct
-                && finals[j].harm <= finals[i].harm + NOISE_FLOOR_VEH_H
-                && (!detour || finals[j].detour_s <= finals[i].detour_s)
+            let b = &finals[j];
+            b.set.len() < a.set.len()
+                && b.reduction_pct >= a.reduction_pct
+                && b.harm <= a.harm + NOISE_FLOOR_VEH_H
+                && (!detour || b.detour_s <= a.detour_s)
+                && !rise_lower(a, b)
+                && !(score && outscores(a, b))
         }) {
             Some(j) => notes[i] = format!("not listed: smaller finalist {} cuts through cars at least as much", j + 1),
             None => consistent.push(i),
         }
     }
-    let keep: Vec<usize> = keep.into_iter().filter(|i| consistent.contains(i)).collect();
+    keep.into_iter().filter(|i| consistent.contains(i)).collect()
+}
+
+/// `filter_pool` for the score, then near-duplicates folded (see `similar`): the pool of `select_options`.
+fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut [String]) -> (Vec<usize>, Vec<similar::Fold>) {
+    let keep = filter_pool(finals, pool, notes, Rank::Score);
     let (keep, folds) = similar::dedupe(finals, &keep);
     for f in &folds {
         notes[f.from] = format!("folded into finalist {}: {}", f.into + 1, f.why.phrase());
@@ -669,10 +780,11 @@ fn keep_pool(finals: &[Final], pool: &[usize], notes: &mut Vec<String>, detour: 
     (keep, folds)
 }
 
+/// `select_options` and the near-duplicates it folded into the options it kept (see `similar`).
 pub fn select_with_folds(finals: &[Final], max: usize) -> (Vec<Pick>, Vec<String>, Vec<similar::Fold>) {
     let mut notes: Vec<String> = vec![String::new(); finals.len()];
     let all: Vec<usize> = (0..finals.len()).collect();
-    let (keep, folds) = keep_pool(finals, &all, &mut notes, false);
+    let (keep, folds) = keep_pool(finals, &all, &mut notes);
     let by_score = |a: &usize, b: &usize| finals[*b].score.partial_cmp(&finals[*a].score).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(b));
     let mut picks: Vec<(usize, String)> = Vec::new();
     let mut by_s = keep.clone();
@@ -716,22 +828,23 @@ pub fn detour_lower(a: &Final, b: &Final) -> bool {
     a.detour_s.zip(b.detour_s).is_some_and(|(a, b)| b - a > DETOUR_TIE_S)
 }
 
-/// The winner of `obj` among the packages of `keep` it can win. Most removed, no closures and fewest changes: highest score, then fewer
-/// changes, then the earlier finalist. Least detour: among the packages that remove at least `DETOUR_REDUCTION_FLOOR` of the most removed
-/// in `keep`, the smallest residents' detour; a package whose detour the paired comparison cannot tell from that one's competes on
-/// through cars removed, then fewer changes, then the earlier finalist.
+/// The winner of `obj` among the packages of `keep` it can win. Most removed, no closures, fewest changes and no turn bans: highest score.
+/// Most removed without turn bans: most through cars removed. Least detour: among the packages that remove at least `DETOUR_REDUCTION_FLOOR`
+/// of the most removed in `keep`, the smallest residents' detour; a package whose detour the paired comparison cannot tell from that one's
+/// competes on through cars removed. Remaining ties go to fewer changes, then the smaller largest all-car rise on one block, then the earlier
+/// finalist.
 pub fn objective_winner(finals: &[Final], obj: Objective, keep: &[usize]) -> Option<usize> {
-    let by_removed = |a: usize, b: usize| finals[a].reduction_pct.partial_cmp(&finals[b].reduction_pct).unwrap_or(std::cmp::Ordering::Equal).then(finals[b].set.len().cmp(&finals[a].set.len())).then(b.cmp(&a));
-    if obj == Objective::LeastDetour {
-        let best = keep.iter().map(|&i| finals[i].reduction_pct).fold(0.0, f64::max);
-        let above: Vec<usize> = keep.iter().copied().filter(|&i| finals[i].detour_s.is_some() && finals[i].reduction_pct >= DETOUR_REDUCTION_FLOOR * best).collect();
-        let lowest = above.iter().copied().min_by(|&a, &b| finals[a].detour_s.partial_cmp(&finals[b].detour_s).unwrap_or(std::cmp::Ordering::Equal).then(by_removed(b, a)))?;
-        return above.iter().copied().filter(|&c| c == lowest || !detour_lower(&finals[lowest], &finals[c])).max_by(|&a, &b| by_removed(a, b));
+    let by_removed = |a: usize, b: usize| finals[a].reduction_pct.partial_cmp(&finals[b].reduction_pct).unwrap_or(std::cmp::Ordering::Equal).then_with(|| tie_order(finals, a, b));
+    match Rank::of(obj) {
+        Rank::Detour => {
+            let best = keep.iter().map(|&i| finals[i].reduction_pct).fold(0.0, f64::max);
+            let above: Vec<usize> = keep.iter().copied().filter(|&i| finals[i].detour_s.is_some() && finals[i].reduction_pct >= DETOUR_REDUCTION_FLOOR * best).collect();
+            let lowest = above.iter().copied().min_by(|&a, &b| finals[a].detour_s.partial_cmp(&finals[b].detour_s).unwrap_or(std::cmp::Ordering::Equal).then(by_removed(b, a)))?;
+            above.iter().copied().filter(|&c| c == lowest || !detour_lower(&finals[lowest], &finals[c])).max_by(|&a, &b| by_removed(a, b))
+        }
+        Rank::Removal => keep.iter().copied().max_by(|&a, &b| by_removed(a, b)),
+        Rank::Score => keep.iter().copied().max_by(|&a, &b| score_cmp(&finals[a], &finals[b]).then_with(|| tie_order(finals, a, b))),
     }
-    if obj == Objective::MostRemovedNoTurnBans {
-        return keep.iter().copied().max_by(|&a, &b| by_removed(a, b));
-    }
-    keep.iter().copied().max_by(|&a, &b| finals[a].score.partial_cmp(&finals[b].score).unwrap_or(std::cmp::Ordering::Equal).then(finals[b].set.len().cmp(&finals[a].set.len())).then(b.cmp(&a)))
 }
 
 /// The largest rise in all cars on one block over the periods (cars an hour) and the half width of that block's paired interval, when it has one.
@@ -841,10 +954,7 @@ pub fn displaces_figures(a: &Figures, b: &Figures, from: usize, by: usize) -> Op
     } else {
         return None;
     };
-    let (noise, noise_basis) = match (a.rise_half, b.rise_half) {
-        (Some(x), Some(y)) => ((x * x + y * y).sqrt(), "paired intervals"),
-        _ => (NOISE_FLOOR_VEH_H, "floor"),
-    };
+    let (noise, noise_basis) = rise_noise(a, b);
     (a.rise - b.rise > noise).then_some(Displaced {
         from,
         by,
@@ -883,53 +993,48 @@ pub fn displace_listed(figs: &[Figures], protected: &[bool], basis: &'static str
     }
 }
 
-/// Choose the published options for several objectives. Each objective picks its winner from the packages it may win, after the same filters
-/// and near-duplicate folding as the main choice, applied inside that objective's pool, so a package that is better on the main score but
-/// closes a street cannot hide the best package without closures. A package that wins several objectives is one option with all its tags.
-/// The rest of the list, up to `max`, is the best remaining by through cars removed that is not similar to an option already chosen and that
-/// no other published option displaces (`displaces`); goal winners are never dropped. Returns the picks, a note per finalist, the folds and
-/// the options dropped for displacement.
+/// Choose the published options for several objectives. Each objective picks its winner from the packages it may win, after the filters of
+/// the choice applied inside that objective's pool and ranked the way the objective ranks (`filter_pool`), so a package that is better on
+/// the main score but closes a street cannot hide the best package without closures. A package that wins several objectives is one option
+/// with all its tags; two winners stay two options even when they are near-duplicates. Variants are grouped only after every objective has
+/// picked: a finalist left in any objective's pool that is similar to a winner folds into it, and the rest of the main pool folds among
+/// itself (`similar::dedupe_around`), so grouping never hides a package an objective prefers. The rest of the list, up to `max`, is the best
+/// remaining by score that no other published option displaces (`displaces`); goal winners are never dropped. Returns the picks, a note per
+/// finalist, the folds and the options dropped for displacement.
 pub fn select_by_objectives(finals: &[Final], p: &Params, max: usize) -> (Vec<Pick>, Vec<String>, Vec<similar::Fold>, Vec<Displaced>) {
     let all: Vec<usize> = (0..finals.len()).collect();
     let mut notes: Vec<String> = vec![String::new(); finals.len()];
-    let (keep_all, folds_all) = keep_pool(finals, &all, &mut notes, false);
-    let mut folds: Vec<similar::Fold> = folds_all;
+    let keep_all = filter_pool(finals, &all, &mut notes, Rank::Score);
     let mut chosen: Vec<(usize, Vec<Objective>)> = Vec::new();
+    let mut pooled: Vec<usize> = Vec::new();
     let mut order: Vec<Objective> = p.objectives.clone();
     if !order.contains(&Objective::MostRemoved) {
         order.insert(0, Objective::MostRemoved);
     }
     for obj in order {
-        let (keep, fo) = if obj == Objective::MostRemoved {
-            (keep_all.clone(), Vec::new())
+        let keep = if obj == Objective::MostRemoved {
+            keep_all.clone()
         } else {
             let pool: Vec<usize> = all.iter().copied().filter(|&i| eligible(obj, &finals[i])).collect();
-            keep_pool(finals, &pool, &mut vec![String::new(); finals.len()], obj == Objective::LeastDetour)
+            filter_pool(finals, &pool, &mut vec![String::new(); finals.len()], Rank::of(obj))
         };
+        pooled.extend(keep.iter().copied().filter(|i| !keep_all.contains(i)));
         let Some(w) = objective_winner(finals, obj, &keep) else { continue };
-        folds.extend(fo);
         match chosen.iter_mut().find(|c| c.0 == w) {
             Some(c) => c.1.push(obj),
             None => chosen.push((w, vec![obj])),
         }
     }
     chosen.truncate(max.max(1));
+    let winners: Vec<usize> = chosen.iter().map(|c| c.0).collect();
+    let (survivors, folds) = similar::dedupe_around(finals, &winners, &keep_all, &pooled);
     let by_score = |a: &usize, b: &usize| finals[*b].score.partial_cmp(&finals[*a].score).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(b));
-    let mut rest: Vec<usize> = keep_all.iter().copied().filter(|i| !chosen.iter().any(|c| c.0 == *i)).collect();
+    let mut rest: Vec<usize> = survivors.into_iter().filter(|i| !winners.contains(i)).collect();
     rest.sort_by(by_score);
     let mut dropped: Vec<Displaced> = Vec::new();
     let extra: Vec<usize> = loop {
-        let mut extra: Vec<usize> = Vec::new();
-        for &i in rest.iter().filter(|i| !dropped.iter().any(|d| d.from == **i)) {
-            if chosen.len() + extra.len() >= max {
-                break;
-            }
-            if chosen.iter().map(|c| c.0).chain(extra.iter().copied()).any(|k| similar::similar(&finals[i], &finals[k]).is_some()) {
-                continue;
-            }
-            extra.push(i);
-        }
-        let listed: Vec<usize> = chosen.iter().map(|c| c.0).chain(extra.iter().copied()).collect();
+        let extra: Vec<usize> = rest.iter().copied().filter(|i| !dropped.iter().any(|d| d.from == *i)).take(max.saturating_sub(chosen.len())).collect();
+        let listed: Vec<usize> = winners.iter().copied().chain(extra.iter().copied()).collect();
         let worst = extra
             .iter()
             .filter_map(|&i| listed.iter().filter(|&&k| k != i).filter_map(|&k| displaces(finals, i, k)).min_by(|a, b| a.by_rise.partial_cmp(&b.by_rise).unwrap_or(std::cmp::Ordering::Equal)))
@@ -955,12 +1060,6 @@ pub fn select_by_objectives(finals: &[Final], p: &Params, max: usize) -> (Vec<Pi
         .chain(extra.into_iter().map(|idx| Pick { idx, why: "next best by through cars removed".into(), objectives: Vec::new() }))
         .collect();
     picks.sort_by(|a, b| similar::order_options(&finals[a.idx], &finals[b.idx]).then(a.idx.cmp(&b.idx)));
-    let mut seen_from: Vec<usize> = Vec::new();
-    folds.retain(|f| picks.iter().any(|pk| pk.idx == f.into) && !picks.iter().any(|pk| pk.idx == f.from) && {
-        let fresh = !seen_from.contains(&f.from);
-        seen_from.push(f.from);
-        fresh
-    });
     for f in &folds {
         notes[f.from] = format!("folded into finalist {}: {}", f.into + 1, f.why.phrase());
     }
@@ -1512,7 +1611,7 @@ pub struct Estimation {
     pub failed: Vec<Value>,
 }
 
-fn variant_json(v: &Variant) -> Value {
+pub fn variant_json(v: &Variant) -> Value {
     let f = &v.f;
     json!({
         "link": v.link,
@@ -1523,6 +1622,8 @@ fn variant_json(v: &Variant) -> Value {
             "baselineVehPerHour": r1(f.base_vph), "scenarioVehPerHour": r1(f.scen_vph), "changePct": r1(-f.reduction_pct),
             "role": f.role, "seeds": f.pairs.seeds,
         },
+        "largestRiseVehPerHour": similar::rise(f),
+        "residentsDetour": {"secondsPerTrip": f.detour_s.map(r1)},
     })
 }
 
@@ -1873,11 +1974,13 @@ fn build_markdown(study: &Study, p: &Params, ctx: &Ctx, hot: &Hotspots, state: &
         "Through cars are counted on the area's side streets (each car once for the area; on a block, both directions). \"All traffic\" adds the local trips of people who live or drive there. Through figures are means over the {} discovery seeds and the periods searched. The block with the largest raw increase and the block behind the ranking penalty are different quantities and may differ: the penalty is the largest all-traffic increase on one block in any period after subtracting its assumed noise band.\n",
         p.seeds.len()
     );
-    let _ = writeln!(md, "| # | Interventions | Source | Through cars an hour, area change (mean of periods and seeds) | Seed interval of that change | Block with the largest through-car increase (cars an hour) | Its interval | Blocks with a resolved through-car increase | Ranking penalty: block and all-traffic increase past its band (cars an hour, worst period) | Resident elapsed time to cutoff (s per requested trip) | Outcome |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+    let _ = writeln!(md, "| # | Interventions | Source | Through cars an hour, area change (mean of periods and seeds) | Seed interval of that change | Block with the largest through-car increase (cars an hour) | Its interval | Blocks with a resolved through-car increase | Largest all-traffic rise on one block (cars an hour, worst period) and its interval | Ranking penalty: block and all-traffic increase past its band (cars an hour, worst period) | Resident elapsed time to cutoff (s per requested trip) | Outcome |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
     for (i, f) in finals.iter().enumerate() {
+        let rise = f.by_period.iter().max_by(|a, b| (a.block_scen - a.block_base).partial_cmp(&(b.block_scen - b.block_base)).unwrap_or(std::cmp::Ordering::Equal)).map_or_else(|| "none".into(), |r| format!("{} ({:+.0}; {})", blk(r.worst), r.block_scen - r.block_base, interval_phrase(&r.block_effect)));
+        let penalty = penalty_cell(f, &blk);
         let _ = writeln!(
             md,
-            "| {} | {} | {} | {:+.1}% | {} | {} ({:+.0}) | {} | {} | {} ({:+.0}) | {} | {} |",
+            "| {} | {} | {} | {:+.1}% | {} | {} ({:+.0}) | {} | {} | {} | {} | {} | {} |",
             i + 1,
             format!("{}{}", f.set.iter().map(|&c| cands[c as usize].label.clone()).collect::<Vec<_>>().join("; "), bans_note(cands, &f.set)),
             f.origin.kind,
@@ -1887,8 +1990,8 @@ fn build_markdown(study: &Study, p: &Params, ctx: &Ctx, hot: &Hotspots, state: &
             f.through.increase,
             interval_phrase(&f.through.effect),
             f.through.blocks_resolved,
-            f.through.penalty_block.map(blk).unwrap_or_else(|| "none past its band".into()),
-            f.harm,
+            rise,
+            penalty,
             f.detour_s.map_or_else(|| "unavailable".into(), |v| format!("{v:+.1}")),
             notes[i]
         );
@@ -1896,7 +1999,7 @@ fn build_markdown(study: &Study, p: &Params, ctx: &Ctx, hot: &Hotspots, state: &
     let _ = writeln!(md, "\n## Residents' detour\n");
     let _ = writeln!(
         md,
-        "The least-detour objective takes, among the packages that remove at least {:.0}% of the most removed (ASSUMPTION: the share), the one with the smallest added elapsed time per requested trip through the run cutoff. All eligible requests count from departure until completion or the cutoff, including any still waiting, removed or unroutable. The cohort excludes trips requested or placed before time zero. A difference in detour the paired comparison cannot resolve goes to the package that removes more through cars, then to the one with fewer changes.\n",
+        "The least-detour objective takes, among the packages that remove at least {:.0}% of the most removed (ASSUMPTION: the share), the one with the smallest added elapsed time per requested trip through the run cutoff. All eligible requests count from departure until completion or the cutoff, including any still waiting, removed or unroutable. The cohort excludes trips requested or placed before time zero. A difference in detour the paired comparison cannot resolve goes to the package that removes more through cars, then to the one with fewer changes, then to the one with the smaller largest all-traffic rise on one block.\n",
         DETOUR_REDUCTION_FLOOR * 100.0
     );
     let _ = writeln!(md, "\n## Chosen options\n");

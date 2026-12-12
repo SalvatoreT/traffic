@@ -13,7 +13,7 @@ import { checkThroughRoutes, ROUTE_CAVEAT } from '../lib/throughroutes';
 import { buildMockProposals } from '../fixtures/proposals';
 import { shortStreetsDeep } from '../lib/streets';
 import {
-  allTrafficHeadline, allTrafficNote, banCount, banHeadline, changesSummary, detourHeadline, allTrafficRows, beforeAfterPct, comparisonText, cutThroughHeadline, detourText, evidenceNote, fetchProposals, formatComputed, harmHeadline, INTERVAL_SCOPE, intervalText, periodsPhrase,
+  allTrafficHeadline, allTrafficNote, variantCostParts, banCount, banHeadline, changesSummary, detourHeadline, allTrafficRows, beforeAfterPct, comparisonText, cutThroughHeadline, detourText, evidenceNote, fetchProposals, formatComputed, harmHeadline, INTERVAL_SCOPE, intervalText, periodsPhrase,
   linkHash, listOptions, needsConfirm, objectiveTags, openReducer, parseProposals, proposalAnchor, provenanceLine, proposalNotices, proposalsUrl, seedsPhrase, signedNum, signedPct,
   type EvidenceStatus, type Listed, type LoadedHashes, type OptionComparison, type Proposal, type ProposalGroup, type ProposalsState, type Variant,
 } from '../lib/proposals';
@@ -236,7 +236,8 @@ function Card({ p: raw, group, evidence, comparison, comparisonLabel, shareUrl, 
   const variantItem = (v: Variant, k: number) => (
     <li key={v.link}>
       <span>{v.differs.join('; ')}</span>
-      {v.cutThrough && <span className="muted"> — through cars an hour {Math.round(v.cutThrough.baselineVehPerHour)} → {Math.round(v.cutThrough.scenarioVehPerHour)} ({signedPct(v.cutThrough.changePct)}{v.cutThrough.seeds && v.cutThrough.seeds.length > 0 ? `; ${seedsPhrase(v.cutThrough.seeds)}` : ''})</span>}{' '}
+      {v.cutThrough && <span className="muted"> — through cars an hour {Math.round(v.cutThrough.baselineVehPerHour)} → {Math.round(v.cutThrough.scenarioVehPerHour)} ({signedPct(v.cutThrough.changePct)}{v.cutThrough.seeds && v.cutThrough.seeds.length > 0 ? `; ${seedsPhrase(v.cutThrough.seeds)}` : ''})</span>}
+      {variantCostParts(v).length > 0 && <span className="muted"> — {variantCostParts(v).join('; ')}</span>}{' '}
       {confirmId === `${hid}-v${k}`
         ? confirmBox(k)
         : <button type="button" className="btn small-btn" onClick={ask(k)}>Open variant on the map<span className="sr-only">: {p.title}, {v.differs.join('; ')}</span></button>}

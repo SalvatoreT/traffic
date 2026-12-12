@@ -21,7 +21,7 @@ import { ROUTE_CAVEAT } from '../../src/lib/throughroutes';
 import { SPEED_LIMITS_MPH, SIGNAL_CYCLES_S, controlLabel } from '../../src/lib/selection';
 import {
   allTrafficHeadline, allTrafficNote, allTrafficRows, beforeAfterPct, comparisonText, cutThroughHeadline, evidenceNote, formatComputed, harmHeadline, hashMatches, INTERVAL_SCOPE, intervalText, linkHash, periodsPhrase,
-  provenanceLine, proposalNotices, bestForText, detourText, banHeadline, seedsPhrase, signedNum, signedPct, listOptions, type Proposal, type ProposalGroup, type Proposals,
+  provenanceLine, proposalNotices, bestForText, detourText, banHeadline, seedsPhrase, variantCostParts, signedNum, signedPct, listOptions, type Proposal, type ProposalGroup, type Proposals,
 } from '../../src/lib/proposals';
 import {
   ASSUMPTIONS_INTRO, DERIVED_TARGETS_INTRO, EXPLORATORY_NOTE, FIXED_DEMAND_CAVEAT, LEGACY_GROUP_NOTE, MOVEMENTS_INTRO, PROPOSALS_LEAD, SOURCES_CALIBRATED, SOURCES_UNCALIBRATED, STREETS_INTRO,
@@ -279,7 +279,7 @@ function cardMd(i: LlmsInput, g: ProposalGroup, p: Proposal, n: number | null, w
   out.push('Changes:', '', ...p.interventions.map((iv) => `- ${iv.label} (${iv.type}${iv.bans !== undefined ? `, ${iv.bans} individual turn bans` : ''})`), '');
   if (p.variants?.length) {
     out.push('Variants (tweaks of this proposal that do about the same; each opens on the map and runs live; no share path or stored result):', '',
-      ...p.variants.map((v) => `- ${v.differs.join('; ')}${v.cutThrough ? ` — through cars an hour ${Math.round(v.cutThrough.baselineVehPerHour)} → ${Math.round(v.cutThrough.scenarioVehPerHour)} (${signedPct(v.cutThrough.changePct)}${v.cutThrough.seeds?.length ? `; ${seedsPhrase(v.cutThrough.seeds)}` : ''})` : ''}: <${abs(i, `/${linkHash(v.link)}`)}>`), '');
+      ...p.variants.map((v) => `- ${v.differs.join('; ')}${v.cutThrough ? ` — through cars an hour ${Math.round(v.cutThrough.baselineVehPerHour)} → ${Math.round(v.cutThrough.scenarioVehPerHour)} (${signedPct(v.cutThrough.changePct)}${v.cutThrough.seeds?.length ? `; ${seedsPhrase(v.cutThrough.seeds)}` : ''})` : ''}${variantCostParts(v).length ? ` — ${variantCostParts(v).join('; ')}` : ''}: <${abs(i, `/${linkHash(v.link)}`)}>`), '');
   }
   out.push(p.summary, '');
   out.push(`Share link: <${abs(i, pathOfSlug(slugOf(g.id, p.link)))}> (opens this proposal on the map; chat apps show a preview card for it)`, `Scenario link: <${abs(i, `/${linkHash(p.link)}`)}>`, '');

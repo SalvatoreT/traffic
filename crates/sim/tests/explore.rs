@@ -266,6 +266,8 @@ fn one_filter_removes_a_rat_run_without_harm() {
     assert!(obj.get("detourWeightPointsPerSecond").is_none() && obj["detourReductionFloor"] == 0.5);
     assert!(o.json["computed"]["displacement"]["dropped"].is_array() && o.json["computed"]["displacement"]["floorVehPerHour"].is_number());
     assert!(!o.markdown.contains("detour weight") && o.markdown.contains("## Residents' detour"));
+    assert!(o.markdown.contains("| Largest all-traffic rise on one block (cars an hour, worst period) and its interval |"));
+    assert!(o.markdown.contains("| none past its band (0) |"), "a package with no penalty names no penalty block");
 }
 
 fn picture_arrays(pr: &Value) -> (Vec<i64>, Vec<i64>, Vec<i64>) {
@@ -1794,6 +1796,11 @@ mod similar_options {
         assert_eq!(v.differs, vec![format!("Use {} instead of {}", cands[2].label, cands[1].label)]);
         assert!(v.link.starts_with("#v1;"), "{}", v.link);
         assert_eq!(out.folded[0]["intoPublished"], true);
+        // The card shows a variant's costs beside its through cars, so readers can compare them with the option's.
+        let mut costly = v.clone();
+        costly.f.detour_s = Some(0.34);
+        let j = traffic_sim::explore::report::variant_json(&costly);
+        assert_eq!((j["why"].as_str(), j["largestRiseVehPerHour"].as_f64(), j["residentsDetour"]["secondsPerTrip"].as_f64()), (Some("same-places"), Some(0.0), Some(0.3)));
     }
 }
 
@@ -1824,4 +1831,50 @@ fn access_and_turn_candidates_follow_the_searched_periods() {
     assert!(!has_turn(&["pm"]));
     assert!(has_turn(&["midday"]));
     assert!(has_turn(&["pm", "midday"]));
+}
+
+// ---------------------------------------------------------------- ranking review of 2026-12-12: the raw peak and the penalty band
+
+/// P5 with a Slow Street on 62nd, PM peak, matched seeds 1001-1010 (cars an hour, both directions): Martin between Claremont and Ayala,
+/// and 61st between Hillegass and Colby.
+const MARTIN: [f64; 10] = [265., 292., 284., 286., 243., 232., 294., 279., 301., 305.];
+const MARTIN_PLAN: [f64; 10] = [265., 317., 366., 316., 285., 269., 345., 343., 350., 330.];
+const SIXTY_FIRST: [f64; 10] = [45., 46., 42., 36., 40., 41., 34., 35., 38., 29.];
+const SIXTY_FIRST_PLAN: [f64; 10] = [60., 59., 66., 52., 54., 58., 51., 60., 69., 52.];
+
+fn effect(a: &[f64], b: &[f64]) -> traffic_sim::explore::paired::Paired {
+    traffic_sim::explore::paired::Paired::of(&a.iter().zip(b).map(|(x, y)| y - x).collect::<Vec<_>>())
+}
+
+#[test]
+fn a_wide_band_hides_the_largest_rise_from_the_penalty_but_not_from_the_report() {
+    use traffic_sim::explore::paired::Status;
+    use traffic_sim::explore::{search::harm_calc, std_dev};
+    let d = effect(&MARTIN, &MARTIN_PLAN);
+    let e = effect(&SIXTY_FIRST, &SIXTY_FIRST_PLAN);
+    let s = [std_dev(&MARTIN), std_dev(&SIXTY_FIRST)];
+    let h = harm_calc(&[d.mean, e.mean], &s);
+    assert_eq!((h.raw_worst, h.raw_increase, h.adj_block), (0, 40.5, Some(1)), "the raw maximum and the penalty block are kept apart");
+    assert!((h.worst_adj - 8.99286).abs() < 1e-5, "{}", h.worst_adj);
+    assert_eq!(harm_calc(&[d.mean], &s[..1]).worst_adj, 0.0, "Martin alone is inside its band of 48.6");
+    // The paired interval resolves Martin's rise from seed variation, a different question from the practical band.
+    assert!((d.half.unwrap() - 16.35068).abs() < 1e-5);
+    assert_eq!(d.status(), Status::Positive);
+    assert_eq!(effect(&MARTIN[..9], &MARTIN_PLAN[..9]).status(), Status::Insufficient, "fewer than ten pairs say nothing about the sign");
+}
+
+#[test]
+fn with_every_increase_inside_its_band_the_penalty_is_zero_and_names_no_block() {
+    use traffic_sim::explore::report::penalty_cell;
+    use traffic_sim::explore::search::harm_calc;
+    let h = harm_calc(&[5.0, 8.0, -3.0], &[1.0, 1.0, 1.0]);
+    assert_eq!((h.worst_adj, h.adj_block, h.n_above), (0.0, None, 0));
+    assert_eq!((h.raw_worst, h.raw_increase, h.worst), (1, 8.0, 1));
+    let blk = |b: usize| ["Martin", "61st", "62nd"][b].to_string();
+    let none = Final { harm: 0.0, worst: 1, ..Final::default() };
+    assert_eq!(penalty_cell(&none, &blk), "none past its band (0)");
+    // The finalists table names the all-traffic block behind the penalty, not the through-car one.
+    let mut f = Final { harm: 9.0, worst: 1, ..Final::default() };
+    f.through.penalty_block = Some(2);
+    assert_eq!(penalty_cell(&f, &blk), "61st (+9)");
 }

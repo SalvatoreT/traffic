@@ -78,12 +78,12 @@ impl Objective {
             Objective::MostRemoved => "Through cars removed, minus the penalty for the largest all-car rise on one block.".into(),
             Objective::NoClosures => "The same score, among packages made only of measures that close nothing to cars: Slow Streets, one-ways, all-way stops, traffic circles, speed humps and turn bans. No modal filters or diverters.".into(),
             Objective::LeastDetour => format!(
-                "The smallest increase in elapsed time per requested car trip with an end inside the study area, measured until completion or the run cutoff, among packages that remove at least {:.0}% of the most removed (ASSUMPTION: the share). Ties and differences the paired comparison cannot resolve go to the larger reduction, then fewer changes.",
+                "The smallest increase in elapsed time per requested car trip with an end inside the study area, measured until completion or the run cutoff, among packages that remove at least {:.0}% of the most removed (ASSUMPTION: the share). Ties and differences the paired comparison cannot resolve go to the larger reduction, then fewer changes, then the smaller largest all-car rise on one block.",
                 DETOUR_REDUCTION_FLOOR * 100.0
             ),
             Objective::FewestChanges => format!("The same score, among packages of at most {FEWEST_MAX_CHANGES} changes."),
             Objective::NoTurnBans => "The same score, among packages that hold no turn ban: no ban set and no single turn ban. It competes only with packages of its own kind, so a package with turn bans cannot displace it. It is the option for readers who want no turn restrictions, because a ban applies to every driver, residents included, in the model.".into(),
-            Objective::MostRemovedNoTurnBans => "Through cars removed, among packages that hold no turn ban: no ban set and no single turn ban. Ties go to fewer changes. The score above trades the reduction against the worst block, so this option names the no-ban package that removes the most cut-through, whatever it piles onto its worst block.".into(),
+            Objective::MostRemovedNoTurnBans => "Through cars removed, among packages that hold no turn ban: no ban set and no single turn ban. Ties go to fewer changes, then the smaller largest all-car rise on one block. The score above trades the reduction against the worst block, so this option names the no-ban package that removes the most cut-through, whatever it piles onto its worst block.".into(),
         }
     }
 

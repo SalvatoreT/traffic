@@ -5,7 +5,7 @@ import { buildMockProposals } from '../fixtures/proposals';
 import { decodeScenario } from './hash';
 import {
   allProposals, allTrafficHeadline, changeAt, changesSummary, allTrafficNote, allTrafficRows, beforeAfterPct, comparisonText, cutThroughHeadline, evidenceNote, evidenceStatus, hashMatches, hashText, harmHeadline, intervalText,
-  legacyProposalAnchor, linkHash, listOptions, largestAllCarRise, needsConfirm, openReducer, parseProposals, periodsPhrase, proposalAnchor, proposalNotices, REPORT_METHOD, seedsPhrase, signedPct, staleInputs, throughRemoved,
+  variantCostParts, legacyProposalAnchor, linkHash, listOptions, largestAllCarRise, needsConfirm, openReducer, parseProposals, periodsPhrase, proposalAnchor, proposalNotices, REPORT_METHOD, seedsPhrase, signedPct, staleInputs, throughRemoved,
   type ComparisonStatus, type Effect, type Proposal, type ThroughHarm,
 } from './proposals';
 
@@ -286,6 +286,12 @@ describe('sections', () => {
     expect(got.variants).toHaveLength(2);
     expect(got.variants![0]).toMatchObject({ differs: ['Use the filter on the next block instead'], cutThrough: { changePct: -11 } });
     for (const x of listOptions(file).search) expect(x.proposal.variants === undefined || x.proposal.variants.length > 0).toBe(true);
+  });
+  it('words a variant\'s costs and leaves out what the file did not record', () => {
+    expect(variantCostParts({ largestRiseVehPerHour: 37, residentsDetour: { secondsPerTrip: 1.3 } })).toEqual(['largest rise in all cars on one block +37 cars an hour', 'resident detour +1.3 s per requested resident trip']);
+    expect(variantCostParts({ largestRiseVehPerHour: 0, residentsDetour: { secondsPerTrip: null } })).toEqual(['largest rise in all cars on one block 0 cars an hour']);
+    expect(variantCostParts({ residentsDetour: { secondsPerTrip: -2 } })).toEqual(["resident detour −2 s per requested resident trip"]);
+    expect(variantCostParts({})).toEqual([]);
   });
   it('reads a version 4 file whole: figures shown, marked as lacking the new evidence, and the worst block relabeled', () => {
     const f = legacyFile;
