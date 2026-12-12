@@ -13,4 +13,4 @@
 - [x] 2.4 Keep rule against round 56 on seeds 1 to 10 and 11 to 20; write the round in `data/calibration/rockridge.record.md`
 - [x] 2.5 Ask the project lead before publishing (not adopted, 2026-12-12)
 - [x] 2.6 Restore round 56's inputs (config, targets, split, membership, `"fit": false`) and check the demand hashes; restore the published assessment and noise file
-- [ ] 2.7 Tests, `data/demand/README.md`, evidence, and archive
+- [x] 2.7 Tests, `data/demand/README.md`, evidence, and archive
