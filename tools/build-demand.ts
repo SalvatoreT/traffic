@@ -9,6 +9,7 @@ import { buildActiveFlows, parseActiveCounts, type AFlow } from './lib/demand-ac
 import { discoverRamps, matchRampVolumes, rampCounted, type Ramp, type RampRow, type RampVolume } from './lib/demand-ramps';
 import { linkMetrics, perimeterGap, perimeterLength, perimeterPos, relevanceOf, Router, routeStat, sideOf, type Rect, type Relevance, type RouteStat } from './lib/demand-audit';
 import { makeProjection, pointInPolygon } from './lib/geo';
+import { deadEndStreets, distToLine, unreachedDeadEnds } from './lib/dead-ends';
 import { buildGraph, costToGo, treeFrom, SIM_ROUTE_PARAMS, type Graph } from './lib/assign';
 import { controlDelayArray, readControlDelays, type ControlDelayFile } from './lib/control-delays';
 import { seedEndAlong } from './lib/end-along-seed';
@@ -395,6 +396,7 @@ const nearestIn = (pool: typeof candNodes, x: number, y: number) => { let b = po
 
 interface LocalBlock { node: number; x: number; y: number; res: number; jobs: number; outSectors: Record<string, number>; inSectors: Record<string, number> }
 const localNodes = new Map<number, LocalBlock>();
+const deadEndNotes: string[] = [];
 const lo = cfg.local;
 // Resident volunteer count (data/demand/README.md): measured volumes on the interior streets. Read here because the trip ends it implies also scale the local trip rates.
 const vc = cfg.volunteerCount as (CountConfig & { enabled: boolean; periods: { am: string; pm: string; midday?: string } }) | undefined;
@@ -421,6 +423,15 @@ if (lodes) {
     return candNodes.some((n) => Math.hypot(n.x - x, n.y - y) <= extR);
   };
   const inBbox = (b: { lat: number; lon: number }) => b.lon >= cfg.bbox[0] && b.lon <= cfg.bbox[2] && b.lat >= cfg.bbox[1] && b.lat <= cfg.bbox[3] && inExtent(b);
+  const R = lo.spreadRadiusM ?? 0;
+  const sides = !!(lo.sideRule && poly.length);
+  // Round 58 (`local.deadEndFrontage`, absent before): the closed end of a residential cul-de-sac that no block centroid reaches within the spread radius
+  // also takes every block whose centroid lies within that radius of its street. The land along a cul-de-sac reaches the network only through it,
+  // and the importer drops the driveways and parking aisles that join it, so without this the street carries no car (ASSUMPTION, no reference).
+  const deadEnds = lo.deadEndFrontage && R > 0
+    ? unreachedDeadEnds(deadEndStreets(net.nodes as never, net.links as never), lodes.blocks.filter((b: { resWorkers: number; jobs: number; lat: number; lon: number }) => (b.resWorkers || b.jobs) && inBbox(b)).map((b: { lat: number; lon: number }) => { const [x, y] = toXY(b.lat, b.lon); return { x, y, inside: sides && pointInPolygon([x, y], poly) }; }), R, sides)
+    : [];
+  const deadEndUse = new Map<number, { blocks: number; res: number; jobs: number }>();
   for (const b of lodes.blocks) {
     if ((!b.resWorkers && !b.jobs) || !inBbox(b)) continue; // blocks outside the model area (the raw file was cut for a larger one) would map to the nearest edge node
     const [x, y] = toXY(b.lat, b.lon);
@@ -428,11 +439,13 @@ if (lodes) {
     // and at the nearest one when none is that close: a block has frontage on all the streets around it, not on one corner.
     // `sideRule`: a block loads only nodes on its own side of the study-area boundary (inside means the polygon or a boundary street), so
     // blocks across Alcatraz Ave or Telegraph Ave do not load the boundary corners and do not look like study-area trip ends.
-    const R = lo.spreadRadiusM ?? 0;
     const sameSide = lo.sideRule && poly.length ? candNodes.filter((n) => n.inStudyArea === pointInPolygon([x, y], poly)) : candNodes;
     const pool = sameSide.length ? sameSide : candNodes;
     const near = R > 0 ? pool.filter((n) => Math.hypot(n.x - x, n.y - y) <= R) : [];
-    const targets = near.length ? near : [nearestIn(pool, x, y)];
+    const ends = new Set(deadEnds.filter((d) => distToLine([x, y], d.line) <= R).map((d) => d.node.id));
+    const extra = ends.size ? pool.filter((n) => ends.has(n.id) && !near.includes(n)) : [];
+    const targets = near.length || extra.length ? [...near, ...extra] : [nearestIn(pool, x, y)];
+    for (const n of extra) { const u = deadEndUse.get(n.id) ?? deadEndUse.set(n.id, { blocks: 0, res: 0, jobs: 0 }).get(n.id)!; u.blocks++; u.res += b.resWorkers / targets.length; u.jobs += b.jobs / targets.length; }
     const ex = byBlock.get(b.id);
     for (const nd of targets) {
       const agg = localNodes.get(nd.id) ?? localNodes.set(nd.id, { node: nd.id, x: nd.x, y: nd.y, res: 0, jobs: 0, outSectors: {}, inSectors: {} }).get(nd.id)!;
@@ -441,6 +454,7 @@ if (lodes) {
       for (const [s, n] of Object.entries(ex?.in ?? {})) agg.inSectors[s] = (agg.inSectors[s] ?? 0) + (n as number) / targets.length;
     }
   }
+  if (lo.deadEndFrontage) deadEndNotes.push(`cul-de-sac ends (ASSUMPTION, round 58): ${deadEnds.length} residential dead ends lie beyond ${R} m of every block centroid; ${deadEndUse.size} take blocks whose centroid is within ${R} m of their street${[...deadEndUse].map(([id, u]) => `; node ${id}: ${u.blocks} blocks, ${u.res.toFixed(1)} resident workers, ${u.jobs.toFixed(1)} jobs`).join('')}`);
 }
 
 // Sector -> gate weights: angular proximity (sigma 45 deg) x gate capacity target.
@@ -981,7 +995,7 @@ const links = net.links;
 if (fc?.enabled) {
   const stationNotes: string[] = [];
   if (cdLoad.used === false && cdLoad.reason) stationNotes.push(cdLoad.reason);
-  stationNotes.push(...rampKNoteLines);
+  stationNotes.push(...rampKNoteLines, ...deadEndNotes);
   const stations = buildStations({
     nodes: net.nodes as never, links: net.links as NetLinkIn[], periodIds, lastPeriod, periodFactors: pf, kFactor: cfg.kFactor, rampKFactor: rampK, center,
     inBbox: (x, y) => x >= rect.minX && x <= rect.maxX && y >= rect.minY && y <= rect.maxY,

@@ -1,0 +1,14 @@
+## 1. Code and data
+
+- [x] 1.1 `tools/lib/dead-ends.ts` with tests (`tools/dead-ends.test.ts`); wire it into the local loading of `tools/build-demand.ts` behind `local.deadEndFrontage`, with a fit-report note
+- [x] 1.2 Set `local.deadEndFrontage` in `data/demand/rockridge.config.json` with its ASSUMPTION note
+- [x] 1.3 Put the Broadway counts back in the fit (remove `"fit": false` from `CCA-Transport2020`)
+- [x] 1.4 Remove the unread `travelTimes` block from `data/calibration/rockridge.targets.json`
+
+## 2. Calibration round 58
+
+- [x] 2.1 `npm run data:split` (same groups and file as round 57) and a loop dry run (same as round 57)
+- [ ] 2.2 Membership loop, cap of eight passes; check that the Clifton leg stations get simulated pairs
+- [ ] 2.3 `npm run data`, `validate`
+- [ ] 2.4 Keep rule against round 56 on seeds 1 to 10 and 11 to 20; write the round in `data/calibration/rockridge.record.md`
+- [ ] 2.5 Ask the project lead before publishing; then the tests, `data/demand/README.md`, and archive
