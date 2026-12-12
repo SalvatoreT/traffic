@@ -10,7 +10,10 @@ The spread rule (`local.spreadRadiusM`, an assumption) assigns a census block's 
 4. **A switch in the config.** `local.deadEndFrontage` is absent in every earlier round, so their builds are unchanged and reproducible.
 5. **Round scope.** The Broadway approaches at College Avenue and Broadway Terrace, which carried about 60% of the counted PM volume in round 57, are not changed here (project lead, 2026-12-12: fix the dead end and rerun).
 
+6. **Verdict: not adopted (project lead, 2026-12-12).** The Clifton St legs fitted (GEH 0.2 to 2.6 over ten seeds, from 0), but PM recent held out fell on both seed sets (16 to 14 and 15 to 14 of 18), so the round fails the keep rule. The inputs return to round 56's byte for byte, because the membership evidence hashes the config and the targets file: `local.deadEndFrontage` is unset, the `travelTimes` block is back, and the Broadway counts carry `"fit": false` again. The code stays, and the switch comes back with the counts.
+7. **Next round: the route to the Telegraph Ave on-ramp (project lead, 2026-12-12).** A diagnostic copy of the fit showed that the Broadway approaches stay short because the simulator sends trips from Broadway and Pleasant Valley Ave to SR-24 eastbound and SR-13 west on 51st St to the on-ramp at 56th St, so round 59 looks at that route choice before the counts go back into the fit.
+
 ## Risks
 
-- If the rest of round 57's failure came from the other Broadway stations, as the held-out miss on 60th Street suggests, fixing Clifton Street alone will not pass the keep rule.
+- If the rest of round 57's failure came from the other Broadway stations, as the held-out miss on 60th Street suggests, fixing Clifton Street alone will not pass the keep rule. Round 58 bore this out.
 - Census block centroids are points; a block that wraps around a cul-de-sac with its centroid beyond the radius still misses it.
