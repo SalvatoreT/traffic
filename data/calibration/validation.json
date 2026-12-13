@@ -91,14 +91,14 @@
       "unit": "veh/h/lane"
     },
     {
-      "hi": 1133.9583333333333,
+      "hi": 1134.8958333333333,
       "id": "b4",
       "knownDeviation": null,
-      "lo": 680.375,
+      "lo": 680.9375,
       "name": "1 lane, 20% left, pocket, opposing 500/lane (green share 0.45)",
       "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10 (seed 1 alone swings about 5% over 12 cycles); min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model",
       "pass": true,
-      "sim": 750.3,
+      "sim": 747.0,
       "source": "Fambro1991",
       "unit": "veh/h/lane"
     },
@@ -216,7 +216,7 @@
       "knownDeviation": null,
       "lo": 506.09375,
       "name": "1 lane, all left turns, protected (a phase of its own, phasing observed without timing), opposing 500/lane (green share 0.34)",
-      "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10; s x green share, s observed 1,500 to 2,000; the same approach with a permissive left carries 210 at seed 1",
+      "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10; s x green share, s observed 1,500 to 2,000; the same approach with a permissive left carries 207 at seed 1",
       "pass": true,
       "sim": 513.6,
       "source": "FHWA-SIG2004",
@@ -350,7 +350,7 @@
       "name": "Two-way stop, minor right, major 200/direction (vc 200)",
       "note": "gap formula 846; tc 6.2, tf 3.3",
       "pass": true,
-      "sim": 741.0,
+      "sim": 744.0,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -360,9 +360,9 @@
       "knownDeviation": null,
       "lo": 378.48585645550156,
       "name": "Two-way stop, minor right, major 600/direction (vc 600)",
-      "note": "gap formula 505; tc 6.2, tf 3.3; simulated value is the mean of seeds 1 to 10 (seeds 330 to 444)",
+      "note": "gap formula 505; tc 6.2, tf 3.3; simulated value is the mean of seeds 1 to 10 (seeds 374 to 444)",
       "pass": true,
-      "sim": 394.05,
+      "sim": 406.5,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -392,7 +392,7 @@
       "name": "Two-way stop, minor through, major 200/direction (vc 400)",
       "note": "gap formula 541; tc 6.5, tf 4",
       "pass": true,
-      "sim": 595.5,
+      "sim": 609.0,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -428,7 +428,7 @@
       "name": "Two-way stop, minor left, major 200/direction (vc 400)",
       "note": "gap formula 564; tc 7.1, tf 3.5",
       "pass": true,
-      "sim": 540.0,
+      "sim": 538.5,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -440,7 +440,7 @@
       "name": "Two-way stop, minor left, major 600/direction (vc 1200)",
       "note": "gap formula 163; tc 7.1, tf 3.5",
       "pass": true,
-      "sim": 160.5,
+      "sim": 169.5,
       "source": "Brilon1999",
       "unit": "veh/h"
     },
@@ -619,7 +619,7 @@
       "unit": "ratio"
     },
     {
-      "hi": 581.4883919510341,
+      "hi": 581.2736463413045,
       "id": "l1",
       "knownDeviation": {
         "followUp": "Limit on use: signal approaches with an assumed pocket may be a few percent above the shared-lane range. Repair needs a published capacity method for a short left-turn bay (storage overflow) to replace the shared-lane bound.",
@@ -628,11 +628,11 @@
         "relevance": "The upper bound is the shared-lane formula: left-turn capacity over the left share, which assumes left-turners wait in the through lane. A pocket takes up to three of them out of the inner lane, so capacity above that bound is the expected direction once lefts reach the pocket. The excess (6%) raises the capacity of signalized arterial approaches with pockets, which favors the arterials slightly against side streets; it does not inflate cut-through figures.",
         "reviewed": true
       },
-      "lo": 222.22416237234634,
+      "lo": 222.0756356685578,
       "name": "2 lanes, 20% left, pocket overflowing, opposing 500/lane (green share 0.44): approach capacity",
-      "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10; the left-turn queue overflows the 3-vehicle pocket every cycle and through drivers behind it move to the free lane; min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model; without lane changes along the link 501; with the rule before the queue-first model (`queue_first_left` off) 711",
+      "note": "per lane, cycle 100 s, saturated; simulated value and green share are the mean of seeds 1 to 10; the left-turn queue overflows the 3-vehicle pocket every cycle and through drivers behind it move to the free lane; min(permitted-left capacity over the left share, s x green share over the through share) [Fambro1991] with the band of p1 to p3 (critical gap 5.1 to 4.5 s, turning headway 2.57 to 2.24 s, 0.88 to 2 sneakers a cycle, s 1,500 to 2,000); lower bound 0.8 of the low end (ASSUMPTION); the 3-vehicle class-rule pocket (ASSUMPTION) is taken not to push capacity below the band; the band is wide and would also have passed the left-turn rule before the queue-first model; without lane changes along the link 552; with the rule before the queue-first model (`queue_first_left` off) 711",
       "pass": false,
-      "sim": 612.75,
+      "sim": 620.25,
       "source": "Fambro1991",
       "unit": "veh/h/lane"
     },
@@ -768,9 +768,9 @@
       },
       "lo": 0.7,
       "name": "Signal, 1 lane, 10% left 15% right: capacity with 300 cyclists/h sharing the lane",
-      "note": "480 against 813 veh/h/lane; no verified HCM bicycle factor, floor 0.7 is a guess",
+      "note": "492 against 813 veh/h/lane; no verified HCM bicycle factor, floor 0.7 is a guess",
       "pass": false,
-      "sim": 0.5904059040590406,
+      "sim": 0.6051660516605165,
       "source": "ASSUMPTION",
       "unit": "capacity share"
     },
@@ -947,9 +947,9 @@
     },
     "schema": 1,
     "simulator": {
-      "dirty": false,
-      "fingerprint": "3142ff3a8f8d129d7e2735334196b44f",
-      "revision": "8a8f1ae3bc55249bac1d3ae3427fec8686dfc69f",
+      "dirty": true,
+      "fingerprint": "487f070f15a4e67ea285b12191615018",
+      "revision": "6e4af3b8904f8c46dfef9f6db741788962ad3d86",
       "version": "0.1.0"
     },
     "suite": {
