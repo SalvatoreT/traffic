@@ -349,11 +349,11 @@
       "source": "hand",
       "note": "Six filters sealing 63rd & Colby, 63rd & Hillegass, 62nd east of Hillegass, Colby & McAuley, Martin east of Ayala, and Forest at Ayala (discovery seeds 1-3).",
       "added": "2026-12-06",
-      "lastPublished": "2026-12-07",
+      "lastPublished": "2026-12-12",
       "group": "unconstrained",
       "size": 6,
-      "changePct": -76.8,
-      "score": -12.1
+      "changePct": -75.9,
+      "score": -23.3
     },
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fprdr~dd,9q9p642ut2,41~ow,9q9p61b6t3,260~mf,9q9p3cx9rf~mf,9q9p3cqb23~mf,9q9p3crqtn",
@@ -492,11 +492,11 @@
       "source": "hand",
       "note": "6-change pure filters plus Slow Streets: 63rd & Dana, 62nd & Colby, 63rd & Hillegass, 62nd east filters, Martin and Ayala Slow Streets (confirmed seeds 601-610)",
       "added": "2026-12-07",
-      "lastPublished": "2026-12-07",
+      "lastPublished": "2026-12-12",
       "group": "unconstrained",
       "size": 6,
-      "changePct": -54.4,
-      "score": 45.5
+      "changePct": -54.6,
+      "score": 45.0
     },
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fnqdk~mn,9q9p3fpkk7~dd,9q9p642ut2,41~ss,9q9p3cq5y6~ss,9q9p3crqtn",
@@ -521,15 +521,15 @@
       "score": null
     },
     {
-      "link": "#v1;a=rockridge;p=pm_peak;s=ss,9q9p3cx9rf~ss,9q9p642z5y~ss,9q9p3cq5y6~ss,9q9p3crqtn~ss,9q9p3cnpkj~ow,9q9p643b1e,260",
+      "link": "#v1;a=rockridge;p=pm_peak;s=ow,9q9p643b1e,260~ss,9q9p3cx9rf~ss,9q9p642z5y~ss,9q9p3cq5y6~ss,9q9p3crqtn~ss,9q9p3cnpkj",
       "source": "hand",
       "note": "Zero-closure, zero-ban: Colby, Hillegass, Martin, Forest, Ayala Slow Streets plus westbound 62nd east (confirmed seeds 601-610)",
       "added": "2026-12-07",
-      "lastPublished": "",
-      "group": "",
+      "lastPublished": "2026-12-12",
+      "group": "unconstrained",
       "size": 6,
-      "changePct": null,
-      "score": null
+      "changePct": -32.4,
+      "score": 26.3
     },
     {
       "link": "#v1;a=rockridge;p=pm_peak;s=ss,9q9p3cx9rf~ss,9q9p642z5y~ss,9q9p3cq5y6~ss,9q9p3crqtn~ss,9q9p3cnpkj~ss,9q9p3fn62h",
@@ -558,11 +558,33 @@
       "source": "search",
       "note": "",
       "added": "2026-12-07",
-      "lastPublished": "2026-12-07",
+      "lastPublished": "2026-12-12",
       "group": "unconstrained",
       "size": 6,
-      "changePct": -62.9,
-      "score": 43.4
+      "changePct": -64.7,
+      "score": 45.6
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p3fpkk7~mn,9q9p642ut2~ct,9q9p3cqv8w,a~mf,9q9p643b1e~mn,9q9p3fnqdk",
+      "source": "search",
+      "note": "",
+      "added": "2026-12-12",
+      "lastPublished": "2026-12-12",
+      "group": "unconstrained",
+      "size": 5,
+      "changePct": -51.9,
+      "score": 45.9
+    },
+    {
+      "link": "#v1;a=rockridge;p=pm_peak;s=mn,9q9p642ut2,175.355~ss,9q9p3cx9rf",
+      "source": "search",
+      "note": "",
+      "added": "2026-12-12",
+      "lastPublished": "2026-12-12",
+      "group": "unconstrained",
+      "size": 2,
+      "changePct": -27.9,
+      "score": 21.5
     }
   ]
 }
