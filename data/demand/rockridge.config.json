@@ -269,8 +269,6 @@
     "sideRuleNote": "ASSUMPTION (round 19): a census block loads only nodes on its own side of the study-area boundary (polygon or boundary street counts as inside; a block is inside when its centroid is in the polygon). Before, blocks across a boundary street loaded the boundary corners, which are study-area nodes, so cars bound for places across Alcatraz Ave and Telegraph Ave ended at the corner and were not through cars.",
     "spreadRadiusM": 150,
     "spreadRadiusNote": "ASSUMPTION: a census block loads every node on a residential street within this distance of its centroid, in equal parts (the nearest node when none is that close). Before the seventeenth round each block loaded only its nearest node, which put the trips of several blocks on one corner.",
-    "deadEndFrontage": true,
-    "deadEndFrontageNote": "ASSUMPTION (calibration round 58, absent before): the closed end of a residential cul-de-sac that no census block centroid reaches within spreadRadiusM also takes every block whose centroid lies within spreadRadiusM of its street, in equal parts with the block's other nodes. The land along a cul-de-sac reaches the network only through it, and the importer drops the driveways and parking aisles that join it, so without the rule such a street carries no car. In this network it applies only outside the study area (Clifton St east of Broadway and a few hillside streets).",
     "internalDecayM": 1000,
     "maxLocalShareOfGate": 0.5,
     "countCalibration": {

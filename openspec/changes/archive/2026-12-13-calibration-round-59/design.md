@@ -44,3 +44,9 @@ The two 51st St counts disagree with each other: 590 at Broadway in 2019 [CCA-Tr
 
 - The Telegraph ramp count (657) is a 2013 five-day count, and the gate ceilings come from the static fit, so the cohort may stay on that route even with the option on.
 - The option raises the cost of lightly loaded residential links by 0.25 times the control constant through the class weight (`LOCAL_COST_FACTOR`, 1.25, an ASSUMPTION), as round 54 noted. That can push some short local trips onto arterials.
+
+## Outcome
+
+7. **Verdict: not adopted (project lead, 2026-12-13).** On seeds 1 to 10, PM recent held out fell from 16 to 14 of 18, below the 85% station rule, and AM recent fitted fell from 72 to 71 of 77. Seeds 11 to 20 lost no line. With the counts in the fit, the Broadway approaches carried traffic (Broadway northbound leaving Broadway Terrace 391 against a count of 599, from 35 in round 56), but the cars from the Broadway gates to SR-24 eastbound still split about evenly between the Telegraph Ave and Broadway on-ramps, and the Telegraph Ave on-ramp rose to 980 against 657.
+8. **The option leaves the code again.** The fingerprint hashes every simulator source, so the option merged and off would still stop the published membership, proposals and results from matching the build. The sim changes of this change are reverted, round 56's inputs return byte for byte, and the spec delta is not applied (archived with `--skip-specs`). The option stays on branch `calibration-round-54` and in this change's history.
+9. **Next: round 60 (project lead, 2026-12-13).** The option on with round 56's inputs, the Broadway counts left out of the fit, to judge the router change by itself.

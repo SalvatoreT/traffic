@@ -1,0 +1,22 @@
+seeds: {'r56': 10, 'cand': 10}
+
+Cohort 974/971 -> 1674/1726/1548/1717, trips per seed by first on-ramp used
+r56 {'701': '3.2', '1320': '5.2', '1312': '0.1', '1556': '1.7', '1669': '0.0', 'none': '0.9'}
+cand {'701': '176.7', '1320': '147.4', '1312': '6.3', '1556': '115.4', '1669': '0.0', 'none': '49.3'}
+
+Entry to the shared SR-24 EB link 3296 (s), mean over trips per seed, then over seeds
+  r56 via 701: 366 s (+- 6)
+  r56 via 1320: 303 s (+- 6)
+  cand via 701: 340 s (+- 2)
+  cand via 1320: 325 s (+- 2)
+
+Station link exits, veh/h (mean +- SE over seeds), all traffic
+  ramp on 701: r56 869 +- 12; cand 980 +- 9  (count 657)
+  ramp on 1320: r56 365 +- 11; cand 390 +- 18
+  ramp on 1312: r56 348 +- 10; cand 337 +- 18
+  Broadway N of Broadway Terrace, NB (BT N leaving): r56 35 +- 2; cand 391 +- 6  (count 599)
+  College Ave into Broadway (College W entering): r56 77 +- 4; cand 316 +- 9  (count 388)
+  Broadway into College Ave (College W leaving): r56 38 +- 3; cand 163 +- 3  (count 345)
+  51st St WB leaving Broadway: r56 587 +- 16; cand 791 +- 12  (count 590)
+  51st St WB entering Telegraph: r56 683 +- 12; cand 809 +- 27  (count 743)
+  Broadway NB entering Broadway Terrace (BT S entering): r56 50 +- 3; cand 860 +- 10  (count 1047)

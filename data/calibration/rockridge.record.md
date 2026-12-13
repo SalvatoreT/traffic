@@ -89,6 +89,70 @@ Claremont Ave: checked end to end. OSM lanes (3 with one forward and one backwar
 
 Ramp junctions: after joining all four SR-24 terminals are single signalized nodes (Aileen/Telegraph and Clifton/Claremont off-ramps, Hudson/Claremont and 56th/Telegraph on-ramps) with 2-lane ramp approaches at 35 mph. Mean discharge in the PM peak (seeds 1 to 3, measured before the third round): Aileen off-ramp 584 veh/h (offered 656), Clifton off-ramp 914 veh/h (offered about 1,025), on-ramps 783 and 555 veh/h. That is 290 to 460 veh/h per lane averaged over the hour; the signal gives the ramp 30 to 45% of the cycle and the shortfall is downstream spill-back on Claremont and Telegraph, not the ramp signal itself. Before the third round the remaining gridlock removals were mostly vehicles queued on the 4-lane freeway stub behind the single-lane Clifton off-ramp (26 of about 45 removals over six seeds at scale 0.3). The third round checked the ramp lanes against OSM: the off-ramps are tagged one lane for most of their length and two lanes (turn lanes left | left;through;right at Clifton, left | right at Aileen) on the final way before the signal, and the importer keeps that per segment (a test covers it), so no lane count is lost. After step M the stub accounts for about one removal per run.
 
+## Fifty-ninth round: control delay charged once in the router, with the Broadway counts back in the fit (fails the keep rule, not adopted) (2026-12-13)
+
+Round 58 found that the simulator sends trips from the Broadway and Pleasant Valley Ave gates to SR-24 eastbound and SR-13 west on 51st St to the Telegraph Ave on-ramp at 56th St (node 701), and that this holds the Broadway approach stations at College Ave and Broadway Terrace below their counts. A traced run of round 58's pass-0 demand showed the router's part in it: those cars split about evenly between the Telegraph ramp and the Broadway ramp at node 1320, though the Telegraph route reaches the shared SR-24 link about 34 s later. The router charges each signal's control delay on top of a measured link time that already holds the wait, and the Broadway route passes 10 signal approaches to the shared link against 7 on the Telegraph route. The project lead chose on 2026-12-13 to run a full round with round 54's router option on (`single_control_charge`) and round 58's inputs (change calibration-round-59).
+
+### What changed
+
+- `params::SINGLE_CONTROL_CHARGE` true: a link's cost is the larger of free flow plus the control delay at its end and its measured time, and the movement cost drops the constant [Wardrop1952] [Sheffi1985] [Peeta2001]. Fingerprint 487f070f15a4e67ea285b12191615018.
+- Round 58's inputs: the Broadway counts in the fit, `local.deadEndFrontage` set, no `travelTimes` block, round 57's split (5df60175189f).
+- Validation 67 of 74, no new failure. The bounds of cases b4 and l1 follow the green share of their networks, which moves with routing; l1 reads 620 against an upper end of 581 (613 before).
+
+### Run
+
+Cloud container, four cores, 2026-12-13. Pass 0 built the same shipped demand as round 58's pass 0 (dae70e5db09b0d9a), so the differences from round 58 come from the router. The loop ran its cap of eight passes without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 5.29 / 2.92 | 3.02 / 2.41 | 2.37 / 2.00 | 2.18 / 1.77 | 2.00 / 1.68 | 1.56 / 1.52 | 1.56 / 1.49 |
+| Shipped AM | 4.85 / 2.80 | 3.40 / 2.19 | 2.54 / 1.94 | 2.08 / 1.72 | 2.21 / 1.58 | 1.68 / 1.51 | 1.77 / 1.44 |
+| Training PM | 3.91 / 2.74 | 2.66 / 2.37 | 2.25 / 2.07 | 2.14 / 1.93 | 1.84 / 1.62 | 1.96 / 1.56 | 1.71 / 1.43 |
+| Training AM | 4.35 / 2.60 | 2.64 / 2.05 | 2.32 / 1.72 | 1.63 / 1.55 | 1.54 / 1.45 | 2.08 / 1.45 | 1.98 / 1.35 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 81 77 82 84 85 85 86 85 of 89; shipped AM 72 71 71 71 71 71 71 69 of 77; held out PM 14 14 15 15 15 15 15 14 of 18; held out AM 16 16 17 17 17 17 17 17 of 19. Shipped demand 70260269289d48a5, cross-validation demand 7849aecb8c18a326, membership b37a14fb8580ea8e (shipped) and a71e168de45e37f7 (training).
+
+### Keep rule, ten seeds
+
+Baseline: round 56, the same runs as rounds 57 and 58.
+
+| Line | Seeds 1-10 | Seeds 11-20 |
+| --- | --- | --- |
+| PM recent fitted | 83 to 85 of 89 | 81 to 86 of 89 |
+| PM recent held out | 16 to 14 of 18 | 15 to 15 of 18 |
+| AM recent fitted | 72 to 71 of 77 | 70 to 70 of 77 |
+| AM recent held out | 17 to 17 of 19 | 17 to 17 of 19 |
+| D5 headline shares (PM) | 4 of 4, mean error 2.7 to 3.4 | 4 of 4, 2.9 to 3.4 |
+| Whole-street traversals | 8 of 8 | 8 of 8 |
+
+D16 holds in every period on both sets. The rule fails on seeds 1 to 10: PM held out falls to 78%, below the 85% station rule, and AM fitted loses a station. Seeds 11 to 20 lose no line. The PM held-out misses on seeds 1 to 10 are again interior streets near Canning St: Canning St southbound south of McAuley St (counted 49, 8 on the cross-validation demand) and McAuley St eastbound between Howell St and Canning St (12, 47), as in round 56, and new 63rd St westbound between Dana St and Canning St (64, 20), as in round 58, and 62nd St westbound between Colby St and Canning St (19, 2).
+
+Traced PM runs, ten seeds each: round 56 on its own router and demand against this round's candidate (mean veh/h per seed):
+
+| Station | Round 56 | Round 59 | Count |
+| --- | --- | --- | --- |
+| Telegraph Ave on-ramp (node 701) | 869 | 980 | 657 |
+| Broadway on-ramp (node 1320) | 365 | 390 | |
+| Broadway northbound, leaving the Broadway Terrace junction | 35 | 391 | 599 |
+| Broadway northbound, approaching Broadway Terrace | 50 | 860 | 1,047 |
+| College Ave into Broadway | 77 | 316 | 388 |
+| Broadway into College Ave | 38 | 163 | 345 |
+| 51st St westbound, leaving Broadway | 587 | 791 | 590 |
+| 51st St westbound, entering Telegraph Ave | 683 | 809 | 743 |
+
+With the counts in the fit, the Broadway approaches carry traffic. The fitted cars from the Broadway gates to the SR-24 eastbound gates (round 56's demand had almost none) still split 177 by the Telegraph ramp and 147 by the Broadway ramp, so the Telegraph ramp rises further above its count, and 51st St westbound at Broadway runs 200 over its 2019 count while it runs 66 over the 2013 count at Telegraph Ave. On the candidate, the Telegraph route reaches the shared SR-24 link 15 s later than the Broadway route (340 s against 325 s).
+
+### Verdict
+
+Not adopted (project lead, 2026-12-13). Round 56 stays published. The router option leaves the code again, because the fingerprint hashes every simulator source: with the option merged and off, the build no longer matches the published membership, proposals and results. The inputs are round 56's (config, targets, split, stations, membership, the Broadway counts with `"fit": false`), the demand rebuilds to round 56's hashes, and the published assessment and noise file are round 56's.
+
+### Next
+
+- Round 60 (project lead, 2026-12-13): the router option on with round 56's inputs, so the Broadway counts stay out of the fit, to judge the router change by itself.
+- The 51st St counts disagree (590 at Broadway in 2019, 743 at Telegraph Ave in 2013). A fit that meets both is not possible.
+
+Evidence: `openspec/changes/archive/2026-12-13-calibration-round-59/evidence/` (the loop report, the dry run, both candidate assessments, the A/B trace on round 58's pass-0 demand and the trace against round 56).
+
 ## Fifty-eighth round: trip ends for cul-de-sacs, with the Broadway counts back in the fit (fails the keep rule, not adopted) (2026-12-12)
 
 Round 57 found that Clifton St east of Broadway, a 210 m cul-de-sac in the network, had no trip ends, so its counted legs read 0. The project lead asked for that fix and a new round with the Broadway counts [CCA-Transport2020] back in the fit (change add-dead-end-trip-ends). The Broadway approaches at College Ave and Broadway Terrace were left as they were.

@@ -13,7 +13,7 @@ The project lead chose on 2026-12-13 to run a full round with the option on and 
 - The router option of round 54 (`Config::single_control_charge`, commits b737d1f and 2043975 of branch `calibration-round-54`) enters the simulator, and its default `params::SINGLE_CONTROL_CHARGE` is true. The simulator fingerprint changes.
 - The inputs of round 58 return: the Broadway counts in the fit, `local.deadEndFrontage` set, no `travelTimes` block in the targets file, and round 57's split.
 - Calibration round 59: membership loop on the new router, `npm run data`, validation, ten-seed assessments on seeds 1 to 10 and 11 to 20, and the keep rule against round 56.
-- If the round fails, the inputs and the default go back to round 56's byte for byte, and the option stays in the code, off.
+- If the round fails, the simulator and the inputs go back to round 56's byte for byte.
 
 ## Impact
 
