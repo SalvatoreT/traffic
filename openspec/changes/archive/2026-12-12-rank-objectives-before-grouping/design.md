@@ -60,3 +60,9 @@ Screening, the beams and the benchmark keep the score and the adjusted penalty. 
 - Both exceptions keep packages the filters used to drop, so the pools grow. The list size and the displacement rule still bound what is published.
 - Strict comparisons on the penalty make a small penalty difference decisive when it comes with a higher score. The review accepted this for the size checks, and the project lead chose it for the stability rule.
 - The published Rockridge set is marked stale once the app ships `paired-t-5`. Deploy only after it has been searched and confirmed again on seeds no earlier run used. Seeds 1-3, 101-110, 401-410, 501-510, 601-610 and 701-710 were used by earlier runs, and the review used 1001-1010.
+
+## Rockridge rerun (2026-12-13)
+
+The laptop reran the Rockridge search at 42c5d95 with discovery seeds 1-3 and new confirmation seeds 1101-1110, then rebuilt the redistribution, results, text pages and previews. Every file carries simulator 3142ff3a8f8d129d7e2735334196b44f and method `paired-t-5`. The proposals file is 551c167b760609cc. Its packed copy and the search log are on the development branch at be0ccf5, and the report and seeds file are on main at eb495ab.
+
+The laptop published this set itself. It committed to main and uploaded the files to R2 with `data:push --only areas/`, although `data/README.md` says the laptop does not push. The project lead approved this publish as a one-off exception (2026-12-13) and kept the rule. Seeds 1101-1110 are now used.
