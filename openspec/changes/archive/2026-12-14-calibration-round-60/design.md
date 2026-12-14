@@ -25,3 +25,8 @@ Round 59 (`openspec/changes/archive/2026-12-13-calibration-round-59/`) gives the
 ## Risks
 
 - The option raises the cost of lightly loaded residential links by 0.25 times the control constant through the class weight (`LOCAL_COST_FACTOR`, 1.25, an ASSUMPTION), so some short local trips may move to arterials and change the interior streets the held-out stations measure.
+
+## Outcome
+
+5. **Verdict: not adopted (project lead, 2026-12-14).** AM recent fitted on seeds 1 to 10 fell from 72 to 68 of 77: Colby St southbound between 61st St and 63rd St, 62nd St westbound and Canning St southbound, each already near GEH 5 in round 56, moved away from their counts. Every other line held or improved on both seed sets. On its own the option barely moved the Broadway approaches (the Telegraph Ave on-ramp 869 to 841 against 657).
+6. **The option leaves the code again,** as after round 59, because the fingerprint hashes every simulator source. Round 56's membership, demand, assessment and noise file return, and the spec delta is not applied (archived with `--skip-specs`).
