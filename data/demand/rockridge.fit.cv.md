@@ -453,6 +453,11 @@ After the final count refit 7 uncounted link(s) remain above their limit (worst:
 - off-ramp at node 719 (Martin Luther King Junior Way): its ADT x K station (1408 / 1027 / 1656 veh/h) is replaced by the peak-hour count SR-24 ramps and Martin Luther King Jr Way, ramp (E leg) entering (1501 / 1001 / 1614); a counted hour comes before an assumed K
 - intersection counts: 14 intersections give 100 leg volumes (6 on ramps) and 77 turning movements
 - intersection count ashby-claremont: the WB approach to the N leg (239 veh/h) can use a slip link, so no movement constraint is made for it; the leg stations carry it
+- intersection count broadway-broadway-terrace: its source CCA-Transport2020 is held out of the fit
+- intersection count broadway-clifton: its source CCA-Transport2020 is held out of the fit
+- intersection count broadway-college: its source CCA-Transport2020 is held out of the fit
+- intersection count broadway-coronado: its source CCA-Transport2020 is held out of the fit
+- intersection count broadway-51st-pleasant-valley: its source CCA-Transport2020 is held out of the fit
 - training view of split be72380b485e: 69 observations of held groups and 5 aggregate counts overlapping held blocks are removed from the gate totals, ramp volumes, trip ends, assumed movements and the fit
 - recency weights (ASSUMPTION, reference year 2026): caltrans-aadt 2024: 8 stations, weight x1; caltrans-ramp 2012: 17 stations, weight x1 (ramp stations, exempt from the age bands); caltrans-ramp 2024: 3 stations, weight x1; CHRCO-EIR2014 2013: 84 stations, weight x0.5; CHRCO-EIR2014 2013: 2 stations, weight x1 (ramp stations, exempt from the age bands); oakland-tmc 2019: 12 stations, weight x1; SafewayCollege-DEIR2011 2010: 45 stations, weight x0.5; volunteer-count 2025: 112 stations, weight x1
 - No comparable unique-corridor through counts enter this fit. Whole-street traversal counts are scored on the end-to-end path.

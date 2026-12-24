@@ -89,6 +89,237 @@ Claremont Ave: checked end to end. OSM lanes (3 with one forward and one backwar
 
 Ramp junctions: after joining all four SR-24 terminals are single signalized nodes (Aileen/Telegraph and Clifton/Claremont off-ramps, Hudson/Claremont and 56th/Telegraph on-ramps) with 2-lane ramp approaches at 35 mph. Mean discharge in the PM peak (seeds 1 to 3, measured before the third round): Aileen off-ramp 584 veh/h (offered 656), Clifton off-ramp 914 veh/h (offered about 1,025), on-ramps 783 and 555 veh/h. That is 290 to 460 veh/h per lane averaged over the hour; the signal gives the ramp 30 to 45% of the cycle and the shortfall is downstream spill-back on Claremont and Telegraph, not the ramp signal itself. Before the third round the remaining gridlock removals were mostly vehicles queued on the 4-lane freeway stub behind the single-lane Clifton off-ramp (26 of about 45 removals over six seeds at scale 0.3). The third round checked the ramp lanes against OSM: the off-ramps are tagged one lane for most of their length and two lanes (turn lanes left | left;through;right at Clifton, left | right at Aileen) on the final way before the signal, and the importer keeps that per segment (a test covers it), so no lane count is lost. After step M the stub accounts for about one removal per run.
 
+## Sixtieth round: control delay charged once in the router, on round 56's inputs (fails the keep rule, not adopted) (2026-12-14)
+
+Round 59 turned on the router option and fitted the Broadway counts in the same round, so its record could not say which change cost the held-out stations. The project lead asked on 2026-12-13 for the option alone (change calibration-round-60): round 59's code (fingerprint 487f070f15a4e67ea285b12191615018, validation 67 of 74 with no new failure) on round 56's inputs byte for byte, so the Broadway counts stayed out of the fit.
+
+### Run
+
+Cloud container, four cores, 2026-12-13 and 14. The loop ran its cap of eight passes without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 5.00 / 2.81 | 3.32 / 2.33 | 2.36 / 1.97 | 2.53 / 1.85 | 1.62 / 1.76 | 1.75 / 1.70 | 1.58 / 1.56 |
+| Shipped AM | 3.99 / 3.02 | 2.54 / 2.25 | 2.09 / 1.95 | 1.95 / 1.75 | 1.84 / 1.74 | 1.53 / 1.78 | 1.46 / 1.55 |
+| Training PM | 3.70 / 2.76 | 2.54 / 2.35 | 2.38 / 2.07 | 1.82 / 1.89 | 1.59 / 1.77 | 1.98 / 1.53 | 1.58 / 1.45 |
+| Training AM | 3.02 / 2.30 | 2.17 / 1.95 | 2.15 / 1.68 | 1.70 / 1.58 | 1.45 / 1.45 | 1.36 / 1.41 | 1.44 / 1.32 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 83 81 85 85 86 85 86 86 of 89; shipped AM 71 70 68 70 69 71 69 69 of 77; held out PM 14 15 15 15 16 15 16 16 of 18; held out AM 17 16 17 17 17 17 17 17 of 19. Shipped demand 8b6de342369a0378, cross-validation demand e4c32d802e8d4eab, membership 38c9b988825095ce (shipped) and 9cd5050c7215b3b9 (training).
+
+### Keep rule, ten seeds
+
+Baseline: round 56, the same runs as rounds 57 to 59.
+
+| Line | Seeds 1-10 | Seeds 11-20 |
+| --- | --- | --- |
+| PM recent fitted | 83 to 85 of 89 | 81 to 86 of 89 |
+| PM recent held out | 16 to 16 of 18 | 15 to 15 of 18 |
+| AM recent fitted | 72 to 68 of 77 | 70 to 70 of 77 |
+| AM recent held out | 17 to 17 of 19 | 17 to 17 of 19 |
+| D5 headline shares (PM) | 4 of 4, mean error 2.7 to 4.0 | 4 of 4, 2.9 to 2.8 |
+| Whole-street traversals | 8 of 8 | 8 of 8 |
+
+D16 holds in every period on both sets. The rule fails on one line: AM recent fitted on seeds 1 to 10, which stays above the 85% station rule (88%). The four stations it loses are residential, and each was already close to GEH 5 in round 56 (AM, counted, round 56, round 60):
+
+| Station | Counted | Round 56 | Round 60 |
+| --- | --- | --- | --- |
+| Colby St southbound, 62nd St to 63rd St | 171 | 112 (GEH 5.0) | 95 (6.6) |
+| Colby St southbound, 61st St to 62nd St | 167 | 113 (4.6) | 104 (5.4) |
+| 62nd St westbound, Hillegass Ave to Colby St | 17 | 3 (4.6) | 1 (5.1) |
+| Canning St southbound, McAuley St to 60th St | 48 | 24 (3.9) | 18 (5.2) |
+
+Each moved away from its count. That fits the risk the design named: with the option, a lightly loaded residential link costs 0.25 times the control constant more than before through the class weight (`LOCAL_COST_FACTOR` 1.25, ASSUMPTION), so some short trips leave the residential streets. The PM held-out misses on seeds 1 to 10 are round 56's two (Canning St southbound south of McAuley St and McAuley St eastbound between Howell St and Canning St). On seeds 11 to 20, 60th St eastbound between Howell St and Canning St now passes and Colby St southbound between the two 63rd St junctions (156 counted, 95 on the cross-validation demand) misses.
+
+On its own the option barely moves the Broadway approaches (traced PM, ten seeds, mean veh/h): the Telegraph Ave on-ramp 869 to 841 against a count of 657, College Ave into Broadway 77 to 100 against 388, Broadway northbound leaving Broadway Terrace 35 to 43 against 599, 51st St westbound at Broadway 587 to 613 against 590 and at Telegraph Ave 683 to 742 against 743.
+
+### Verdict
+
+Not adopted (project lead, 2026-12-14). Round 56 stays published. The router code leaves the simulator again, round 56's membership, demand (83b9ed27ae867ad3, cross-validation 924b3e8167b2), assessment and noise file are back, and nothing in the data bucket changed. The option, alone or with the Broadway counts, does not beat round 56 under the keep rule. It stays on branch `calibration-round-54` and in the history of rounds 59 and 60.
+
+### Next
+
+- The Broadway approaches still carry a fraction of their counts on the published model. Rounds 57 to 60 tried the counts, the cul-de-sac trip ends and the router option, alone and together, and none passed the keep rule.
+- Colby St southbound between 61st St and 63rd St runs below its counts in both peaks on round 56 too: AM 113 and 112 against 167 and 171, PM 96 and 123 against 160 and 162.
+
+Evidence: `openspec/changes/archive/2026-12-14-calibration-round-60/evidence/` (the loop report, the dry run, both candidate assessments, the AM station comparison and the trace against round 56).
+
+## Fifty-ninth round: control delay charged once in the router, with the Broadway counts back in the fit (fails the keep rule, not adopted) (2026-12-13)
+
+Round 58 found that the simulator sends trips from the Broadway and Pleasant Valley Ave gates to SR-24 eastbound and SR-13 west on 51st St to the Telegraph Ave on-ramp at 56th St (node 701), and that this holds the Broadway approach stations at College Ave and Broadway Terrace below their counts. A traced run of round 58's pass-0 demand showed the router's part in it: those cars split about evenly between the Telegraph ramp and the Broadway ramp at node 1320, though the Telegraph route reaches the shared SR-24 link about 34 s later. The router charges each signal's control delay on top of a measured link time that already holds the wait, and the Broadway route passes 10 signal approaches to the shared link against 7 on the Telegraph route. The project lead chose on 2026-12-13 to run a full round with round 54's router option on (`single_control_charge`) and round 58's inputs (change calibration-round-59).
+
+### What changed
+
+- `params::SINGLE_CONTROL_CHARGE` true: a link's cost is the larger of free flow plus the control delay at its end and its measured time, and the movement cost drops the constant [Wardrop1952] [Sheffi1985] [Peeta2001]. Fingerprint 487f070f15a4e67ea285b12191615018.
+- Round 58's inputs: the Broadway counts in the fit, `local.deadEndFrontage` set, no `travelTimes` block, round 57's split (5df60175189f).
+- Validation 67 of 74, no new failure. The bounds of cases b4 and l1 follow the green share of their networks, which moves with routing; l1 reads 620 against an upper end of 581 (613 before).
+
+### Run
+
+Cloud container, four cores, 2026-12-13. Pass 0 built the same shipped demand as round 58's pass 0 (dae70e5db09b0d9a), so the differences from round 58 come from the router. The loop ran its cap of eight passes without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 5.29 / 2.92 | 3.02 / 2.41 | 2.37 / 2.00 | 2.18 / 1.77 | 2.00 / 1.68 | 1.56 / 1.52 | 1.56 / 1.49 |
+| Shipped AM | 4.85 / 2.80 | 3.40 / 2.19 | 2.54 / 1.94 | 2.08 / 1.72 | 2.21 / 1.58 | 1.68 / 1.51 | 1.77 / 1.44 |
+| Training PM | 3.91 / 2.74 | 2.66 / 2.37 | 2.25 / 2.07 | 2.14 / 1.93 | 1.84 / 1.62 | 1.96 / 1.56 | 1.71 / 1.43 |
+| Training AM | 4.35 / 2.60 | 2.64 / 2.05 | 2.32 / 1.72 | 1.63 / 1.55 | 1.54 / 1.45 | 2.08 / 1.45 | 1.98 / 1.35 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 81 77 82 84 85 85 86 85 of 89; shipped AM 72 71 71 71 71 71 71 69 of 77; held out PM 14 14 15 15 15 15 15 14 of 18; held out AM 16 16 17 17 17 17 17 17 of 19. Shipped demand 70260269289d48a5, cross-validation demand 7849aecb8c18a326, membership b37a14fb8580ea8e (shipped) and a71e168de45e37f7 (training).
+
+### Keep rule, ten seeds
+
+Baseline: round 56, the same runs as rounds 57 and 58.
+
+| Line | Seeds 1-10 | Seeds 11-20 |
+| --- | --- | --- |
+| PM recent fitted | 83 to 85 of 89 | 81 to 86 of 89 |
+| PM recent held out | 16 to 14 of 18 | 15 to 15 of 18 |
+| AM recent fitted | 72 to 71 of 77 | 70 to 70 of 77 |
+| AM recent held out | 17 to 17 of 19 | 17 to 17 of 19 |
+| D5 headline shares (PM) | 4 of 4, mean error 2.7 to 3.4 | 4 of 4, 2.9 to 3.4 |
+| Whole-street traversals | 8 of 8 | 8 of 8 |
+
+D16 holds in every period on both sets. The rule fails on seeds 1 to 10: PM held out falls to 78%, below the 85% station rule, and AM fitted loses a station. Seeds 11 to 20 lose no line. The PM held-out misses on seeds 1 to 10 are again interior streets near Canning St: Canning St southbound south of McAuley St (counted 49, 8 on the cross-validation demand) and McAuley St eastbound between Howell St and Canning St (12, 47), as in round 56, and new 63rd St westbound between Dana St and Canning St (64, 20), as in round 58, and 62nd St westbound between Colby St and Canning St (19, 2).
+
+Traced PM runs, ten seeds each: round 56 on its own router and demand against this round's candidate (mean veh/h per seed):
+
+| Station | Round 56 | Round 59 | Count |
+| --- | --- | --- | --- |
+| Telegraph Ave on-ramp (node 701) | 869 | 980 | 657 |
+| Broadway on-ramp (node 1320) | 365 | 390 | |
+| Broadway northbound, leaving the Broadway Terrace junction | 35 | 391 | 599 |
+| Broadway northbound, approaching Broadway Terrace | 50 | 860 | 1,047 |
+| College Ave into Broadway | 77 | 316 | 388 |
+| Broadway into College Ave | 38 | 163 | 345 |
+| 51st St westbound, leaving Broadway | 587 | 791 | 590 |
+| 51st St westbound, entering Telegraph Ave | 683 | 809 | 743 |
+
+With the counts in the fit, the Broadway approaches carry traffic. The fitted cars from the Broadway gates to the SR-24 eastbound gates (round 56's demand had almost none) still split 177 by the Telegraph ramp and 147 by the Broadway ramp, so the Telegraph ramp rises further above its count, and 51st St westbound at Broadway runs 200 over its 2019 count while it runs 66 over the 2013 count at Telegraph Ave. On the candidate, the Telegraph route reaches the shared SR-24 link 15 s later than the Broadway route (340 s against 325 s).
+
+### Verdict
+
+Not adopted (project lead, 2026-12-13). Round 56 stays published. The router option leaves the code again, because the fingerprint hashes every simulator source: with the option merged and off, the build no longer matches the published membership, proposals and results. The inputs are round 56's (config, targets, split, stations, membership, the Broadway counts with `"fit": false`), the demand rebuilds to round 56's hashes, and the published assessment and noise file are round 56's.
+
+### Next
+
+- Round 60 (project lead, 2026-12-13): the router option on with round 56's inputs, so the Broadway counts stay out of the fit, to judge the router change by itself.
+- The 51st St counts disagree (590 at Broadway in 2019, 743 at Telegraph Ave in 2013). A fit that meets both is not possible.
+
+Evidence: `openspec/changes/archive/2026-12-13-calibration-round-59/evidence/` (the loop report, the dry run, both candidate assessments, the A/B trace on round 58's pass-0 demand and the trace against round 56).
+
+## Fifty-eighth round: trip ends for cul-de-sacs, with the Broadway counts back in the fit (fails the keep rule, not adopted) (2026-12-12)
+
+Round 57 found that Clifton St east of Broadway, a 210 m cul-de-sac in the network, had no trip ends, so its counted legs read 0. The project lead asked for that fix and a new round with the Broadway counts [CCA-Transport2020] back in the fit (change add-dead-end-trip-ends). The Broadway approaches at College Ave and Broadway Terrace were left as they were.
+
+### What changed in the inputs
+
+- `local.deadEndFrontage` (ASSUMPTION): the closed end of a residential cul-de-sac that no census block centroid reaches within 150 m also takes every block whose centroid lies within 150 m of its street, in equal parts with the block's other nodes, on the block's side of the study-area boundary. 15 dead ends are beyond the radius of every centroid, all outside the study area, and 8 take blocks. Clifton St (node 990) takes 4 blocks with 13.1 resident workers and 45.2 jobs.
+- The Broadway counts return to the fit, with round 57's split (359 groups, 88 held out) and stations.
+- The unread `travelTimes` block left `rockridge.targets.json`.
+
+### Run
+
+Cloud container, four cores, 2026-12-12, fingerprint 3142ff3a8f8d129d7e2735334196b44f. A container restart stopped the membership loop after the first training build of pass 0, and it resumed from its state file. It ran its cap of eight passes without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 4.69 / 2.78 | 3.02 / 2.36 | 2.33 / 2.05 | 2.03 / 1.82 | 1.80 / 1.62 | 1.66 / 1.62 | 1.53 / 1.44 |
+| Shipped AM | 3.97 / 2.77 | 2.41 / 2.25 | 2.00 / 1.97 | 1.77 / 1.76 | 1.49 / 1.51 | 1.98 / 1.46 | 1.59 / 1.52 |
+| Training PM | 3.21 / 2.81 | 2.32 / 2.38 | 2.07 / 2.04 | 2.02 / 1.90 | 1.72 / 1.64 | 1.67 / 1.58 | 1.50 / 1.50 |
+| Training AM | 3.38 / 2.51 | 2.58 / 2.10 | 2.41 / 1.84 | 2.15 / 1.68 | 2.06 / 1.49 | 1.90 / 1.48 | 2.07 / 1.38 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 79 81 81 85 83 84 86 84 of 89; shipped AM 72 72 72 73 71 72 73 73 of 77; held out PM 13 14 14 15 15 14 15 15 of 18; held out AM 16 17 17 17 17 17 17 17 of 19. Pass 0 already gave the Clifton legs simulated pairs. Shipped demand 601ecd67a9ab538a, cross-validation demand 37a405c3b6aa5585, membership f2a81cca329e925d and 9e8e1f05a8498e5f. Validation 67 of 74, unchanged.
+
+### Keep rule, ten seeds
+
+Baseline: round 56, the same runs as round 57's baseline.
+
+| Line | Seeds 1-10 | Seeds 11-20 |
+| --- | --- | --- |
+| PM recent fitted | 83 to 82 of 89 | 81 to 84 of 89 |
+| PM recent held out | 16 to 14 of 18 | 15 to 14 of 18 |
+| AM recent fitted | 72 to 72 of 77 | 70 to 72 of 77 |
+| AM recent held out | 17 to 17 of 19 | 17 to 17 of 19 |
+| D5 headline shares (PM) | 4 of 4, mean error 2.7 to 3.4 | 4 of 4, 2.9 to 2.8 |
+| Whole-street traversals | 8 of 8 | 8 of 8 |
+
+D16 holds in every period on both sets. The rule fails: PM held out falls on both sets, to 78%, below the 85% station rule, so PM would lose its calibrated status. The held-out misses are interior streets near Canning St, far from Broadway. Round 56 already missed McAuley St eastbound between Howell St and Canning St (counted 12, about 60 on the cross-validation demand) and Canning St southbound south of McAuley St (49, about 11). New in the PM are 60th St eastbound between Howell St and Canning St (23, about 60), as in round 57, and 63rd St westbound between Dana St and Canning St (64, about 20).
+
+The Clifton St legs now carry close to their counts (mean over seeds 1 to 10):
+
+| Clifton St east of Broadway | AM | PM |
+| --- | --- | --- |
+| Entering Broadway | 33 against 45 (GEH 1.9) | 35 against 34 (0.2) |
+| Leaving Broadway | 62 against 68 (0.7) | 30 against 17 (2.6) |
+
+On the round 56 demand both legs read 0 in both peaks. The Broadway stations within GEH 5 on seeds 1 to 10: AM 18 of 19 fitted and 8 of 9 held out, PM 11 of 19 and 9 of 9. The PM approaches still run light: 231 against 388 eastbound into the south leg at College Ave, 164 against 272 northbound into its west leg, 350 against 599 leaving Broadway Terrace on the north leg.
+
+Before the fit, the static assignment puts 58 veh/h on Broadway north of Broadway Terrace and 87 on College Ave into Broadway (PM). A diagnostic copy of the fit, run on the membership of an early pass of this round, lists what holds each station back. On Broadway north of Broadway Terrace and on College Ave leaving Broadway, 82 to 94% of the flow already sits at the fit's upper factor bound, and the rest also crosses stations that are over their counts: the SR-24 on-ramp at Telegraph Ave and 56th St (its prior is 5 times its count), the Broadway on-ramp at node 1320 and 51st St westbound at Broadway. The flow on College Ave into Broadway mostly continues west on 51st St or ends at the Pleasant Valley Ave and Broadway gates, which sit at their prior ceilings. In the simulation, trips from the Broadway and Pleasant Valley Ave gates to SR-24 eastbound, SR-13 and Tunnel Rd drive west on 51st St to the 56th St on-ramp (about 240 veh/h in the PM) instead of north on Broadway, although the free-flow shortest path goes up Broadway. The 51st St westbound counts also disagree with each other: 590 at Broadway (2019) and 743 at Telegraph Ave (2013).
+
+### Verdict
+
+Not adopted (project lead, 2026-12-12). Round 56 stays published. The inputs are round 56's again: the config and the targets file as round 56 had them (so `local.deadEndFrontage` is unset and the code stays), round 56's split and membership, and the Broadway counts with `"fit": false`. The published assessment and the noise file are round 56's (the noise file is byte for byte the live one), so nothing in the data bucket changed.
+
+### Next
+
+- Round 59 (project lead, 2026-12-12): find why the simulator's route choice sends Broadway and Pleasant Valley Ave traffic to the Telegraph Ave on-ramp. A route's cost uses the measured link and movement times, so look for queues on Broadway northbound and at the on-ramps at nodes 1312 and 1320. Record the 51st St disagreement as a known tension.
+- The Broadway counts and `local.deadEndFrontage` go back in together once the Broadway approaches are fixed.
+- Remove the unread `travelTimes` block from `rockridge.targets.json` again before the next membership loop.
+
+Evidence: `openspec/changes/archive/2026-12-12-add-dead-end-trip-ends/evidence/` (the loop report, the dry run, and the candidate assessments on both seed sets; the baselines are round 57's).
+
+## Fifty-seventh round: the 2019 Broadway counts (fails the keep rule, not adopted) (2026-12-07)
+
+The project lead asked for more traffic data and picked three sources: Alameda CTC arterial speeds for 2022 and 2024 (change add-actc-2024-arterial-speeds, a travel-time check only), Caltrans PeMS detector volumes on SR-24 (change add-pems-detector-volumes, a converter that waits for the downloaded files), and the 2019 turning counts at five Broadway intersections from the California College of the Arts campus memo [CCA-Transport2020] (change add-cca-broadway-counts). Only the Broadway counts reach the fit, so this round refitted the demand with them on the round 56 simulator and settings.
+
+### What changed in the inputs
+
+- Five intersections on Broadway, from Broadway Terrace to 51st St/Pleasant Valley Ave, AM and PM peak hours, counted Tuesday 2019-01-29. Each intersection is a corridor of its own in the split. At 7 years old they keep full weight but count as older counts, and the station rule judges only counts from the last 5 years, so the judged population is the one round 56 was judged on.
+- A slip link joins a leg only when its far end reaches another leg of the same count, and a link that two counts of one source share is one station when both give it the same volumes (the north legs of Clifton St and Coronado). The 14 earlier intersections map to the same stations.
+- The split was re-frozen: 359 groups over 377 stations, 88 groups (98 stations) held out. No existing group changed sides.
+
+### Run
+
+Cloud container, four cores, 2026-12-07, fingerprint 3142ff3a8f8d129d7e2735334196b44f (the laptop was not used). The membership loop ran its cap of eight passes in about 82 minutes without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 4.05 / 2.87 | 2.80 / 2.47 | 2.30 / 2.08 | 1.99 / 1.85 | 1.94 / 1.70 | 1.87 / 1.61 | 1.54 / 1.45 |
+| Shipped AM | 3.67 / 2.72 | 2.85 / 2.16 | 2.00 / 1.77 | 1.43 / 1.65 | 1.61 / 1.58 | 1.52 / 1.56 | 1.45 / 1.47 |
+| Training PM | 4.00 / 2.98 | 2.04 / 2.43 | 1.99 / 2.13 | 1.82 / 1.90 | 1.73 / 1.70 | 1.87 / 1.59 | 1.57 / 1.57 |
+| Training AM | 3.37 / 2.40 | 2.40 / 1.93 | 1.79 / 1.72 | 1.57 / 1.62 | 1.37 / 1.54 | 1.47 / 1.50 | 0.98 / 1.41 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 81 82 84 86 86 86 87 85 of 89; shipped AM 73 72 72 70 71 72 70 71 of 77; held out PM 13 15 15 15 15 15 16 15 of 18; held out AM 16 17 17 17 17 17 17 17 of 19. Shipped demand ddfb50b636f9bd17, cross-validation demand 7a0728c92dd6db97, membership f542a94f03de395a and 5922619ccef37c3b. Validation 67 of 74, unchanged.
+
+### Keep rule, ten seeds
+
+Baseline: the published round 56 demand (83b9ed27ae867ad3) with the cross-validation demand rebuilt in this container (924b3e8167b2), on the round 56 split.
+
+| Line | Seeds 1-10 | Seeds 11-20 |
+| --- | --- | --- |
+| PM recent fitted | 83 to 84 of 89 | 81 to 86 of 89 |
+| PM recent held out | 16 to 15 of 18 | 15 to 15 of 18 |
+| AM recent fitted | 72 to 70 of 77 | 70 to 71 of 77 |
+| AM recent held out | 17 to 17 of 19 | 17 to 17 of 19 |
+| D5 headline shares (PM) | 4 of 4, mean error 2.7 to 4.4 | 4 of 4, 2.9 to 4.9 |
+| Whole-street traversals | 8 of 8 | 8 of 8 |
+
+D16 holds in every period on both sets. The rule fails: PM held out falls on seeds 1 to 10, to 83%, below the 85% station rule, so PM would lose its calibrated status on the published seeds. AM fitted falls on seeds 1 to 10, and the headline-share error rises on both sets (Colby St SB to the freeway 45.8 to 50.3, observed 45; Hillegass Ave NB from the freeway 46.3 to 51.7 on seeds 11 to 20, observed 47). No held-out line is higher on both sets. The new held-out miss is 60th St EB between Howell St and Canning St (counted 23, 63 on the cross-validation demand), far from Broadway.
+
+The Broadway stations themselves, within GEH 5 on seeds 1 to 10: AM 18 of 19 fitted and 8 of 9 held out, PM 10 of 19 and 8 of 9. Clifton St east of Broadway (node 990) ends one block past Broadway in the network, and no trip in the round 56 demand starts or ends there. In the AM both of its legs read 0 on all ten seeds, against 45 and 68 veh/h counted. In the PM the model carries about 60% of the count on the Broadway approaches at College Ave (232 against 388 eastbound into the south leg, 165 against 272 northbound into the west leg) and 376 against 599 leaving Broadway Terrace on the north leg. The new ACTC segments on the round 56 demand point the same way: in the PM, College Ave between Broadway and Miles Ave and Broadway northbound between College Ave and SR-24 are faster than observed (145 s against 149 to 168 s; 162 s against 173 to 180 s), while in the AM both are slower.
+
+### Verdict
+
+Not adopted (project lead, 2026-12-07). Round 56 stays published. The Broadway counts stay in the count file with `"fit": false` on their source, so the build leaves them out and the inputs are round 56's again: stations c9db41c930ac, split be72380b485e (round 56's file; a re-freeze gives the same groups but a newer explanatory sentence), shipped demand 83b9ed27ae867ad3, cross-validation demand 924b3e8167b2. The lead then had the round 56 assessment republished with the ACTC table on that cross-validation demand. Its judged lines match round 56 (PM 83 of 89 and 16 of 18, AM 72 of 77 and 17 of 19, headline error 2.7). Figures scored on the cross-validation runs move slightly against the laptop's 347ce759f34a (older PM held out 15 of 29 instead of 14), and the area caveat still quotes the December 1 figures. Nothing in the data bucket changed: the noise file is byte for byte the live one.
+
+### Next
+
+- Before the Broadway counts return to the fit: give Clifton St east of Broadway trip ends (the campus and the homes behind it) or leave its legs out, and find why Broadway near College Ave runs light and fast in the PM.
+- Remove the unread `travelTimes` block from `rockridge.targets.json` before the next membership loop starts (the loop's evidence hashes the file).
+- The loop's stop rule again did not fire at 1.25.
+
+Evidence: `openspec/changes/archive/2026-12-08-add-cca-broadway-counts/evidence/` (the loop report, the dry run, and the four assessments: baseline and candidate on both seed sets).
+
 ## Fifty-sixth round: the external audit's fixes, a new fit on the fixed simulator, and the calibrated status (adopted and published 2026-12-01)
 
 An external audit of the code (2026-11-30) listed bugs in the simulator, the demand pipeline and the app, plus speedups. The project lead asked for every finding to be checked and the confirmed ones fixed, then for a full round and a publish. Six validators checked the findings against the code. Confirmed bugs were fixed in six changes, and seven speedup changes that leave every result bit for bit the same were merged after them. The simulator changed, so every published file was stale, and this round rebuilt the model and the published set on the fixed code. It ends the stop of 2026-11-21 ("Stopping point" in round 55): that stop was for tuning rounds, and this round was ordered because the model's code changed.
@@ -1187,307 +1418,6 @@ Passed the screen and every line of the keep rule on seeds 1 to 10 (82, 14, 74, 
 Fit the counted whole-street traversals on the simulator's routes, on top of round 51. They stop being an independent check, as the route shares did. The held-out station counts stay independent.
 
 
-## Fiftieth round: simulated membership with ceilings on every origin and destination node (not adopted) (2026-11-19)
-
-Fails the keep rule, not adopted (change calibration-round-50, archived). The published network 53c823f20d9165ed, demand 9cdebdabf05c4460 and cross-validation demand 2f9ae152b9bbf78e stand. Simulator fingerprint d45a275dd7be0713cec6a64394b7d8a9 throughout. Nothing under `data/` or `public/data/` changed apart from this record. The evidence is in `openspec/changes/archive/2026-11-19-calibration-round-50/evidence/` (laptop commit b3f4dd0), and the numbers below come from the laptop's final report and its pass-1 note.
-
-### What was tried
-
-Round 49 put ceilings on uncounted gate totals. Those ceilings held: no gate grew and D16 held. The fit then turned 20 to 26% of through demand into local demand, and the laptop's breakdown put none of that growth at a study-area node. It sat at non-gate nodes outside the study area. Round 50 extends the same mechanism with a scope option, `countFit.gatePriorTotals.scope: "allNodes"`, so that every node that is an origin or a destination of any car flow gets a ceiling per direction, not only gates. The settings are the static-fit anchor, tolerance 0, weight 10 (an assumption) and the hard projection. With simulated membership in use, the fit may move trips among pairs but may not add trip ends at any node. The ceilings apply only when simulated membership is in use, so pass 0 reproduces the baseline. The code is in `tools/lib/demand-fit.ts` and `tools/build-demand.ts`, with tests in `tools/node-prior.test.ts`. It is off by default: a missing scope means `gates` (round 49), and the shipped config has no `gatePriorTotals` or `simulatedMembership` entry.
-
-The keep rule, the screen and the loop abort were unchanged from round 49 and written before any run. One line was added: the runbook says to stop and report if, after a final build, offered car demand in any view and period is more than 10% below the static fit (an assumption; with every node capped the fit can only cut, and a large cut would mean it is trading volume for fit). The warning did not fire. The lowest final build was training PM at 90.0% (22,543 of 25,042 veh/h, 9.98% below), just inside the line.
-
-The run was on the project lead's laptop session on 2026-11-19, from 1:58 to 3:29 PM Pacific. The loop took 3,990 s, exited 0, and ran three passes (0, 1, 2) plus the final builds. The stop rule did not fire and the abort did not fire. The config was restored afterward and gave the baseline hashes again.
-
-### Hashes
-
-- Baseline: network 53c823f20d9165ed, shipped demand 9cdebdabf05c4460, training demand 2f9ae152b9bbf78e. Fingerprint d45a275dd7be0713cec6a64394b7d8a9; vitest 36 of 36.
-- Config with the two entries: 7b25783c0235de10 (`apply-candidate.py` added 2 blocks, 14 lines). Dry run as expected: 337, 272, 256 and 201 stations selected (shipped PM and AM, training PM and AM), with 91, 87 and 77 stations withheld by the split (shipped, training PM, training AM).
-- Candidate: network 53c823f20d9165ed (identical); shipped demand 0a589118e2ef6719; training demand 26f4b0bd65c74a3c; membership files shipped 994662b2f7280647, training 2854ebafc745f58d. The stations file is identical.
-- Pass 0 matched the baseline in both views, at mid-run and at the end (both pass-0 fit reports say "No simulated membership file").
-- After the run the restore build gave 53c823f20d9165ed, 9cdebdabf05c4460 and 2f9ae152b9bbf78e, with a clean status.
-
-### Loop behavior
-
-Stations with pairs: shipped PM 335 (passes 0 and 1) and 336 (pass 2), shipped AM 271 of 272, training all. Zero hits: shipped PM sr24-clifton-claremont (passes 0 and 1) and telegraph-51st; shipped AM telegraph-51st. No station lacked an export.
-
-Per pass: offered car demand in veh/h, with its share of the static fit; from pass 1, the change in flow and in membership per station as a ratio to its seed standard error (flow / membership).
-
-| Pass | Shipped PM | Shipped AM | Training PM | Training AM |
-| --- | --- | --- | --- | --- |
-| 0 | 27612 | 23204 | 25044 | 20584 |
-| 1 | 24551 (88.9%); 3.69 / 3.28 | 21528 (92.8%); 4.40 / 2.48 | 22798 (91.0%); 3.88 / 3.01 | 18989 (92.3%); 3.79 / 2.69 |
-| 2 | 25018 (90.6%); 1.83 / 1.94 | 21450 (92.4%); 3.08 / 1.35 | 22719 (90.7%); 1.58 / 1.67 | 18874 (91.7%); 1.92 / 1.62 |
-| Final | 24953 (90.4%) | 21428 (92.4%) | 22543 (90.0%) | 18895 (91.8%) |
-
-The shipped PM pass-1 figure is below the 10% line, but the warning applies only to final builds.
-
-### Ceiling lines per build
-
-Ceiling stations, gate plus non-gate: shipped PM 1,991 (216 + 1,775), shipped AM 2,034 (217 + 1,817), training PM 1,959 (222 + 1,737), training AM 2,022 (223 + 1,799). Above ceiling after the projection, and the excess, were 0 in every build except the final training PM: 1 gate above, excess 1 veh/h.
-
-Offered car veh/h, static fit to final, by flow type (through, local, ramp); the volume the projection cut (gate / non-gate, veh/h); fitted stations within tolerance, before to after the projection.
-
-Shipped:
-
-| Build | Through | Local | Ramp | Cut by projection | Within tolerance |
-| --- | --- | --- | --- | --- | --- |
-| PM pass 1 | 5907 to 4943 | 10360 to 8283 | 11342 to 11324 | 66 / 40 | 186 to 187 of 343 |
-| PM pass 2 | 5907 to 5209 | 10360 to 8495 | 11342 to 11312 | 105 / 66 | 165 to 159 |
-| PM final | 5907 to 5049 | 10360 to 8596 | 11342 to 11309 | 112 / 69 | 172 to 167 |
-| AM pass 1 | 3745 to 3558 | 9586 to 8208 | 9871 to 9761 | 44 / 34 | 154 to 150 of 278 |
-| AM pass 2 | 3745 to 3546 | 9586 to 8154 | 9871 to 9749 | 54 / 47 | 144 to 144 |
-| AM final | 3745 to 3482 | 9586 to 8215 | 9871 to 9731 | 61 / 50 | 143 to 143 |
-
-Training:
-
-| Build | Through | Local | Ramp | Cut by projection | Within tolerance |
-| --- | --- | --- | --- | --- | --- |
-| PM pass 1 | 2785 to 2809 | 10873 to 8612 | 11384 to 11375 | 141 / 37 | 146 to 146 of 260 |
-| PM pass 2 | 2785 to 2851 | 10873 to 8493 | 11384 to 11374 | 190 / 45 | 133 to 132 |
-| PM final | 2785 to 2744 | 10873 to 8425 | 11384 to 11373 | 209 / 47 | 132 to 126 |
-| AM pass 1 | 2455 to 2526 | 8314 to 6673 | 9813 to 9789 | 69 / 27 | 124 to 126 of 205 |
-| AM pass 2 | 2455 to 2441 | 8314 to 6631 | 9813 to 9800 | 53 / 30 | 113 to 113 |
-| AM final | 2455 to 2436 | 8314 to 6666 | 9813 to 9793 | 62 / 30 | 114 to 113 |
-
-For comparison, round 49's shipped PM pass 1 was 200 to 198 of 343 within tolerance. The training through type rose in passes 1 and 2 (PM up to 2,851, AM up to 2,526) and ended below the static fit. The worst five nodes per build are in `laptop/ceilings-per-build.md`; node 602 entering (the SR-24 eastbound entry) is first in most PM builds, with 112 veh/h cut from gates in the shipped final. Nodes 577 and 974 also lose large totals.
-
-#### Non-gate trip ends
-
-Final builds, veh/h, static fit to final. These count non-gate nodes only, split by the network's study-area flag.
-
-| View, period | Origins inside | Origins outside | Destinations inside | Destinations outside |
-| --- | --- | --- | --- | --- |
-| Shipped PM | 951 to 743 | 9523 to 8202 | 734 to 445 | 7901 to 6434 |
-| Shipped AM | 612 to 529 | 7488 to 6455 | 528 to 439 | 8211 to 6963 |
-| Training PM | 1387 to 1005 | 8768 to 7388 | 881 to 565 | 6740 to 5222 |
-| Training AM | 1040 to 866 | 7095 to 6051 | 735 to 561 | 5907 to 4799 |
-
-Every trip-end group fell in every build and none rose.
-
-### Screen, three seeds
-
-Baseline to candidate. PM fitted 73 to 80 of 92, PM held out 14 to 13 of 24, AM fitted 70 to 70 of 77, AM held out 14 to 15 of 19. Gridlock in the judged zone was 0. Backlog was under 2% in 3 of 3 seeds in both periods (mean and max): AM 0.42% and 0.73%; PM 1.08% and 1.28%. The screen passed.
-
-### Keep rule, ten seeds
-
-"Fitted" stations are in the demand fit. "Held out" stations are withheld by the frozen split and scored on the cross-validation demand. Each count is the number of stations that pass GEH on the ten-seed mean. D5 is the four headline freeway shares for Hillegass St and Colby St (within 10 points). Whole-street traversals are the eight street runs checked end to end (within GEH 5). D16 is the stability check: backlog under 2% of trips, no backlog growth, and cars cleared from gridlock in the judged zone within the limit. The baseline is the ten-seed set 60r47-base.
-
-| Line | Line to meet | Baseline | Round 48 | Round 49 | Candidate | Result |
-| --- | --- | --- | --- | --- | --- | --- |
-| PM fitted | 74 | 74 of 92 | 78 | 81 | 80 of 92 | pass |
-| PM held out | 14 | 14 of 24 | 13 | 13 | 13 of 24 | fail |
-| AM fitted | 70 | 70 of 77 | 72 | 74 | 72 of 77 | pass |
-| AM held out | 14 | 14 of 19 | 15 | 14 | 15 of 19 | pass |
-| D5 headline shares | 4 of 4 | 4 (mean error 4.6) | 2 (12.5) | 2 (10.6) | 2 of 4 (mean error 7.8) | fail |
-| Whole-street traversals | 8 of 8 | 8 | 8 | 7 | 8 of 8 | pass |
-| D16 stability | holds | holds | fails | holds | holds | pass |
-| Validation suite | 67 of 74 | 67 | 67 | 67 | 67 of 74 | pass |
-
-D5 detail, PM headline shares, observed against modeled (candidate): Hillegass St northbound from the freeway 47 against 50.6 (ok); Colby St northbound from the freeway 47 against 46.3 (ok); Hillegass St southbound to the freeway 68 against 51.3 (-16.7, fails); Colby St southbound to the freeway 45 against 34.7 (-10.3, just outside the 10-point band, fails).
-
-Whole-street: PM Colby St southbound, modeled 70 veh/h against 39 observed, GEH 4.2, inside the line (round 49 was 81, GEH 5.5).
-
-D16 detail. PM: backlog under 2% in 10 of 10 seeds (mean 1.11%, max 1.38%); cars cleared from gridlock in the judged zone 0.00 per hour. AM: 10 of 10 (mean 0.37%, max 0.73%). Midday holds.
-
-### Reported lists
-
-Baseline to candidate, shipped view (training view in brackets). These are reported, not conditions.
-
-- Offered car demand totals, veh/h: PM 27612 to 24954 [25044 to 22543]; AM 23204 to 21428 [20584 to 18896].
-- Five diagonal stations, PM, counted 178: simulated sum 495 to 357 [1234 to 464]; simulated over counted 2.78 to 2.01 [6.93 to 2.61]. By station, with the count: Forest St EB 183 to 115 (66); McAuley St EB 83 to 62 (12); 60th St EB 76 to 62 (23); Ayala Ave NB 81 to 52 (60); Howell St SB 72 to 68 (17). AM, counted 110: 206 to 171 [428 to 365].
-- Colby St northbound, simulated over counted: PM 0.75 to 0.81 [0.77 to 0.92]; AM 0.73 to 0.77 [0.87 to 0.82].
-- Through cars in the study area, per hour: PM 729 to 796 [1019 to 905]; AM 447 to 447 [549 to 559].
-- SR-24 mainline, PM: node 602 entry offered 3945 to 3940, flow 3896 to 3742, trips waiting 46 to 192 [48 to 208]; node 1719 unchanged; node 675 exit flow 3770 to 3730; node 1726 exit flow 710 to 681. AM: node 602 waiting 4 to 24; node 675 exit flow 3152 to 3088; node 1726 exit flow 823 to 753.
-- SR-24 ramps, PM, against the target, shipped [training]: Claremont on (598) 773 to 693 [975 to 873]; Clifton off (617) 697 to 715 [943 to 881]; 52nd on (996) 968 to 906 [1054 to 1040]; 52nd off (1024) 1029 to 1001; MLK on (1547) 1266 to 1470 [1014 to 1152]; MLK off (1614) 1512 to 1527; node 280 (190) 282 to 249 [532 to 639]; Telegraph on, node 701 (657) 906 to 983 [1272 to 1307]; Aileen off, node 702 (621) 724 to 730 [646 to 766]. The AM rows are in `laptop/compare.md`.
-- Travel times inside the observed range: 7 of 12 to 5 of 12. PM Telegraph Ave southbound 335 to 411 s (range 300 to 376, now too slow); AM Shattuck Ave southbound 176 to 218 s (range 147 to 201, now too slow); PM College Ave northbound 282 s and southbound 220 s, still inside. All rows are in `laptop/travel-times.md`.
-- The 20 gates: none grew by more than 1 veh/h in any view or period. The largest cuts, offered veh/h (origin/destination where both moved): shipped PM, 288 174/150 to 82/127; 577 178/417 to 152/147; 974 924 to 836; 973 destination 1126 to 1051; 943 1194/990 to 1175/942; 184 destination 771 to 744. Shipped AM: 288 266 to 163; 952 101 to 69; 1726 destination 818 to 750; 675 destination 3159 to 3092; 973 destination 816 to 773. Training PM: 577 422/356 to 229/229; 974 1071 to 874. Training AM: 577 306 to 197; 1398 destination 139 to 89. Full tables are in `laptop/gates20.txt`, `laptop/gates-pm.md` and `laptop/gates-am.md`.
-
-### Node breakdown
-
-From `scripts/nodes.cjs`, run as written on the saved copies of the final demand files (`target/r50/demand.cand*.json`), since the restore had already run. Change from the baseline, veh/h:
-
-- Local flow type: shipped PM -1765, shipped AM -1372, training PM -2448, training AM -1648.
-- Non-gate origins: shipped PM inside -208, outside -1321; shipped AM inside -83, outside -1033.
-- Non-gate destinations: shipped PM inside -289, outside -1468; shipped AM inside -89, outside -1249.
-- No non-gate node gained: the top-15 gain lists are all +0.
-- Local flows by their ends, shipped PM: gate to outside -834; outside to gate -617; outside to outside -216; inside to outside -48; gate to inside -37; outside to inside -36; inside to inside -1; inside to gate +24, the only group that rose.
-- Local flows by their ends, shipped AM, all groups fell: outside to gate -567; gate to outside -422; outside to outside -278; inside to gate -35; inside to outside -29; outside to inside -23; gate to inside -17; inside to inside 0.
-
-### Shares
-
-From `scripts/shares.cjs`, PM, ten-seed means, cars per hour, baseline to candidate [training].
-
-| Block | All southbound trips | To the freeway | Not to the freeway | Share to the freeway |
-| --- | --- | --- | --- | --- |
-| Hillegass St SB | 209.0 to 204.6 [278.9 to 206.0] | 121.4 to 105.3 [148.8 to 119.1] | 87.6 to 99.3 | 58.1% to 51.3% |
-| Colby St SB | 257.6 to 222.2 [366.4 to 236.5] | 106.1 to 77.1 [102.6 to 83.3] | 151.5 to 145.1 | 41.4% to 34.7% |
-
-Colby St SB whole-street: 56.5 to 69.6 [50.2 to 62.5]; through trips on any link 126.7 to 152.2; freeway trips 112.2 to 77.3. On Colby St SB the to-freeway cars fell further than in round 49 (83.1 there), while the cars not headed to the freeway stayed level.
-
-### Trips waiting by gate
-
-Trips still waiting at the end of the run, seed mean, baseline to candidate. All origins: PM 78 to 276, AM 27 to 79.
-
-| Gate | PM baseline | PM candidate | AM baseline | AM candidate |
-| --- | --- | --- | --- | --- |
-| 602 | 46 | 192 | 4 | 24 |
-| 183 | 14 | 0 to 1.4 | 0 to 0.2 | 0 |
-| 1756 | 0 to 1 | 48 | 18 | 50 |
-| 1398 | 0 to 1 | 5.5 to 6.2 | 0 to 0.1 | 0.1 |
-
-A gate missing from a seed's top-10 backlog table is given as a range, 0 at the low end and the tenth row at the high end (`laptop/backlog-gates.md`). No seed was rerun for these; a run is deterministic per seed.
-
-### Reading (the lead's reading, 2026-11-19)
-
-The node ceilings did what they were for. No trip end grew anywhere. Colby St southbound whole-street is back inside the line at 70 against 39 observed, the diagonal fell from 495 to 357 against 178 counted, and D16 holds. The cost is 8 to 10% of offered car demand.
-
-Three rounds in a row (48, 49 and 50) end with PM held out at 13 of 24 and D5 at 2 of 4, with the two southbound to-freeway shares low, whatever is done to totals. In all three, the to-freeway cars on Colby St southbound fall (106.1 to 77.1 here), the Claremont Ave on-ramp moves toward its count (773 to 693, counted 598), and trips waiting at the SR-24 eastbound entry gate rise with unchanged offered volume (46 to 192).
-
-The observed route shares are themselves fit targets (`countFit.shares`, and the through-car targets of round 39). In the round 48 to 50 candidates the observed route shares were balanced on the static assignment's sampled routes (`tools/lib/share-targets.ts`, `routeShareTally`; it never reads the simulated membership), and the through-car targets kept static membership because the loop writes no hits for them (round 48 design D12). The stations that `calibrate --select-od` exports took simulated membership; gate totals, the four training-only ramp stand-ins, stations with zero simulated hits, midday and pass 0 stayed static. So the fit balanced the shares on routes the simulator does not use. That this mismatch is why the two southbound to-freeway shares fall is the lead's hypothesis, not a finding. Nothing in this run tests it.
-
-### Verdict
-
-Fails the keep rule on two lines: PM held out 13 of 24 (line 14) and D5 headline shares 2 of 4 (line 4 of 4). Whole-street traversals are 8 of 8 and D16 holds. Not adopted. The code stays on main with the switch off, and the shipped config has no `gatePriorTotals` or `simulatedMembership` entry. The published data are unchanged. The change is archived with its evidence.
-
-### Next lead
-
-Give the select-link share constraints and the through-car targets simulated membership from the same `--select-od` block export, inside the loop with the node ceilings. Ramp via-street shares stay static: nothing exports them per pair.
-
-## Forty-ninth round: simulated membership with ceilings on uncounted gate totals (not adopted) (2026-11-19)
-
-Fails the keep rule, not adopted (change calibration-round-49, archived). The published network 53c823f20d9165ed, demand 9cdebdabf05c4460 and cross-validation demand 2f9ae152b9bbf78e stand. Simulator fingerprint d45a275dd7be0713cec6a64394b7d8a9 throughout. Nothing under `data/` or `public/data/` changed apart from this record. The evidence is in `openspec/changes/archive/2026-11-19-calibration-round-49/evidence/` (laptop commits ed7cb9e and ce4139e), and the numbers below come from the laptop's report and its two notes during the run.
-
-### What was tried
-
-Round 48 ran the simulated-membership loop, and its fit added 1,200 to 2,100 veh/h of car demand at gates with no count. That demand queued at the SR-24 eastbound entry and the Claremont gates and failed D16. Round 49 ran the same loop with a ceiling on each uncounted gate direction. The switch is `countFit.gatePriorTotals` (`tools/lib/demand-fit.ts`, `tools/lib/fit-counts.ts`, `tools/build-demand.ts`). It is absent from the shipped config, so it is off by default, as is `simulatedMembership`. The keep rule, the screen and the loop abort were written before any run.
-
-- First design: the ceiling was each gate's own total before the fit, plus 10%. Container builds showed that anchor sits above what the static fit gives (SR-24 eastbound entry, node 602, PM: 3,945 final in the baseline against a ceiling of 5,139, where round 48 had reached 4,114). The ceiling stations also made the flows at uncovered gates count as touching a count, so those flows escaped the median rule and regrew (the training view rose 5.2% in the PM). The project lead moved the anchor to the static fit.
-- Final design: with simulated membership in use, the fit first runs as the baseline does and takes each uncovered gate direction's car total from that result. It then runs again with simulated membership and a ceiling station per direction at that total (tolerance 0). The ceiling's weight is 10 (five times the ramp weight), an assumption. With no membership file in use (pass 0, midday) no ceilings apply, so pass 0 reproduces the baseline.
-- Hard projection: in a check with made-up membership, the soft ceiling at weight 10 left node 602 at 4,165 against a ceiling of 3,944 (+5.6%). After the fit converges, the fit now scales down any ceiling gate direction still more than 0.1% over its ceiling, alternating over origin and destination sides, so each ends at its ceiling.
-- Loop abort: after each build from pass 1, the driver stops if offered car demand in any view and period exceeds the static fit's by more than 3% (an assumption; round 48 failed at +4.4% to +9.0%).
-- Screen addition: the screen also fails if the end-of-run backlog is 2% or more in any of the three seeds, AM or PM. Round 48's screen passed while ten seeds failed on backlog.
-
-The run was on the project lead's laptop session on 2026-11-19. Steps A to C ran 11:39 to 11:50 AM Pacific. The loop took 3,948 s and ended with exit 0, and the whole run ended at 1:11 PM. The config was restored afterward and gave the baseline hashes again.
-
-#### The restart
-
-The first loop start was stopped about one minute in, before any seed ran, because round 48's loop files were still on disk (`target/membership-loop/` and `target/membership/*.json`). Without `--resume` the driver started a fresh state file but did not clear the folder. Passes 1 and 2 would have run their seeds on round 48's demand, and the pass-0 build would have read round 48's membership files. The laptop moved both folders to `target/r48-loop/` and restarted at 11:51 AM with the same config hash. Its first pass-0 check had compared round 48's leftover files and proved nothing, so it was redone on the new builds (true for both views, at mid-run and at the end). The driver now refuses to start without `--resume` when either exists (commit 1f9409d); it deletes nothing.
-
-### Hashes
-
-- Baseline: network 53c823f20d9165ed, shipped demand 9cdebdabf05c4460, training demand 2f9ae152b9bbf78e. Ten-seed baseline set 60r47-base, same inputs.
-- Gate checks: fingerprint d45a275dd7be0713cec6a64394b7d8a9; `npx vitest run` on the gate-prior and membership-loop tests 32 of 32; nothing changed under `data/`.
-- Config with the two entries: 99f6e16a372c7df3 (`apply-candidate.py` added 2 blocks, 13 lines).
-- Candidate: network 53c823f20d9165ed (identical); shipped demand 93b8cef7ecaa5df5; training demand 0dc1dbdeefa03203; membership files shipped b625cdb060d12258, training a6bc6aff8bdbaeed. The stations file is identical.
-- After the run the config was restored; the restore build gave 53c823f20d9165ed, 9cdebdabf05c4460 and 2f9ae152b9bbf78e.
-
-### Loop behavior
-
-The dry run matched the runbook. The split withholds 91 stations. Shipped view: PM 337 stations selected (245 link, 92 movement or route), AM 272 (200, 72), six gate stations static in each. Training view: PM 256 (187, 69) with 87 withheld, AM 201 (148, 53) with 77 withheld.
-
-Three passes ran (0, 1, 2) plus the final builds. The stop rule did not fire: the flow and membership changes are still 1.72 to 2.32 standard errors in pass 2 for the PM and 1.79 to 2.62 for the AM, above the threshold of 1. The abort did not fire either: no build went above its static fit. Stations with pairs: shipped PM 335 of 337 in passes 0 and 1 and 336 in pass 2, shipped AM 271 of 272, training all. Zero hits: shipped PM sr24-clifton-claremont 1600>1771 (passes 0 and 1) and telegraph-51st 1629>1764; shipped AM telegraph-51st; training none. No station lacked an export.
-
-Per pass: offered car demand in veh/h; from pass 1, the change in flow and in membership per station as a ratio to its seed standard error (flow / membership).
-
-| Pass | Shipped PM | Shipped AM | Training PM | Training AM |
-| --- | --- | --- | --- | --- |
-| 0 | 27612 | 23204 | 25044 | 20584 |
-| 1 | 26349; 4.24 / 3.55 | 22926; 4.23 / 3.45 | 24623; 3.87 / 3.40 | 20026; 3.32 / 3.25 |
-| 2 | 26917; 1.91 / 2.32 | 23130; 2.62 / 1.97 | 24903; 1.72 / 2.05 | 19999; 1.79 / 1.95 |
-| Final demand file | 26990 | 23187 | 24952 | 20328 |
-
-### Ceiling lines per build
-
-Offered car veh/h, static fit to final; then by flow type (through, local, ramp) static fit to final; the volume the projection removed (veh/h); and fitted stations within tolerance, before to after the projection. Ceiling stations: shipped 216 PM and 217 AM, training 222 PM and 223 AM. Above ceiling after the projection: 1 station by 1 veh/h in pass 1 of the shipped AM, 1 by 1 in the final training PM, none elsewhere.
-
-| Build | Total | Through | Local | Ramp | Removed | Within tolerance |
-| --- | --- | --- | --- | --- | --- | --- |
-| Shipped PM, pass 1 | 27609 to 26347 | 5907 to 4429 | 10360 to 10581 | 11342 to 11338 | 49 | 200 to 198 of 343 |
-| Shipped PM, pass 2 | 27609 to 26916 | 5907 to 4483 | 10360 to 11094 | 11342 to 11339 | 70 | 182 to 184 |
-| Shipped PM, final | 27609 to 26988 | 5907 to 4460 | 10360 to 11189 | 11342 to 11339 | 77 | 175 to 175 |
-| Shipped AM, pass 1 | 23202 to 22925 | 3745 to 3216 | 9586 to 9863 | 9871 to 9846 | 27 | 175 to 174 of 278 |
-| Shipped AM, pass 2 | 23202 to 23128 | 3745 to 3056 | 9586 to 10226 | 9871 to 9846 | 46 | 164 to 163 |
-| Shipped AM, final | 23202 to 23186 | 3745 to 3048 | 9586 to 10290 | 9871 to 9849 | 41 | 162 to 162 |
-| Training PM, pass 1 | 25042 to 24621 | 2785 to 2062 | 10873 to 11200 | 11384 to 11360 | 73 | 156 to 156 of 260 |
-| Training PM, pass 2 | 25042 to 24901 | 2785 to 2236 | 10873 to 11314 | 11384 to 11351 | 151 | 150 to 151 |
-| Training PM, final | 25042 to 24951 | 2785 to 2116 | 10873 to 11475 | 11384 to 11360 | 154 | 150 to 150 |
-| Training AM, pass 1 | 20582 to 20024 | 2455 to 1943 | 8314 to 8340 | 9813 to 9741 | 9 | 132 to 132 of 205 |
-| Training AM, pass 2 | 20582 to 19997 | 2455 to 1897 | 8314 to 8315 | 9813 to 9785 | 18 | 120 to 119 |
-| Training AM, final | 20582 to 20327 | 2455 to 2176 | 8314 to 8356 | 9813 to 9795 | 117 | 108 to 110 |
-
-Each static-fit total here is 2 to 3 veh/h below the pass-0 offered figure in the demand file (for example 27609 against 27612). The laptop did not trace the difference.
-
-Total offered demand stays below the static fit in every build. Through demand falls 20 to 26% in the shipped view. Local demand rises: +829 veh/h in the shipped PM, +704 in the shipped AM, +602 in the training PM, +42 in the training AM. Fitted stations within tolerance fall over the passes in every view, for example 200 to 175 of 343 in the shipped PM. The worst five gates per build and the final per-gate dumps are in the evidence (`laptop/ceilings-per-build.md`, `gate-prior/`).
-
-### Screen, three seeds
-
-Baseline to candidate. PM fitted 73 to 85 of 92, PM held out 14 to 12 of 24, AM fitted 70 to 71 of 77, AM held out 14 to 16 of 19. Gridlock in the judged zone was 0 in both periods. Backlog was under 2% in 3 of 3 seeds in both periods (mean and max): AM 0.13% and 0.21% to 0.54% and 0.78%; PM 0.30% and 0.49% to 1.56% and 1.96%. The PM maximum sits just under the line. The screen passed.
-
-### Keep rule, ten seeds
-
-"Fitted" stations are in the demand fit. "Held out" stations are withheld by the frozen split and scored on the cross-validation demand. Each count is the number of stations that pass GEH on the ten-seed mean. D5 is the four headline freeway shares for Hillegass St and Colby St (within 10 points). Whole-street traversals are the eight street runs checked end to end (within GEH 5). D16 is the stability check: backlog under 2% of trips, no backlog growth, and cars cleared from gridlock in the judged zone within the limit. The baseline is the ten-seed set 60r47-base.
-
-| Line | Line to meet | Baseline | Round 48 | Candidate | Result |
-| --- | --- | --- | --- | --- | --- |
-| PM fitted | 74 | 74 of 92 | 78 | 81 of 92 | pass |
-| PM held out | 14 | 14 of 24 | 13 | 13 of 24 | fail |
-| AM fitted | 70 | 70 of 77 | 72 | 74 of 77 | pass |
-| AM held out | 14 | 14 of 19 | 15 | 14 of 19 | pass |
-| D5 headline shares | 4 of 4 | 4 of 4 (mean error 4.6) | 2 (12.5) | 2 of 4 (mean error 10.6) | fail |
-| Whole-street traversals | 8 of 8 | 8 of 8 | 8 of 8 | 7 of 8 | fail |
-| D16 stability | holds | holds | fails AM and PM | holds in every period | pass |
-| Validation suite | 67 of 74 | 67 of 74 | 67 | 67 of 74 | pass |
-
-D5 detail, PM headline shares, observed against modeled (candidate): Hillegass St northbound from the freeway 47 against 52.6 (ok); Colby St northbound from the freeway 47 against 50.4 (ok); Hillegass St southbound to the freeway 68 against 48.6 (-19.4, fails); Colby St southbound to the freeway 45 against 31.0 (-14.0, fails).
-
-Whole-street failure: PM Colby St southbound, modeled 81 veh/h against 39 observed, GEH 5.5. The baseline modeled 57, GEH 2.5.
-
-D16 detail. PM: backlog under 2% in 10 of 10 seeds (mean 1.33%, max 1.96%); cars cleared from gridlock in the judged zone 0.20 per hour (max 2.00 in one seed). AM: 10 of 10 (mean 0.43%, max 0.78%). Midday: 10 of 10.
-
-### Reported lists
-
-Baseline to candidate, shipped view (training view in brackets). These are reported, not conditions.
-
-- Five diagonal stations, PM, counted 178: simulated sum 495 to 355 [1234 to 492]; simulated over counted 2.78 to 2.00 [6.93 to 2.77]. By station, with the count: Forest St EB 183 to 113 [516 to 170] (66); McAuley St EB 83 to 60 (12); 60th St EB 76 to 62 (23); Ayala Ave NB 81 to 61 (60); Howell St SB 72 to 60 (17). AM, four stations, counted 110: 206 to 175 [428 to 293].
-- Colby St northbound, simulated over counted on the seven blocks with counts: PM 0.75 to 0.77 [0.77 to 1.01]; AM 0.73 to 0.77 [0.87 to 0.86].
-- SR-24 mainline, PM: node 602 entry offered 3945 to 3943, flow 3896 to 3707, trips waiting 46 to 168 in 10 of 10 seeds [training 48 to 153]; node 1719 entry 947 to 947, flow 948 to 949, waiting 0; node 675 exit flow 3770 to 3683; node 1726 exit flow 710 to 670. AM: node 602 waiting 4 to 16; node 675 exit flow 3152 to 3156; node 1726 exit flow 823 to 800.
-- Through cars in the study area, per hour: PM 729 to 852 [1019 to 986]; AM 447 to 425 [549 to 512].
-- SR-24 ramps, PM, against the target, shipped [training]: Claremont on (598) 773 to 692 [975 to 844]; Clifton off (617) 697 to 723 [943 to 882]; 52nd on (996) 968 to 916 [1054 to 955]; 52nd off (1024) 1029 to 995; MLK on (1547) 1266 to 1438 [1014 to 1082]; MLK off (1614) 1512 to 1522; node 280 (190) 282 to 265 [532 to 705]; Telegraph on, node 701 (657) 906 to 1021 [1272 to 1300]; Aileen off, node 702 (621) 724 to 731. The AM and the other ramps are in `laptop/compare.md`.
-- Travel times inside the observed range: 7 of 12 to 6 of 12. PM Telegraph Ave southbound 335 to 475 s (range 300 to 376, now too slow); PM College Ave northbound 236 to 305 s and southbound 216 to 283 s, both still inside. AM inside: Telegraph Ave northbound, Shattuck Ave southbound, College Ave southbound. All rows are in `laptop/travel-times.md`.
-- The 20 gates that grew most in round 48, offered veh/h, shipped PM, only those that changed (origin/destination where both moved): 577 178/417 to 116/142; 974 924 to 778; 952 171 to 159; 288 174/150 to 116/143; 8 destination 253 to 234; 973 destination 1126 to 1003; 184 destination 771 to 664; 943 1194/990 to 1069/857; 1672 660 to 659; 183 1023 to 1021; 602 3945 to 3943; 675 3778 to 3776; 1674 destination 1305 to 1306. Nodes 1398, 1756, 276, 1719, 1219, 1726 and 275 are unchanged. None of the 20 grew by more than 1 veh/h in any view or period (`laptop/gates20.txt`; all 123 gates in `laptop/gates-pm.md` and `laptop/gates-am.md`).
-
-### Trips waiting by gate
-
-Trips still waiting at the end of the run, seed mean, baseline to candidate. All origins: PM 78 to 355, AM 27 to 99.
-
-| Gate | PM baseline | PM candidate | AM baseline | AM candidate |
-| --- | --- | --- | --- | --- |
-| 602 | 46 | 168 | 4 | 16 |
-| 183 | 14 | 0 to 4 | 0 to 0.2 | 0 to 0.1 |
-| 1756 | 0 to 1 | 81 | 18 | 69 |
-| 1398 | 0 to 1 | 12 to 14 | about 0 | about 0 |
-
-A gate missing from a seed's top-10 backlog table is given as a range, 0 at the low end and the tenth row at the high end (`laptop/backlog-gates.md`). No seed was rerun for these.
-
-### Reading (the lead's reading, 2026-11-19)
-
-The ceilings did their job. No gate grew (none of the 20 by more than 1 veh/h), D16 holds in every period, the diagonal fell from 495 to 355 against 178 counted, PM fitted rose to 81 and AM fitted to 74.
-
-The fit, though, turned 20 to 26% of through demand into local demand (+829 veh/h shipped PM, +704 shipped AM). Fitted stations within tolerance inside the fit fell over the passes (shipped PM 200 to 175 of 343), and the stop rule did not fire, so the loop has not converged.
-
-The laptop's breakdown of the growth (`laptop/nodes50-shipped.md`, `nodes50-training.md`, `shares50-pm.md`) shows where it sits. All of it is at non-gate nodes outside the study area: in the shipped PM, flows from outside nodes to gates rose by 480 veh/h, flows between two outside nodes by 339 and flows from gates to outside nodes by 102, while flows touching a study-area node fell by 93. Many of those nodes grew from almost nothing (node 1210, Hillegass Ave and Woolsey St, as an origin: 1 to 92 veh/h). On Colby St southbound, cars not headed to the freeway rose from 151.5 to 187.2 per hour and cars headed to it fell from 106.1 to 83.1, and the extra whole-street cars mostly turned in from Alcatraz Ave. The link from the added trip ends to the Colby St southbound overshoot is an inference from these tables; no trip was traced from its origin to the block.
-
-Trips waiting at Claremont Ave (node 1756) rose from about 0 to 81 in the PM and from 18 to 69 in the AM with an unchanged gate total (412 and 567 in the PM, 487 and 428 in the AM). The ceilings hold the totals but not the queue, so the queue there comes from routing inside the network, not from offered volume.
-
-### Verdict
-
-Fails the keep rule on three lines: PM held out 13 of 24 (line 14), D5 2 of 4 (line 4), and whole-street traversals 7 of 8 (line 8 of 8, PM Colby St southbound). Not adopted. The code stays on main with the switch off, and the shipped config has no `gatePriorTotals` or `simulatedMembership` entry. The published data are unchanged. The change is archived with its evidence.
-
-### Next lead
-
-Run the same loop with ceilings on every origin and destination node total, not only gates, anchored on the static fit. The fit can then move trips among pairs but cannot convert through demand into local demand.
-
 ## Measurement corrections after round 42
 
 The rebuilt Rockridge demand uses 731 vehicles per hour entering at the southern Telegraph Avenue gate and 549 leaving it in the PM peak. The volunteer route diagrams now compare with cars that drove the full length of the counted street. The earlier corridor range, derived from a representative block volume, has been retired. The training build keeps the same 86 held-out stations.
@@ -1498,4 +1428,4 @@ The decisions and verification are in [the measurement and assignment change](..
 
 ## Older rounds
 
-The forty-eighth round and the router diagnosis for the diagonal are in `rockridge.record-archive-4.md`. The thirtieth to forty-seventh rounds are in `rockridge.record-archive-3.md`. The seventeenth to twenty-ninth rounds are in `rockridge.record-archive-2.md`. The eleventh to sixteenth rounds, the initial-loading note, the tenth round and everything before it (ninth to fourth, sixth, fifth, and the third-round history) are in `rockridge.record-archive.md`, moved unchanged.
+The forty-eighth to fiftieth rounds and the router diagnosis for the diagonal are in `rockridge.record-archive-4.md`. The thirtieth to forty-seventh rounds are in `rockridge.record-archive-3.md`. The seventeenth to twenty-ninth rounds are in `rockridge.record-archive-2.md`. The eleventh to sixteenth rounds, the initial-loading note, the tenth round and everything before it (ninth to fourth, sixth, fifth, and the third-round history) are in `rockridge.record-archive.md`, moved unchanged.

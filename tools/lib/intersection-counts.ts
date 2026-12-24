@@ -12,7 +12,7 @@ export interface IxCount {
   volumes: Record<string, Partial<Record<'SB' | 'WB' | 'NB' | 'EB', IxTurns>>>;
   note?: string;
 }
-export interface IxFile { sources: Record<string, { citation: string; document: string; url: string; counts: string }>; intersections: IxCount[] }
+export interface IxFile { sources: Record<string, { citation: string; document: string; url: string; counts: string; fit?: boolean; fitNote?: string }>; intersections: IxCount[] }
 export interface IxConfig {
   file: string; periods: Record<string, string>; weight: number; rampWeight: number; movementWeight: number; minMovementVeh: number; tolerancePct: number;
   nodeMaxM: number; bearingTolDeg: number; middayFromPm?: boolean; middayWeightFactor?: number; freewayClass: string;
@@ -106,6 +106,20 @@ function junctionMovement(net: IxNet, nodes: Map<number, { x: number; y: number 
   return paths.length === 1 ? { kind: 'path', first: first.id, last: last.id, links: paths[0], junction: true } : null;
 }
 
+/** A slip link belongs to a leg only when its far end reaches another leg of the same count: an inbound slip ends on a node of another leg's exit links, an outbound slip starts on a node of another leg's approach links. At split junctions a nearby slip of a neighboring junction would otherwise be counted on the leg. */
+export function keepReachingSlips(legs: Record<string, IxLegLinks>, linkOf: Map<number, IxNet['links'][number]>): Record<string, IxLegLinks> {
+  const nodesOf = (ids: number[]) => new Set(ids.flatMap((id) => [linkOf.get(id)!.from, linkOf.get(id)!.to]));
+  return Object.fromEntries(Object.entries(legs).map(([k, m]) => {
+    const others = Object.entries(legs).filter(([o]) => o !== k).map(([, x]) => x);
+    const exits = nodesOf(others.flatMap((x) => x.outBase)), approaches = nodesOf(others.flatMap((x) => x.inBase));
+    const inSlip = m.inSlip.filter((id) => exits.has(linkOf.get(id)!.to)), outSlip = m.outSlip.filter((id) => approaches.has(linkOf.get(id)!.from));
+    return [k, { ...m, inSlip, outSlip, in: [...m.inBase, ...inSlip], out: [...m.outBase, ...outSlip] }];
+  }));
+}
+
+const sameSet = (a: number[], b: number[]) => a.length === b.length && a.every((x) => b.includes(x));
+const sameTarget = (a: Record<string, number>, b: Record<string, number>) => Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
+
 /** Count stations of every counted intersection. Periods without a count get no target; midday may take the PM count times `middayFactor` at reduced weight (ASSUMPTION). */
 export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, toXY: (lat: number, lon: number) => [number, number], middayFactor: number | null): { stations: IxStation[]; report: IxReport } {
   const nodes = new Map(net.nodes.map((n) => [n.id, n]));
@@ -114,8 +128,9 @@ export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, to
   const rep: IxReport = { intersections: 0, legs: 0, movements: 0, ramps: 0, notes: [] };
   const mid = cfg.middayFromPm && middayFactor !== null ? cfg.periods.midday : undefined;
   for (const c of file.intersections) {
+    if (file.sources[c.source]?.fit === false) { rep.notes.push(`intersection count ${c.id}: its source ${c.source} is held out of the fit`); continue; }
     const p = toXY(c.lat, c.lon);
-    const legs = Object.fromEntries(Object.entries(c.legs).map(([k, leg]) => [k, mapLeg(leg!, p, net, nodes, cfg)])) as Record<string, IxLegLinks>;
+    const legs = keepReachingSlips(Object.fromEntries(Object.entries(c.legs).map(([k, leg]) => [k, mapLeg(leg!, p, net, nodes, cfg)])) as Record<string, IxLegLinks>, linkOf);
     const src = file.sources[c.source];
     const corridor = `intersection count ${c.id}`;
     const year = /^(\d{4})-/.test(c.date) ? Number(c.date.slice(0, 4)) : null;
@@ -153,6 +168,8 @@ export function intersectionStations(file: IxFile, net: IxNet, cfg: IxConfig, to
         const ramp = !!leg!.ramp;
         // Slip lanes cross the counted leg at the opposite end from its main links.
         const detectors: DetectorEnd[] = dir === 'entering' ? ls.map((l) => m.inSlip.includes(l) ? 'start' : 'stop') : ls.map((l) => m.outSlip.includes(l) ? 'stop' : 'start');
+        const twin = stations.find((q) => q.source === c.source && !q.feature && sameSet(q.links, ls) && sameTarget(q.target, withMid(vol)));
+        if (twin) { rep.notes.push(`intersection count ${c.id}: the ${k} leg ${dir} is ${twin.id} (same links and volumes in the source), counted once`); used = true; continue; }
         stations.push({
           id: `ix ${c.id} ${k} ${dir}`, label: `${c.label}, ${ramp ? 'ramp' : leg!.street} (${k} leg) ${dir}`, basis, corridor, links: ls, detectors, target: withMid(vol), derived: mid && vol[cfg.periods.pm] ? [mid] : undefined,
           weight: ramp ? cfg.rampWeight : cfg.weight, weightByPeriod: wMid(ramp ? cfg.rampWeight : cfg.weight), tolPct: cfg.tolerancePct, rampLinks: ramp ? ls : undefined, source: c.source, year,

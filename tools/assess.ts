@@ -12,7 +12,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
-import { derivedTargetLines, throughStats, stationEvidenceProblems, corridorRatios, recoverySentence, zoneLines, featureStats, headlineError, headlineSharesPass, meanLinkFlow, noiseFile, rampStats, readRuns, scoreStations, shareStats, travelTimes, type SeedRun, type StationFile, type TravelNet } from './lib/assess';
+import { derivedTargetLines, throughStats, stationEvidenceProblems, corridorRatios, recoverySentence, zoneLines, featureStats, headlineError, headlineSharesPass, meanLinkFlow, noiseFile, rampStats, readRuns, scoreStations, shareStats, travelTimes, type SeedRun, type StationFile, type TravelNet, type TravelTimeSpec } from './lib/assess';
 import { seedStat } from './lib/acceptance';
 import { computeStability, judgedClearings, stabilityRule, suggestStatus, type Stability } from './lib/verdict';
 import { MIN_HELD_RECENT, outOfSampleSplit, ruleSplit, ruleVerdicts, scopeComparisonLines, sourceYearLines, type RuleSplit, type RuleVerdict } from './lib/recency';
@@ -58,7 +58,9 @@ const cvStationsPath = trainingStationsPath(demandCfg.countFit?.validation?.dema
 const cvStations: StationFile | null = cvStationsPath && existsSync(resolve(root, cvStationsPath)) ? JSON.parse(readFileSync(resolve(root, cvStationsPath), 'utf8')) : null;
 const recencyCfg: { referenceYear: number; recentYears: number } | null = demandCfg.countFit?.recency?.enabled ? demandCfg.countFit.recency : null;
 const netPath = resolve(root, `public/data/${area}.network.json`);
-const travelNet: TravelNet | null = targets.travelTimes?.segments?.length && existsSync(netPath) ? JSON.parse(readFileSync(netPath, 'utf8')) : null;
+const travelPath = resolve(root, `data/calibration/${area}.travel-times.json`);
+const travelSpecs: TravelTimeSpec[] = existsSync(travelPath) ? JSON.parse(readFileSync(travelPath, 'utf8')).segments ?? [] : [];
+const travelNet: TravelNet | null = travelSpecs.length && existsSync(netPath) ? JSON.parse(readFileSync(netPath, 'utf8')) : null;
 const keep = reuse ?? outputs.seeds;
 const cvPath = has('--cv-demand') ? resolve(root, arg('--cv-demand', '')) : demandPath ? null : demandCfg.countFit?.validation?.demandOutput ? resolve(root, demandCfg.countFit.validation.demandOutput) : null;
 const keepCv = reuse ? `${reuse}-cv` : outputs.seedsCv;
@@ -269,9 +271,9 @@ for (const p of periods) {
     }
   }
   if (travelNet) {
-    const tt = travelTimes(runs, travelNet, targets.travelTimes.segments, p);
+    const tt = travelTimes(runs, travelNet, travelSpecs, p);
     if (tt.length) {
-      L.push('', 'Arterial travel times against the observed peak-period speeds [ACTC-LOS2014] [ACTC-LOS2018] (simulated: free-flow time plus the mean delay per vehicle on each link, scaled to the published segment length; observed: the four count years):', '', '| Segment | Free flow (s) | Simulated (s) | 95% interval | Simulated (mph) | Observed (mph) | Observed (s) | Inside the observed range |', '| --- | --- | --- | --- | --- | --- | --- | --- |');
+      L.push('', 'Arterial travel times against the observed peak-period speeds [ACTC-LOS2014] [ACTC-LOS2018] [ACTC-LOS2024] (simulated: free-flow time plus the mean delay per vehicle on each link, scaled to the published segment length; observed: the count years of each segment):', '', '| Segment | Free flow (s) | Simulated (s) | 95% interval | Simulated (mph) | Observed (mph) | Observed (s) | Inside the observed range |', '| --- | --- | --- | --- | --- | --- | --- | --- |');
       for (const r of tt) L.push(`| ${r.id} | ${f(r.freeS, 0)} | ${f(r.modeledS, 0)} | ${f(r.lo, 0)} to ${f(r.hi, 0)} | ${f(r.modeledMph, 1)} | ${r.observedMph.join(', ')} | ${f(r.observedS[0], 0)} to ${f(r.observedS[1], 0)} | ${r.within ? 'yes' : r.modeledS < r.observedS[0] ? 'no, too fast' : 'no, too slow'} |`);
     }
   }

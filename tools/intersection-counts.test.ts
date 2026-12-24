@@ -50,6 +50,25 @@ describe('published intersection counts', () => {
     expect(stations.filter((s) => s.feature && s.id.startsWith('ix oak-fig')).length).toBe(3);
     expect(report.intersections).toBe(2);
   });
+  it('counts a shared link once when two counts of one source give it the same volumes', () => {
+    const f = file();
+    f.intersections[1].volumes = { pm: { NB: { R: 335 } } };
+    const { stations, report } = intersectionStations(f, net, cfg, toXY, 0.6);
+    expect(stations.some((s) => s.id === 'ix ramp E leaving')).toBe(false);
+    expect(stations.find((s) => s.id === 'ix oak-fig W entering')!.links).toEqual([8]);
+    expect(report.notes.some((n) => n.includes('ix oak-fig W entering') && n.includes('counted once'))).toBe(true);
+    const g = file();
+    g.intersections[1].volumes = { pm: { NB: { R: 336 } } };
+    expect(intersectionStations(g, net, cfg, toXY, 0.6).stations.some((s) => s.id === 'ix ramp E leaving')).toBe(true);
+  });
+  it('leaves out the intersections of a source held out of the fit', () => {
+    const f = file();
+    f.sources.doc.fit = false;
+    const { stations, report } = intersectionStations(f, net, cfg, toXY, 0.6);
+    expect(stations).toEqual([]);
+    expect(report.intersections).toBe(0);
+    expect(report.notes.filter((n) => n.includes('held out of the fit')).length).toBe(2);
+  });
   it('marks a counted ramp leg so it can replace the ramp ADT station', () => {
     const { stations, report } = intersectionStations(file(), net, cfg, toXY, null);
     const r = stations.find((s) => s.id === 'ix ramp S entering')!;
@@ -108,5 +127,17 @@ describe('published intersection counts', () => {
     expect([...by.keys()].some((k) => k.startsWith('ix slip move 4>'))).toBe(false);
     expect(report.notes.some((n) => /slip link/.test(n))).toBe(true);
     expect(by.get('ix slip move 0>5')).toBeDefined();
+  });
+  it('drops a slip link whose far end reaches no other leg of the count', () => {
+    const ns = [{ id: 0, x: 0, y: 0 }, { id: 1, x: 0, y: 100 }, { id: 2, x: 100, y: 0 }, { id: 7, x: 40, y: 0 }, { id: 8, x: 0, y: 40 }];
+    const links: IxNet['links'] = [];
+    const add = (from: number, to: number, name: string, brg: number, cls = 'tertiary') => links.push({ id: links.length, from, to, name, class: cls, fromBearing: brg, toBearing: brg });
+    add(8, 0, 'Oak Road', 180); add(0, 8, 'Oak Road', 0); add(1, 8, 'Oak Road', 180); add(8, 1, 'Oak Road', 0);
+    add(7, 0, 'Fig Lane', 270); add(0, 7, 'Fig Lane', 90); add(2, 7, 'Fig Lane', 270); add(7, 2, 'Fig Lane', 90);
+    add(7, 8, '', 315);
+    const sn: IxNet = { nodes: ns, links };
+    const f: IxFile = { sources: file().sources, intersections: [{ id: 'part', label: 'Part', source: 'doc', date: '2020-01-01', lat: 0, lon: 0, legs: { E: { street: 'Fig Lane', bearing: 90 } }, volumes: { pm: { WB: { T: 500 } } } }] };
+    const { stations } = intersectionStations(f, sn, cfg, toXY, null);
+    expect(stations.find((s) => s.id === 'ix part E entering')).toMatchObject({ links: [4], detectors: ['stop'], target: { pm_peak: 500 } });
   });
 });
