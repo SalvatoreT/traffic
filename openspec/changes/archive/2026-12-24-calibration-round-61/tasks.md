@@ -8,7 +8,7 @@
 
 - [x] 2.1 Loop dry run, then the membership loop (cap of eight passes)
 - [x] 2.2 `npm run data`; seeds 1 to 20 on both demands
-- [ ] 2.3 Keep rule against the 60 seeds of round 56; record the round in `data/calibration/rockridge.record.md`
-- [ ] 2.4 Ask the project lead for the verdict before anything is published
-- [ ] 2.5 Follow the verdict: publish set and docs, or round 56's inputs byte for byte
-- [ ] 2.6 Evidence, tests, archive
+- [x] 2.3 Keep rule against the 60 seeds of round 56; record the round in `data/calibration/rockridge.record.md`
+- [x] 2.4 Ask the project lead for the verdict before anything is published (not adopted, 2026-12-24)
+- [x] 2.5 Not adopted: round 56's inputs and build code byte for byte
+- [x] 2.6 Evidence, tests, archive

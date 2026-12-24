@@ -129,6 +129,83 @@ Not publishing rounds 59 and 60 stands. Later rounds are compared with all 60 se
 
 Evidence: `openspec/changes/archive/2026-12-24-noise-aware-keep-rule/evidence/`.
 
+## Sixty-first round: the Colby St to Forest St movement in the fit, without the Colby St ramp shares (fails the keep rule, not adopted) (2026-12-24)
+
+Round 56 carries 65 to 78% of the cars counted on Colby St southbound between 61st St and 63rd St. The project lead asked for the cause and then for one round with both fixes found (change calibration-round-61). The simulator stayed at fingerprint 3142ff3a8f8d129d7e2735334196b44f and the network at cd22055649274c65.
+
+### Cause of the shortfall in the fit
+
+- The volunteers counted 67 (AM) and 59 (PM) cars going straight from Colby St across Claremont Ave into Forest St. The parser skips those rows because of their wording, and the model sends 14 and 12 cars there.
+- The targets file puts 8% of the Claremont Ave ramp traffic on Colby St, which is at most 41 (AM) and 48 (PM) cars southbound. The select-link share of 45% times the counts gives 77 and 73. The fit settles between them by taking cars off Colby St.
+- The config marks a counted 75 (PM, Colby St to Claremont Ave northeast) as doubtful, but the entry does not match the count's wording. Round 56, the published model, therefore fits it at full weight.
+
+Round 61 read the Forest St rows, gave the movement assumed trips (26% through, 74% from the study area), left out the two Colby St ramp shares and left out the 75.
+
+### Run
+
+Cloud container, four cores, 2026-12-24. The loop ran its cap of eight passes without the stop rule holding:
+
+| Pass | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Shipped PM, flow / membership shift over seed SE | 4.47 / 2.85 | 2.99 / 2.53 | 2.45 / 1.90 | 2.61 / 1.82 | 1.60 / 1.71 | 1.67 / 1.66 | 1.87 / 1.59 |
+| Shipped AM | 3.73 / 2.65 | 2.57 / 2.15 | 1.97 / 1.69 | 1.82 / 1.64 | 2.25 / 1.54 | 1.37 / 1.48 | 1.15 / 1.41 |
+| Training PM | 3.55 / 2.86 | 2.59 / 2.50 | 2.10 / 2.14 | 1.72 / 1.94 | 1.70 / 1.70 | 1.71 / 1.63 | 1.90 / 1.51 |
+| Training AM | 3.33 / 2.30 | 2.51 / 1.76 | 2.04 / 1.55 | 1.74 / 1.53 | 2.06 / 1.37 | 1.43 / 1.37 | 1.67 / 1.24 |
+
+Within GEH 5 by pass (0 to 7): shipped PM 78 79 81 84 85 82 84 83 of 89; shipped AM 71 70 70 70 70 70 70 70 of 77; held out PM 13 14 15 15 15 15 15 14 of 18; held out AM 16 16 16 15 15 16 16 16 of 19. Shipped demand 5b33196d4fa2d459, cross-validation demand b08625066aad2ea2, membership 21587d3d0a09b1e5 (shipped) and 9c6aca4d3b54fc2d (training).
+
+### Keep rule
+
+Candidate seeds 1 to 20 against the 60 seeds of round 56:
+
+| Line | Round 56 | Round 61 | p for a loss |
+| --- | --- | --- | --- |
+| PM recent fitted | 85 of 89 | 82 | 0.051 |
+| PM recent held out | 16 of 18 | 15 | 0.007 |
+| AM recent fitted | 72 of 77 | 69 | 0.004 |
+| AM recent held out | 17 of 19 | 15 | 0.000 |
+| Whole-street traversals, AM | pass | fail (Colby St southbound 13, counted 46) | |
+
+D16 holds in both peaks and so do the PM headline shares. No line improved.
+
+### What happened on Colby St
+
+Southbound, mean veh/h (counted, round 56, round 61):
+
+| Block or movement | AM | PM |
+| --- | --- | --- |
+| 62nd St to 63rd St | 171, 114, 126 | 162, 126, 144 |
+| 61st St to 62nd St | 167, 118, 110 | 160, 104, 120 |
+| McAuley St to Claremont Ave | 163, 123, 105 | 162, 143, 120 |
+| Straight into Forest St | 67, not a station, 62 | 59, not a station, 52 |
+| Right onto Claremont Ave southwest | 100, 109, 42 | 84, 129, 68 |
+| McAuley St westbound, Colby St to Ayala Ave | 16, 31, 56 | 24, 24, 44 |
+
+The Forest St movement meets its counts. The right turn onto Claremont Ave falls by about half, because the straight cars hold up the right turns on red in the single lane: the mean wait at the signal goes from 24 to 59 s (AM) and from 25 to 49 s (PM). The model's drivers then leave Colby St. In round 56 nearly every car at that stop line turned right, so the missing Forest St movement kept the wait short and hid this.
+
+The signal itself agrees with the field data. The junction alone, with the counted flows and the observed 4 s of green in 79 s, serves the 163 cars an hour of the AM count with a mean wait of 72 s. The queue readings of the count (5.1 cars at the end of red on average) give about 74 s. In the PM peak the model waits 63 s where the readings give about 130 s. A longer green brings cars back (105 to 132 AM with 6 s) but shortens queues that are already no longer than the counted ones, so it is not supported.
+
+The difference is in route choice: real drivers accept a wait of 74 to 130 s, and the model's drivers leave at 59 s. Tests on the round 61 demand, ten seeds, no new fit (AM / PM, Colby St southbound at Claremont Ave; the round has 105 / 120):
+
+| Test | Colby St at Claremont Ave | Right onto Claremont Ave |
+| --- | --- | --- |
+| Right turn from Forest St onto Claremont Ave closed | 121 / 122 | 56 / 69 |
+| Forest St green cut to 5 s | 109 / 110 | 45 / 59 |
+| No drivers on live guidance | 112 / 113 | 49 / 62 |
+
+The first test takes 51 cars an hour (AM) off Forest St eastbound at Claremont Ave. The count found 4 turning right there. That detour, McAuley St to Ayala Ave to Forest St, is about 130 m longer than Colby St, has no stop sign on the way and waits 15 s at the signal in the model. The other lost cars leave Colby St further north or never enter it.
+
+### Verdict
+
+Not adopted (project lead, 2026-12-24). Round 56 stays published. Its config, membership, demand (83b9ed27ae867ad3, cross-validation 924b3e8167b2) and fit reports are back, nothing in the data bucket changed, and the build code is that of round 56 again, because the corrected parser changes the published fit. The round's code and config are in commit 59127fd.
+
+### Next
+
+- Why drivers do not use Forest St to reach Claremont Ave southwest is a field question: the barricade at Ayala Ave on the day of the count, the turn rules and the green of the Forest St approach (`docs/data-needs.md`, item 9). A round 62 waits for that.
+- The parser gap and the unmatched entry for the doubtful 75 stay in the published model until a later round fixes them.
+
+Evidence: `openspec/changes/archive/2026-12-24-calibration-round-61/evidence/` (the keep rule, the loop report, the candidate assessment, the Colby St flows, the green and route tests, and the junction harness with its source).
+
 ## Sixtieth round: control delay charged once in the router, on round 56's inputs (fails the keep rule, not adopted) (2026-12-14)
 
 Round 59 turned on the router option and fitted the Broadway counts in the same round, so its record could not say which change cost the held-out stations. The project lead asked on 2026-12-13 for the option alone (change calibration-round-60): round 59's code (fingerprint 487f070f15a4e67ea285b12191615018, validation 67 of 74 with no new failure) on round 56's inputs byte for byte, so the Broadway counts stayed out of the fit.

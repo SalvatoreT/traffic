@@ -45,8 +45,6 @@ export interface CountConfig {
   arterials: string[];
   /** Movements whose reading is doubtful (the notes say why); their weight takes `uncertainFactor`. */
   lowConfidenceMovements?: { at: string[]; period: 'am' | 'pm'; from: string; to: string; reason: string }[];
-  /** Movements whose reading is not used at all, with the reason; the count file keeps the figure as read. */
-  excludedMovements?: { at: string[]; period: 'am' | 'pm'; from: string; to: string; reason: string }[];
   /** Full-route rows to replace, with the reason (the file says its summary table may have the periods swapped). */
   fullRouteOverrides?: { street: string; direction: string; am?: number; pm?: number; reason: string }[];
   /** Midday has no count: its targets are the PM count times this factor (the ratio of the periods' hourly volumes in `periodFactors`). ASSUMPTION. */
@@ -134,8 +132,7 @@ export function mapBlock(b: CountBlock, net: CNet, ns: Map<number, Set<string>>,
 
 export interface MovementMapping { m: CountMovement; a: number | null; b: number | null; reason?: string }
 const parseFrom = (s: string) => { const r = s.match(/^(.*?)(?: \([^)]*\))? from (north|south|east|west|northeast|northwest|southeast|southwest)\b/); return r ? { street: r[1], compass: COMPASS[r[2]] } : null; };
-/** "X toward north", or "X (straight, southeast)" for a car that crosses onto a street of another name. */
-const parseTo = (s: string) => { const r = s.match(/^(.*?)(?: \([^)]*\))? toward (north|south|east|west|northeast|northwest|southeast|southwest)\b/) ?? s.match(/^(.*?) \((?:straight, )?(north|south|east|west|northeast|northwest|southeast|southwest)\)$/); return r ? { street: r[1], compass: COMPASS[r[2]] } : null; };
+const parseTo = (s: string) => { const r = s.match(/^(.*?)(?: \([^)]*\))? toward (north|south|east|west|northeast|northwest|southeast|southwest)\b/); return r ? { street: r[1], compass: COMPASS[r[2]] } : null; };
 
 /** The incoming and outgoing link of a counted turning movement ("X from southwest" to "Y toward north") at the junction named by `at`. */
 export function mapMovement(m: CountMovement, net: CNet, ns: Map<number, Set<string>>, nodes?: Map<number, CNode>): MovementMapping {
@@ -190,7 +187,7 @@ export function rawMovementCounts(file: CountFile, net: CNet, ns: Map<number, Se
 
 export interface CountReport {
   blocks: { total: number; mapped: number; exact: number; approx: number; fitted: number; held: number; unmapped: { street: string; between: string; direction: string; period: string; vehicles: number; reason: string }[]; duplicates: string[] };
-  movements: { total: number; mapped: number; used: number; belowMin: number; unmapped: number; straight: number; excluded: number; lowConfidence: number };
+  movements: { total: number; mapped: number; used: number; belowMin: number; unmapped: number; straight: number; lowConfidence: number };
   routes: { total: number; used: number; skipped: string[] };
   entries: { side: string; label: string; link: number; counted: Record<string, number | null>; source: string }[];
   notes: string[];
@@ -212,7 +209,7 @@ export function countStations(file: CountFile, net: CNet, cfg: CountConfig, peri
   const nodes = new Map(net.nodes.map((n) => [n.id, n]));
   const ns = nodeStreets(net);
   const notes: string[] = [];
-  const rep: CountReport = { blocks: { total: 0, mapped: 0, exact: 0, approx: 0, fitted: 0, held: 0, unmapped: [], duplicates: [] }, movements: { total: 0, mapped: 0, used: 0, belowMin: 0, unmapped: 0, straight: 0, excluded: 0, lowConfidence: 0 }, routes: { total: 0, used: 0, skipped: [] }, entries: [], notes };
+  const rep: CountReport = { blocks: { total: 0, mapped: 0, exact: 0, approx: 0, fitted: 0, held: 0, unmapped: [], duplicates: [] }, movements: { total: 0, mapped: 0, used: 0, belowMin: 0, unmapped: 0, straight: 0, lowConfidence: 0 }, routes: { total: 0, used: 0, skipped: [] }, entries: [], notes };
   const per = (p: 'am' | 'pm') => periods[p];
   const mid = periods.midday;
   const midFromPm = mid && cfg.middayFromPm ? volume[mid] / volume[periods.pm] : null;
@@ -272,22 +269,17 @@ export function countStations(file: CountFile, net: CNet, cfg: CountConfig, peri
   // ---- turning movements ----
   const mvKey = new Map<string, { a: number; b: number; am?: number; pm?: number; maps: string[]; at: string[]; from: string; to: string; low?: boolean }>();
   const doubtful = /low-confidence|inferred|not legible/;
-  const listed = (list: CountConfig['lowConfidenceMovements'], m: CountMovement) => (list ?? []).find((q) => q.period === m.period && q.from === m.from && q.to === m.to && q.at.every((n) => m.at.includes(n)));
   rep.movements.total = file.turningMovements.length;
-  for (const [key, list] of [['excludedMovements', cfg.excludedMovements], ['lowConfidenceMovements', cfg.lowConfidenceMovements]] as const)
-    for (const q of list ?? []) if (!file.turningMovements.some((m) => listed([q], m))) throw new Error(`volunteerCount.${key}: the count has no ${q.period} movement ${q.from} to ${q.to} at ${q.at.join(' / ')}`);
   for (const m of file.turningMovements) {
     const mm = mapMovement(m, net, ns, nodes);
     if (mm.a === null || mm.b === null) { rep.movements.unmapped++; continue; }
     rep.movements.mapped++;
-    const out = listed(cfg.excludedMovements, m);
-    if (out) { rep.movements.excluded++; notes.push(`turning movement ${m.from} to ${m.to}, ${m.period} ${m.vehicles}: not used, ${out.reason}`); continue; }
     // A straight movement on one street is the block volume less the turns that left or joined; the block counts carry it.
     if (parseFrom(m.from)!.street === parseTo(m.to)!.street) { rep.movements.straight++; continue; }
     const k = `${mm.a}>${mm.b}`;
     const e = mvKey.get(k) ?? mvKey.set(k, { a: mm.a, b: mm.b, maps: [], at: m.at, from: m.from, to: m.to }).get(k)!;
     e[m.period] = Math.max(e[m.period] ?? 0, m.vehicles);
-    if (doubtful.test(m.note ?? '') || listed(cfg.lowConfidenceMovements, m)) e.low = true;
+    if (doubtful.test(m.note ?? '') || (cfg.lowConfidenceMovements ?? []).some((q) => q.period === m.period && q.from === m.from && q.to === m.to && q.at.every((n) => m.at.includes(n)))) e.low = true;
     e.maps.push(`${m.period} ${m.vehicles} (${m.source ?? ''})`);
   }
   for (const [k, e] of mvKey) {
@@ -371,7 +363,7 @@ export const overlapsHeld = (s: CountStation, held: Set<number>): boolean => (s.
 /** The count's mapping onto the network as report lines for the demand fit report. */
 export function countReportLines(r: CountReport): string[] {
   const L: string[] = ['', '## Resident volunteer count: what was mapped', ''];
-  L.push(`Counted block values: ${r.blocks.total}; mapped to a directed link ${r.blocks.mapped} (${r.blocks.exact} with both cross streets matching exactly, ${r.blocks.approx} approximate because the network merged a junction); ${r.blocks.fitted} fitted block stations and ${r.blocks.held} validation-only (every fourth block along each street and direction). Turning movements: ${r.movements.total}; mapped ${r.movements.mapped}; straight movements on one street left to the block counts ${r.movements.straight}; left out by the config ${r.movements.excluded}; below the minimum ${r.movements.belowMin}; used as constraints ${r.movements.used} (${r.movements.lowConfidence} down-weighted for a doubtful reading); unmapped ${r.movements.unmapped}. Whole-street routes: ${r.routes.used} of ${r.routes.total} rows.`, '');
+  L.push(`Counted block values: ${r.blocks.total}; mapped to a directed link ${r.blocks.mapped} (${r.blocks.exact} with both cross streets matching exactly, ${r.blocks.approx} approximate because the network merged a junction); ${r.blocks.fitted} fitted block stations and ${r.blocks.held} validation-only (every fourth block along each street and direction). Turning movements: ${r.movements.total}; mapped ${r.movements.mapped}; straight movements on one street left to the block counts ${r.movements.straight}; below the minimum ${r.movements.belowMin}; used as constraints ${r.movements.used} (${r.movements.lowConfidence} down-weighted for a doubtful reading); unmapped ${r.movements.unmapped}. Whole-street routes: ${r.routes.used} of ${r.routes.total} rows.`, '');
   if (r.blocks.unmapped.length) {
     L.push('Counted blocks with no directed link:', '', '| Street | Between | Direction | Period | Vehicles | Why |', '| --- | --- | --- | --- | --- | --- |');
     for (const u of r.blocks.unmapped) L.push(`| ${u.street} | ${u.between} | ${u.direction} | ${u.period} | ${u.vehicles} | ${u.reason} |`);

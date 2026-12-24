@@ -52,3 +52,10 @@ The left figures are upper bounds, because the 8% applies to ramp cars from the 
 - AM recent fitted is the line that failed round 60. In the fit tests some AM counts on 55th St and 60th St moved further from their targets when the Forest St trips came in.
 - PM cars that drive all of Colby St southbound were at 55 in the round 56 fit and 61 in the test, against 39 counted. Taking 74% of the new trips from the study area should lower that.
 - More freeway cars on Colby St raise the Hudson St on-ramp or take cars from the other streets that feed it.
+
+## Outcome
+
+8. **Verdict: not adopted (project lead, 2026-12-24).** Against 60 seeds of round 56, PM held out falls from 16 to 15 of 18, AM fitted from 72 to 69 of 77, AM held out from 17 to 15 of 19, and the AM whole-street traversals fail on Colby St southbound (13 against 46 counted). The Forest St movement meets its counts (62 of 67 AM, 52 of 59 PM).
+9. **Cause.** Straight cars hold up right turns on red in the single lane at Claremont Ave, the wait rises from 24 to 59 s in the AM peak, and the model's drivers leave Colby St. The signal with its observed 4 s green serves the counted cars in a model of the junction alone, with a wait close to the one the queue readings imply (72 against about 74 s, AM).
+10. **No round 62 yet.** A round with a longer Colby St green was approved on the reading that the signal lacked capacity. The junction model showed that reading to be wrong, and the project lead chose to keep round 56 and get facts about Forest St at Claremont Ave first. Whether the Ayala Ave barricade stood on the day of the count is not known.
+11. **The build code goes back too.** The corrected parser and the check on unmatched entries change the published fit, so round 56 would no longer rebuild byte for byte. The code is in commit 59127fd, and the spec delta is not applied (archived with `--skip-specs`).

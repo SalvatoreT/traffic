@@ -606,12 +606,6 @@
       "enabled": true,
       "weight": 3,
       "targets": "data/calibration/rockridge.targets.json",
-      "excludeRampVia": [
-        {
-          "via": "Colby Street",
-          "reason": "it contradicts the select-link freeway share and the counts. 8% of the counted ramps is at most 41 (AM) and 48 (PM) cars an hour onto the freeway and 42 and 49 from it, even if every ramp car came from the north; 45% and 47% of the counted Colby Street cars are 77 and 73 southbound and 63 and 82 northbound (round 61)"
-        }
-      ],
       "_note": "Observed route shares (StreetLight select-link and ramp via-street shares) as ratio constraints in the same fit, weight below the counts' (1 to 2) because the shares come from a device sample (ASSUMPTION: 0.5). 0 or enabled false leaves them out.",
       "_weightNote": "Round 19: 0.5 -> 3. At 1.5 and 3 the static route shares met their targets within 10 points; the extra weight changed little beyond 1.5 and PM removals held at 0.30 per hour at 3."
     },
@@ -964,59 +958,6 @@
           }
         ],
         "sharesNote": "ASSUMPTION from DATA: see the intent."
-      },
-      {
-        "id": "colby-south-forest",
-        "sharesFrom": [
-          "count route 2606>2592"
-        ],
-        "label": "Colby St southbound, straight across Claremont Ave into Forest St",
-        "count": {
-          "at": [
-            "Colby Street",
-            "Claremont Avenue"
-          ],
-          "from": "Colby Street from north",
-          "to": "Forest Street (straight, southeast)"
-        },
-        "wholeStreet": "Colby Street SB",
-        "wholeStreetNote": "ASSUMPTION (round 61): the through intent takes only seed flows whose route to this movement drives Colby St southbound from its first link.",
-        "maxDetour": 1.3,
-        "maxDetourNote": "ASSUMPTION: as for the Colby St left turn (round 20): drivers perceive route costs with an error (8% per link until round 31, probit dispersion since), so a pair within 30% of its best route is one whose drivers could pick either.",
-        "minFlowVehPerHour": 0.5,
-        "intents": [
-          {
-            "id": "through-to-south-east",
-            "wholeStreet": true,
-            "label": "Berkeley and Alcatraz Ave traffic using Colby St to reach Forest St, College Ave and Broadway",
-            "fromGroup": [
-              "west-side",
-              "east-side"
-            ],
-            "toGroup": [
-              "south-oakland",
-              "hills-east",
-              "hills-northeast",
-              "college-north"
-            ],
-            "share": 0.26,
-            "basis": "ASSUMPTION from DATA: 85 of the 325 cars that left Colby St southbound at Claremont Ave in the two counted hours drove the whole street (46 of 163 AM, 39 of 162 PM). The cars that go straight on are taken to have the same mix."
-          },
-          {
-            "id": "local-to-south-east",
-            "label": "Colby St and side-street residents leaving by Forest St",
-            "fromGroup": "study-area",
-            "toGroup": [
-              "south-oakland",
-              "hills-east",
-              "hills-northeast",
-              "college-north"
-            ],
-            "share": 0.74,
-            "basis": "DATA-derived share: 1 - 0.26, the cars that left Colby St at Claremont Ave without driving the whole street. ASSUMPTION: they start in the study area; some may have joined Colby St from a side street after a longer trip."
-          }
-        ],
-        "sharesNote": "ASSUMPTION from DATA: see the intents. The count has 67 (AM) and 59 (PM) cars going straight from Colby St into Forest St; StreetLight has 34% of Colby St southbound trips on Forest St. The model sent 14 and 12."
       }
     ],
     "naturalDetour": 1.05,
@@ -1054,7 +995,7 @@
     ],
     "middayFromPm": true,
     "middayWeightFactor": 0.5,
-    "excludedMovements": [
+    "lowConfidenceMovements": [
       {
         "at": [
           "Colby Street",
@@ -1062,8 +1003,8 @@
         ],
         "period": "pm",
         "from": "Colby Street from north",
-        "to": "Claremont Avenue toward northeast (College side)",
-        "reason": "the rotated exit number reads 75 but the block feeding the node carries 162 and the three exits sum to 218 (notes, section Not readable); 19 would fit the block"
+        "to": "Claremont Avenue toward northeast",
+        "reason": "the rotated exit number reads 75 but the block feeding the node carries 162 and the three exits sum to 218 (notes, section Not readable)"
       }
     ],
     "fullRouteOverrides": [

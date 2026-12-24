@@ -86,24 +86,6 @@ describe('count stations', () => {
     expect(a).toHaveLength(1);
     expect(net.links[Number(a[0].replace('count block ', ''))]).toMatchObject({ from: 2, to: 1 });
   });
-  it('makes a station of a car that goes straight onto a street of another name', () => {
-    const f = file();
-    f.turningMovements.push({ at: ['Pine Street', 'Birch Street'], period: 'pm', from: 'Pine Street from south', to: 'Birch Street (straight, east)', vehicles: 59 });
-    const s = countStations(f, net, cfg, { am: 'am', pm: 'pm' }, { am: 0.85, pm: 1 }).stations.find((q) => q.family === 'movement' && q.target.pm === 59)!;
-    expect(s.feature).toMatchObject({ kind: 'move' });
-    expect(net.links[(s.feature as { b: number }).b]).toMatchObject({ name: 'Birch Street', from: 2 });
-  });
-  it('leaves out a movement the config excludes and says why', () => {
-    const m = file().turningMovements[0];
-    const { stations, report } = countStations(file(), net, { ...cfg, excludedMovements: [{ at: m.at, period: 'pm', from: m.from, to: m.to, reason: 'the digits do not add up' }] }, { am: 'am', pm: 'pm' }, { am: 0.85, pm: 1 });
-    expect(stations.some((s) => s.family === 'movement' && s.target.pm === 60)).toBe(false);
-    expect(report.movements.excluded).toBe(1);
-    expect(report.notes.join('\n')).toMatch(/pm 60: not used, the digits do not add up/);
-  });
-  it.each(['excludedMovements', 'lowConfidenceMovements'] as const)('refuses an entry of %s that matches no counted movement', (key) => {
-    const m = file().turningMovements[0];
-    expect(() => countStations(file(), net, { ...cfg, [key]: [{ at: m.at, period: 'pm', from: m.from, to: 'Pine Street toward west', reason: 'x' }] }, { am: 'am', pm: 'pm' }, { am: 0.85, pm: 1 })).toThrow(new RegExp(`${key}: the count has no pm movement`));
-  });
   it('keeps turn movements of at least the minimum and leaves out small tallies and straight movements', () => {
     const mv = run().stations.filter((s) => s.family === 'movement');
     expect(mv).toHaveLength(1);
