@@ -1,0 +1,22 @@
+{
+  "note": "Stations the membership loop follows pass by pass (report only, never an input to a build, a pool or the stop rule). colbySouth: Colby St southbound and its exits at Claremont Ave. atRisk: AM and PM stations that moved away from their counts in the fit tests before the round.",
+  "colbySouth": [
+    { "id": "count block 2606", "period": "am_peak", "note": "at Alcatraz Ave, counted 109" },
+    { "id": "count block 2600", "period": "am_peak", "note": "62nd St to 63rd St, counted 171" },
+    { "id": "count block 2598", "period": "am_peak", "note": "61st St to 62nd St, counted 167" },
+    { "id": "count block 2592", "period": "am_peak", "note": "at Claremont Ave, counted 163" },
+    { "id": "count move 2592>2731", "period": "am_peak", "note": "into Forest St, counted 67" },
+    { "id": "count block 2606", "period": "pm_peak", "note": "at Alcatraz Ave, counted 139" },
+    { "id": "count block 2600", "period": "pm_peak", "note": "62nd St to 63rd St, counted 162" },
+    { "id": "count block 2598", "period": "pm_peak", "note": "61st St to 62nd St, counted 160" },
+    { "id": "count block 2592", "period": "pm_peak", "note": "at Claremont Ave, counted 162" },
+    { "id": "count move 2592>2731", "period": "pm_peak", "note": "into Forest St, counted 59" }
+  ],
+  "atRisk": [
+    { "id": "count route 2606>2592", "period": "pm_peak", "note": "whole of Colby St southbound, counted 39" },
+    { "id": "count block 1870", "period": "am_peak", "note": "60th St, counted 8" },
+    { "id": "count block 1868", "period": "am_peak", "note": "60th St eastbound, counted 6" },
+    { "id": "ix telegraph-55th move 1576>1676", "period": "am_peak", "note": "Telegraph Ave at 55th St, counted 77" },
+    { "id": "ix mlk-55th move 834>713", "period": "am_peak", "note": "MLK Jr Way at 55th St, counted 50" }
+  ]
+}

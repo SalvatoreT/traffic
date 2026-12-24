@@ -14,7 +14,7 @@ import { buildGraph, costToGo, treeFrom, SIM_ROUTE_PARAMS, type Graph } from './
 import { controlDelayArray, readControlDelays, type ControlDelayFile } from './lib/control-delays';
 import { seedEndAlong } from './lib/end-along-seed';
 import { applySplit, buildStations, corridorOf, overusedRecords, fitPeriod, fitReport, splitStationOf, stationObservations, type FitConfig, type GatePriorConfig, type NetLinkIn, type PeriodResult, type ThroughFit, type ThroughTarget } from './lib/demand-fit';
-import { resolveBlock } from './lib/share-targets';
+import { resolveBlock, withoutRampShares } from './lib/share-targets';
 import { derivedGroupProblems, SOURCE_CALTRANS_AADT, trainingStationsPath } from './lib/derived-targets';
 import { corridorThroughCounts, membershipEvidenceMismatches, sameMembershipEvidence, staleMembershipMessage, throughTargetId } from './lib/through-membership';
 import { checkManifest, freezeSplit, heldStationIds, isHeldGroup, manifestSha256, manifestText, overrideObservation, tmcObservation, withheldDigest, withheldObservations, withheldStationIds, DEFAULT_RULE, type SplitManifest, type SplitStation } from './lib/lineage';
@@ -1096,7 +1096,7 @@ if (fc?.enabled) {
     through: loadThrough(fc, stationNotes),
     gatePrior: loadGatePrior(fc, stationNotes),
     implied: fc.implied?.enabled && fc.shares?.enabled ? { weight: fc.implied.weight } : undefined,
-    shares: fc.shares?.enabled ? { targets: JSON.parse(readFileSync(fc.shares.targets, 'utf8')), weight: fc.shares.weight, pmPeriod: lastPeriod } : undefined,
+    shares: fc.shares?.enabled ? { targets: withoutRampShares(JSON.parse(readFileSync(fc.shares.targets, 'utf8')), fc.shares.excludeRampVia, stationNotes), weight: fc.shares.weight, pmPeriod: lastPeriod } : undefined,
     guard: { enabled: fc.capacityGuard.enabled, excessShare: fc.capacityGuard.excessShare, weight: fc.capacityGuard.weight, capacity: fc.capacityGuard.capacity },
   };
   const flowsBy: Record<string, { origin: number; destination: number; vehPerHour: number }[]> = {};

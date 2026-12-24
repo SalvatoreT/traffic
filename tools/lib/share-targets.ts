@@ -15,6 +15,19 @@ export interface Targets {
 }
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+export interface RampShareExclusion { via: string; reason: string }
+/** The targets without the ramp via-street shares the config leaves out of the fit; the targets file and the calibration reports keep them. */
+export function withoutRampShares(t: Targets, exclude: RampShareExclusion[] | undefined, notes: string[] = []): Targets {
+  if (!exclude?.length) return t;
+  const fr = t.freewayRamp ?? {}, keep = (list?: { via: string; share: number }[]) => list?.filter((e) => !exclude.some((x) => same(x.via, e.via)));
+  for (const x of exclude) {
+    const n = [...(fr.ontoFreewayFromNorth ?? []), ...(fr.fromFreewayGoingNorth ?? [])].filter((e) => same(e.via, x.via)).length;
+    if (!n) throw new Error(`shares.excludeRampVia: the targets file has no ramp share via ${x.via}`);
+    notes.push(`ramp shares via ${x.via} (${n}) are left out of the fit: ${x.reason}`);
+  }
+  return { ...t, freewayRamp: { ...fr, ontoFreewayFromNorth: keep(fr.ontoFreewayFromNorth), fromFreewayGoingNorth: keep(fr.fromFreewayGoingNorth) } };
+}
 const DIRS = ['N', 'E', 'S', 'W'];
 const WANT: Record<string, number> = { NB: 0, EB: 90, SB: 180, WB: 270 };
 const angDiff = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
