@@ -31,6 +31,7 @@
     "data:fetch": "tsx tools/fetch-osm.ts && tsx tools/fetch-demand.ts",
     "cost-loop": "tsx tools/cost-loop.ts",
     "assess": "tsx tools/assess.ts",
+    "keep-rule": "tsx tools/keep-rule.ts",
     "shard": "tsx tools/shard.ts"
   },
   "dependencies": {

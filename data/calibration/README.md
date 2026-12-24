@@ -76,6 +76,22 @@ cargo run --release -p traffic-sim --bin validate            # validation.md and
 npm run assess -- --publish --noise                          # 3 periods x 10 seeds x 2 demands, writes the published set
 ```
 
+## Keep rule: is a candidate no worse than the published model?
+
+A calibration round ends with this comparison. Run seeds 1 to 20 of the candidate on both demands (`npm run assess -- --suffix NAME --seeds 1-20 --periods pm_peak,am_peak` keeps them in `target/assess-seeds/60NAME` and `60NAME-cv`), have the same seeds of the published model at hand, and compare:
+
+```
+npm run keep-rule -- --baseline target/assess-seeds/60BASE --candidate target/assess-seeds/60NAME --out keep-rule.md
+```
+
+- Four lines count recent stations under GEH 5 on the mean flow of all seeds: PM and AM, fitted and held out. Seeds are pooled because a station near GEH 5 changes sides from one set of ten to the next.
+- A line is worse when a one-sided bootstrap test over the seed runs gives p < 0.05 for a drop that large [EfronTibshirani1993] [PhipsonSmyth2010]. The report prints the smallest drop that would have counted.
+- The candidate may not fail D16, the headline shares or the whole-street traversals where the published model passes them.
+- With fewer than 20 seeds on a side there is no verdict.
+- Give the published model more seeds than the candidate when you can (`--baseline-seeds 1-60 --candidate-seeds 1-20`). Its runs are needed once per published model, and a baseline station near GEH 5 can hide a loss: round 59 passes against 20 seeds of round 56 and fails against 60.
+
+The rule looks for losses. A candidate that passes may still be no better than the published model, and the report says so.
+
 ## Observed arterial travel times
 
 `<area>.travel-times.json` lists arterial segments with observed weekday peak-period speeds from the Alameda CTC level-of-service monitoring: [ACTC-LOS2014] for 2012 and 2014 and [ACTC-LOS2018] for 2016 and 2018 (floating-car runs or commercial probe speeds), and [ACTC-LOS2024] for spring 2022 and spring 2024 (INRIX probe speeds). Telegraph Ave between 51st St and Russell St, Shattuck Ave between 51st St and Alcatraz Ave and College Ave between Miles Ave and Ashby Ave carry all six years. College Ave between Broadway and Miles Ave, Broadway between College Ave and the SR-24 ramps, Claremont Ave southbound between Ashby Ave and Telegraph Ave and Ashby Ave between Telegraph Ave and Domingo Ave carry 2022 and 2024. Each is listed in both directions except Claremont Ave. The 2020 cycle is left out because it was measured in fall 2020, during the pandemic. `tools/assess.ts` finds the links of each segment by street and cross streets, adds the free-flow time and the mean delay per vehicle of every link (seed mean), scales the result to the published segment length and reports it beside the observed years. The years differ by up to a factor of 1.7 on one segment (College Ave northbound, 9.4 to 15.9 mph in the PM), so "inside the observed range" is a weak test. The speeds are a target for reading and are not fitted. They live in their own file because the membership evidence and the run manifests hash the targets file, and a reading-only target should not invalidate them. The `travelTimes` block still in the targets file is an older copy that nothing reads; it goes when the targets file next changes for another reason.

@@ -89,6 +89,46 @@ Claremont Ave: checked end to end. OSM lanes (3 with one forward and one backwar
 
 Ramp junctions: after joining all four SR-24 terminals are single signalized nodes (Aileen/Telegraph and Clifton/Claremont off-ramps, Hudson/Claremont and 56th/Telegraph on-ramps) with 2-lane ramp approaches at 35 mph. Mean discharge in the PM peak (seeds 1 to 3, measured before the third round): Aileen off-ramp 584 veh/h (offered 656), Clifton off-ramp 914 veh/h (offered about 1,025), on-ramps 783 and 555 veh/h. That is 290 to 460 veh/h per lane averaged over the hour; the signal gives the ramp 30 to 45% of the cycle and the shortfall is downstream spill-back on Claremont and Telegraph, not the ramp signal itself. Before the third round the remaining gridlock removals were mostly vehicles queued on the 4-lane freeway stub behind the single-lane Clifton off-ramp (26 of about 45 removals over six seeds at scale 0.3). The third round checked the ramp lanes against OSM: the off-ramps are tagged one lane for most of their length and two lanes (turn lanes left | left;through;right at Clifton, left | right at Aileen) on the final way before the signal, and the importer keeps that per segment (a test covers it), so no lane count is lost. After step M the stub accounts for about one removal per run.
 
+## Keep rule on pooled seeds, and rounds 56, 59 and 60 scored again (2026-12-24)
+
+Rounds 57 to 60 were judged on two sets of ten seeds, and a candidate failed if any line fell on either set. A station near GEH 5 changes sides between sets, so that rule fails a model compared with itself: one set of ten seeds of round 56 falls below another on at least one line in 75% of random splits of seeds 1 to 20. The project lead asked for pooled seeds and a margin taken from the measured noise (change noise-aware-keep-rule).
+
+### The new rule
+
+`npm run keep-rule` pools at least 20 seeds a side and calls a line worse when a one-sided bootstrap test over whole runs gives p < 0.05 [EfronTibshirani1993] [PhipsonSmyth2010]. It was written before seeds 21 to 60 of round 56 were scored. On 400 random splits of those 40 seeds into 20 and 20, it rejects round 56 against itself in 1.5% of them. Its weak line is PM recent fitted, where it finds a true loss of three stations less than half the time and of six stations 93% of the time.
+
+### Round 56 on 60 seeds
+
+| Line | Needed for 85% | Round 56 | By sets of ten |
+| --- | --- | --- | --- |
+| PM recent fitted | 76 of 89 | 85 | 83, 81, 85, 85, 83, 83 |
+| PM recent held out | 16 of 18 | 16 | 16, 15, 16, 15, 16, 15 |
+| AM recent fitted | 66 of 77 | 72 | 72, 70, 70, 71, 72, 72 |
+| AM recent held out | 17 of 19 | 17 | 17 in every set |
+
+D16 in both peaks, the headline shares and the whole-street traversals hold. The calibrated status stands. PM held out meets the station rule with no station to spare: 60th St eastbound between Howell St and Canning St sits at GEH 4.85 (23 counted, 53 modeled), and 32% of 20-seed sets put it over 5.
+
+### Rounds 59 and 60
+
+Candidate seeds 1 to 20, against round 56 on the same seeds and on all 60:
+
+| Line | Round 56, 20 / 60 seeds | Round 59 | Round 60 |
+| --- | --- | --- | --- |
+| PM recent fitted | 84 / 85 of 89 | 86 | 86 |
+| PM recent held out | 15 / 16 of 18 | 14 (p 0.267 / 0.001) | 15 (p 0.881 / 0.257) |
+| AM recent fitted | 71 / 72 of 77 | 71 (p 0.702 / 0.349) | 69 (p 0.026 / 0.001) |
+| AM recent held out | 17 / 17 of 19 | 17 | 17 |
+
+The p-values are for a loss, against 20 and against 60 baseline seeds. Neither round improves any line beyond the noise.
+
+- Round 60 is worse on AM recent fitted against either baseline. The stations it loses are Colby St southbound between 61st St and 63rd St and 62nd St westbound between Hillegass Ave and Colby St.
+- Round 59 passes against 20 baseline seeds and fails against 60. It loses two PM held-out stations, 63rd St westbound between Dana St and Canning St and 62nd St westbound between Colby St and Canning St. On 20 baseline seeds 60th St eastbound counts as a miss of round 56 and as a gain for round 59, which hides one of the two.
+- The first 20 seeds of rounds 57 and 58 cannot be scored: seeds 1 to 10 were overwritten and their demand files are gone.
+
+Not publishing rounds 59 and 60 stands. Later rounds are compared with all 60 seeds of round 56.
+
+Evidence: `openspec/changes/archive/2026-12-24-noise-aware-keep-rule/evidence/`.
+
 ## Sixtieth round: control delay charged once in the router, on round 56's inputs (fails the keep rule, not adopted) (2026-12-14)
 
 Round 59 turned on the router option and fitted the Broadway counts in the same round, so its record could not say which change cost the held-out stations. The project lead asked on 2026-12-13 for the option alone (change calibration-round-60): round 59's code (fingerprint 487f070f15a4e67ea285b12191615018, validation 67 of 74 with no new failure) on round 56's inputs byte for byte, so the Broadway counts stayed out of the fit.
@@ -127,6 +167,8 @@ D16 holds in every period on both sets. The rule fails on one line: AM recent fi
 | Colby St southbound, 61st St to 62nd St | 167 | 113 (4.6) | 104 (5.4) |
 | 62nd St westbound, Hillegass Ave to Colby St | 17 | 3 (4.6) | 1 (5.1) |
 | Canning St southbound, McAuley St to 60th St | 48 | 24 (3.9) | 18 (5.2) |
+
+Correction (2026-12-24): four stations is the count of seeds 1 to 10 alone. Over seeds 1 to 20 the line falls from 71 to 69 of 77, by Colby St between 61st St and 62nd St and by 62nd St, and PM recent fitted goes from 84 to 86 of 89. The AM loss is beyond the seed noise and the PM gain is not (see the section on pooled seeds above).
 
 Each moved away from its count. That fits the risk the design named: with the option, a lightly loaded residential link costs 0.25 times the control constant more than before through the class weight (`LOCAL_COST_FACTOR` 1.25, ASSUMPTION), so some short trips leave the residential streets. The PM held-out misses on seeds 1 to 10 are round 56's two (Canning St southbound south of McAuley St and McAuley St eastbound between Howell St and Canning St). On seeds 11 to 20, 60th St eastbound between Howell St and Canning St now passes and Colby St southbound between the two 63rd St junctions (156 counted, 95 on the cross-validation demand) misses.
 
