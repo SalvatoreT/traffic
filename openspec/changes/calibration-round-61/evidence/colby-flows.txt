@@ -1,0 +1,148 @@
+## am_peak 60 20
+-- Colby and neighbors (block: count | fit56 sim56 | fit61 sim61)
+Colby Street North Street to Alcatraz Avenue, SB (link 2606)                 2606 109 |   88    83 |   95    88 |    +5
+Colby Street North Street to Alcatraz Avenue, NB (link 2605)                 2605 104 |   92    89 |  101   102 |   +13
+Colby Street 63rd Street to 63rd Street, SB (link 2602)                      2602 125 |  112   114 |  115   110 |    -4
+Colby Street 63rd Street to 63rd Street, NB (link 2601)                      2601 123 |  101    94 |  118   116 |   +22
+Colby Street 62nd Street to 63rd Street, SB (link 2600)                      2600 171 |  114   114 |  135   126 |   +11
+Colby Street 62nd Street to 63rd Street, NB (link 2599)                      2599 136 |  100    94 |  121   119 |   +25
+Colby Street 61st Street to 62nd Street, SB (link 2598)                      2598 167 |  118   118 |  121   110 |    -8
+Colby Street 61st Street to 62nd Street, NB (link 2597)                      2597 134 |   95    88 |  115   113 |   +25
+Colby Street 60th Street to 61st Street, SB (link 2596)                      2596 182 |  150   147 |  139   125 |   -22
+Colby Street 60th Street to 61st Street, NB (link 2595)                      2595 144 |   96    94 |  101   101 |    +7
+Colby Street McAuley Street to 60th Street, SB (link 2594)                   2594 179 |  159   155 |  156   134 |   -21
+Colby Street McAuley Street to 60th Street, NB (link 2593)                   2593 141 |  114   111 |  120   119 |    +8
+Colby Street Forest Street / Claremont Avenue to McAuley Street, SB (link 25 2592 163 |  131   123 |  136   105 |   -18
+Colby Street Forest Street / Claremont Avenue to McAuley Street, NB (link 25 2591 130 |  115   110 |  121   122 |   +11
+60th Street Canning Street to Telegraph Avenue, WB (link 1869)               1869 19 |   24    25 |   22    24 |    -1
+60th Street Canning Street to Telegraph Avenue, EB (link 1870)               1870 8 |   24    28 |   30    33 |    +5
+60th Street Howell Street to Canning Street, WB (link 1867)                  1867 19 |   30    31 |   28    30 |    -1
+60th Street Howell Street to Canning Street, EB (link 1868)                  1868 6 |   26    28 |   30    32 |    +4
+60th Street Colby Street to Howell Street, WB (link 1865)                    1865 13 |   18    19 |   20    22 |    +3
+60th Street Colby Street to Howell Street, EB (link 1866)                    1866 8 |    6     6 |   11     9 |    +3
+60th Street Hillegass Avenue / Claremont Avenue to Colby Street, WB (link 18 1863 11 |   17    17 |   28    24 |    +7
+60th Street Hillegass Avenue / Claremont Avenue to Colby Street, EB (link 18 1864 4 |    9     9 |   17    19 |   +10
+McAuley Street Colby Street to Ayala Avenue, WB (link 1928)                  1928 16 |   29    31 |   46    56 |   +25
+McAuley Street Colby Street to Ayala Avenue, EB (link 1929)                  1929 18 |   10    10 |   13    12 |    +2
+McAuley Street Howell Street to Canning Street, WB (link 1932)               1932 20 |   15    15 |   14    16 |    +0
+McAuley Street Howell Street to Canning Street, EB (link 1933)               1933 4 |   25    28 |   27    27 |    -1
+McAuley Street Canning Street to Telegraph Avenue, WB (link 1934)            1934 34 |   29    30 |   28    30 |    +0
+McAuley Street Canning Street to Telegraph Avenue, EB (link 1935)            1935 7 |   11    13 |   14    13 |    +0
+Ayala Avenue Martin Street to Howell Street, SB (link 1832)                  1832 36 |   46    50 |   56    61 |   +11
+Ayala Avenue Martin Street to Howell Street, NB (link 1831)                  1831 50 |   46    45 |   45    45 |    +0
+Ayala Avenue Hermann Street to Martin Street, SB (link 1830)                 1830 15 |   16    18 |   15    16 |    -2
+Ayala Avenue Hermann Street to Martin Street, NB (link 1829)                 1829 36 |   33    33 |   33    34 |    +1
+Forest Street Colby Street / Claremont Avenue to Ayala Avenue, WB (link 2696 2696 60 |   58    58 |   58    58 |    -0
+Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (link 2697 2697 50 |   53    55 |   61    68 |   +13
+Howell Street McAuley Street to 60th Street, SB (link 2057)                  2057 0 |    -    29 |    -    34 |    +5
+Howell Street McAuley Street to 60th Street, NB (link 2056)                  2056 0 |    -    19 |    -    18 |    -1
+Howell Street 59th Street to McAuley Street, SB (link 2055)                  2055 0 |    -    38 |    -    41 |    +3
+Howell Street 59th Street to McAuley Street, NB (link 2054)                  2054 0 |    -    17 |    -    16 |    -1
+McAuley Street Ayala Avenue to Howell Street, WB (link 1930)                 1930 0 |    -    23 |    -    23 |    -0
+McAuley Street Ayala Avenue to Howell Street, EB (link 1931)                 1931 0 |    -    25 |    -    26 |    +1
+Ayala Avenue Forest Street to McAuley Street, SB (link 2801)                 2801 0 |    -    45 |    -    68 |   +23
+Ayala Avenue Forest Street to McAuley Street, NB (link 2800)                 2800 0 |    -    37 |    -    38 |    +0
+Ayala Avenue Howell Street to Forest Street, SB (link 2059)                  2059 0 |    -    30 |    -    39 |    +9
+Ayala Avenue Howell Street to Forest Street, NB (link 2058)                  2058 0 |    -    34 |    -    32 |    -2
+-- moves
+count move 2776>2591 Claremont Avenue from southwest to Colby Street toward north at Colby Street / Claremont Avenue 72 76 103
+count move 2730>2591 Forest Street from southeast to Colby Street toward north at Colby Street / Claremont Avenue 43 29 16
+count move 2605>2035 Colby Street from south to Alcatraz Avenue toward west at Colby Street / Alcatraz Avenue 78 75 78
+count move 2605>2762 Colby Street from south to Alcatraz Avenue toward east at Colby Street / Alcatraz Avenue 0 4 3
+count move 2034>2606 Alcatraz Avenue from west to Colby Street toward south at Colby Street / Alcatraz Avenue 81 46 48
+count move 2763>2606 Alcatraz Avenue from east to Colby Street toward south at Colby Street / Alcatraz Avenue 0 23 14
+count move 1856>2600 63rd Street from west to Colby Street toward south at Colby Street / 63rd Street 47 23 32
+count move 2592>2777 Colby Street from north to Claremont Avenue toward southwest (Telegraph side) at Colby Street / Claremont Aven 100 109 42
+count move 2592>2731 Colby Street from north to Forest Street (straight, southeast) at Colby Street / Claremont Avenue 67 -1 62
+count move 1925>1856 Dana Street from north to 63rd Street toward east (Colby side) at Dana Street / 63rd Street 37 0 0
+count route 2591>2605 Colby Street NB, whole street between Claremont Avenue and Alcatraz Avenue (links 2591 to 2605) 33 44 46
+count route 2606>2592 Colby Street SB, whole street between Claremont Avenue and Alcatraz Avenue (links 2606 to 2592) 46 39 13
+shares Colby Street NB from 0.47 [0.555, 0.561]
+shares Colby Street NB to 0.48 [0.461, 0.465]
+shares Colby Street NB to 0.25 [0.385, 0.391]
+shares Colby Street NB to 0.03 [0.015, 0.013]
+shares Colby Street SB from 0.43 [0.229, 0.271]
+shares Colby Street SB from 0.46 [0.128, 0.069]
+shares Colby Street SB from 0.22 [0.155, 0.172]
+shares Colby Street SB to 0.45 [0.456, 0.53]
+shares Colby Street SB to 0.34 [0.129, 0.378]
+rampShares Colby Street onto freeway 0.08 [0.145, 0.22]
+rampShares Colby Street from freeway 0.08 [0.108, 0.16]
+T Hillegass Avenue NB {'modeledFreewayTrips': [69, 68], 'modeledThrough': [74, 73], 'modeledWholeStreet': [47, 43]} 34.0
+T Colby Street NB {'modeledFreewayTrips': [103, 108], 'modeledThrough': [78, 81], 'modeledWholeStreet': [44, 46]} 33.0
+T Hillegass Avenue SB {'modeledFreewayTrips': [67, 68], 'modeledThrough': [61, 63], 'modeledWholeStreet': [33, 34]} 36.0
+T Colby Street SB {'modeledFreewayTrips': [106, 128], 'modeledThrough': [80, 81], 'modeledWholeStreet': [39, 13]} 46.0
+## pm_peak 60 20
+-- Colby and neighbors (block: count | fit56 sim56 | fit61 sim61)
+Colby Street North Street to Alcatraz Avenue, SB (link 2606)                 2606 139 |  109   105 |  114   109 |    +4
+Colby Street North Street to Alcatraz Avenue, NB (link 2605)                 2605 164 |  175   151 |  176   147 |    -4
+Colby Street 63rd Street to 63rd Street, SB (link 2602)                      2602 156 |  114   116 |  135   132 |   +17
+Colby Street 63rd Street to 63rd Street, NB (link 2601)                      2601 152 |  133   122 |  141   127 |    +6
+Colby Street 62nd Street to 63rd Street, SB (link 2600)                      2600 162 |  117   126 |  142   144 |   +19
+Colby Street 62nd Street to 63rd Street, NB (link 2599)                      2599 158 |  134   128 |  147   140 |   +12
+Colby Street 61st Street to 62nd Street, SB (link 2598)                      2598 160 |  100   104 |  122   120 |   +16
+Colby Street 61st Street to 62nd Street, NB (link 2597)                      2597 174 |  131   124 |  146   136 |   +12
+Colby Street 60th Street to 61st Street, SB (link 2596)                      2596 159 |  150   159 |  148   143 |   -16
+Colby Street 60th Street to 61st Street, NB (link 2595)                      2595 179 |  139   127 |  155   141 |   +14
+Colby Street McAuley Street to 60th Street, SB (link 2594)                   2594 170 |  148   158 |  163   146 |   -12
+Colby Street McAuley Street to 60th Street, NB (link 2593)                   2593 182 |  156   151 |  157   152 |    +1
+Colby Street Forest Street / Claremont Avenue to McAuley Street, SB (link 25 2592 162 |  134   143 |  151   120 |   -23
+Colby Street Forest Street / Claremont Avenue to McAuley Street, NB (link 25 2591 189 |  174   169 |  179   176 |    +7
+60th Street Canning Street to Telegraph Avenue, WB (link 1869)               1869 27 |   31    35 |   30    38 |    +3
+60th Street Canning Street to Telegraph Avenue, EB (link 1870)               1870 27 |   43    58 |   46    63 |    +5
+60th Street Howell Street to Canning Street, WB (link 1867)                  1867 25 |   34    36 |   34    38 |    +2
+60th Street Howell Street to Canning Street, EB (link 1868)                  1868 23 |   38    51 |   42    58 |    +7
+60th Street Colby Street to Howell Street, WB (link 1865)                    1865 14 |   19    19 |   21    23 |    +3
+60th Street Colby Street to Howell Street, EB (link 1866)                    1866 15 |   15    18 |   16    20 |    +2
+60th Street Hillegass Avenue / Claremont Avenue to Colby Street, WB (link 18 1863 15 |   15     9 |   36    22 |   +13
+60th Street Hillegass Avenue / Claremont Avenue to Colby Street, EB (link 18 1864 18 |   21    24 |   23    30 |    +6
+McAuley Street Colby Street to Ayala Avenue, WB (link 1928)                  1928 24 |   23    24 |   35    44 |   +20
+McAuley Street Colby Street to Ayala Avenue, EB (link 1929)                  1929 20 |   17    16 |   23    19 |    +3
+McAuley Street Howell Street to Canning Street, WB (link 1932)               1932 31 |   19    20 |   19    20 |    +0
+McAuley Street Howell Street to Canning Street, EB (link 1933)               1933 12 |   35    47 |   38    52 |    +6
+McAuley Street Canning Street to Telegraph Avenue, WB (link 1934)            1934 33 |   33    35 |   33    37 |    +2
+McAuley Street Canning Street to Telegraph Avenue, EB (link 1935)            1935 14 |   20    27 |   21    30 |    +3
+Ayala Avenue Martin Street to Howell Street, SB (link 1832)                  1832 44 |   49    59 |   54    65 |    +6
+Ayala Avenue Martin Street to Howell Street, NB (link 1831)                  1831 60 |   58    62 |   59    64 |    +2
+Ayala Avenue Hermann Street to Martin Street, SB (link 1830)                 1830 41 |   30    30 |   29    30 |    +0
+Ayala Avenue Hermann Street to Martin Street, NB (link 1829)                 1829 64 |   56    62 |   58    65 |    +3
+Forest Street Colby Street / Claremont Avenue to Ayala Avenue, WB (link 2696 2696 66 |   64    67 |   63    61 |    -6
+Forest Street Colby Street / Claremont Avenue to Ayala Avenue, EB (link 2697 2697 66 |   76    92 |   81   111 |   +19
+Howell Street McAuley Street to 60th Street, SB (link 2057)                  2057 16 |   31    40 |   37    49 |    +8
+Howell Street McAuley Street to 60th Street, NB (link 2056)                  2056 6 |   21    23 |   22    25 |    +2
+Howell Street 59th Street to McAuley Street, SB (link 2055)                  2055 17 |   38    50 |   44    58 |    +8
+Howell Street 59th Street to McAuley Street, NB (link 2054)                  2054 7 |   22    22 |   23    24 |    +2
+McAuley Street Ayala Avenue to Howell Street, WB (link 1930)                 1930 34 |   25    27 |   25    29 |    +2
+McAuley Street Ayala Avenue to Howell Street, EB (link 1931)                 1931 15 |   33    41 |   38    49 |    +8
+Ayala Avenue Forest Street to McAuley Street, SB (link 2801)                 2801 20 |   45    54 |   59    79 |   +25
+Ayala Avenue Forest Street to McAuley Street, NB (link 2800)                 2800 36 |   38    39 |   40    38 |    -2
+Ayala Avenue Howell Street to Forest Street, SB (link 2059)                  2059 48 |   35    37 |   34    35 |    -2
+Ayala Avenue Howell Street to Forest Street, NB (link 2058)                  2058 64 |   52    60 |   49    60 |    -0
+-- moves
+count move 2776>2591 Claremont Avenue from southwest to Colby Street toward north at Colby Street / Claremont Avenue 121 106 128
+count move 2730>2591 Forest Street from southeast to Colby Street toward north at Colby Street / Claremont Avenue 57 53 38
+count move 2605>2035 Colby Street from south to Alcatraz Avenue toward west at Colby Street / Alcatraz Avenue 131 120 118
+count move 2605>2762 Colby Street from south to Alcatraz Avenue toward east at Colby Street / Alcatraz Avenue 32 17 15
+count move 2034>2606 Alcatraz Avenue from west to Colby Street toward south at Colby Street / Alcatraz Avenue 76 43 43
+count move 2763>2606 Alcatraz Avenue from east to Colby Street toward south at Colby Street / Alcatraz Avenue 50 40 35
+count move 1856>2600 63rd Street from west to Colby Street toward south at Colby Street / 63rd Street 0 17 19
+count move 2592>2777 Colby Street from north to Claremont Avenue toward southwest (Telegraph side) at Colby Street / Claremont Aven 84 129 68
+count move 2592>2731 Colby Street from north to Forest Street (straight, southeast) at Colby Street / Claremont Avenue 59 -1 52
+count move 1925>1856 Dana Street from north to 63rd Street toward east (Colby side) at Dana Street / 63rd Street 0 1 1
+count route 2591>2605 Colby Street NB, whole street between Claremont Avenue and Alcatraz Avenue (links 2591 to 2605) 102 78 78
+count route 2606>2592 Colby Street SB, whole street between Claremont Avenue and Alcatraz Avenue (links 2606 to 2592) 39 51 29
+shares Colby Street NB from 0.47 [0.478, 0.514]
+shares Colby Street NB to 0.48 [0.495, 0.49]
+shares Colby Street NB to 0.25 [0.414, 0.429]
+shares Colby Street NB to 0.03 [0.042, 0.037]
+shares Colby Street SB from 0.43 [0.276, 0.287]
+shares Colby Street SB from 0.46 [0.219, 0.176]
+shares Colby Street SB from 0.22 [0.275, 0.239]
+shares Colby Street SB to 0.45 [0.469, 0.467]
+shares Colby Street SB to 0.34 [0.12, 0.333]
+rampShares Colby Street onto freeway 0.08 [0.134, 0.151]
+rampShares Colby Street from freeway 0.08 [0.121, 0.165]
+T Hillegass Avenue NB {'modeledFreewayTrips': [94, 93], 'modeledThrough': [105, 106], 'modeledWholeStreet': [57, 56]} 48.0
+T Colby Street NB {'modeledFreewayTrips': [130, 138], 'modeledThrough': [141, 140], 'modeledWholeStreet': [78, 78]} 102.0
+T Hillegass Avenue SB {'modeledFreewayTrips': [109, 109], 'modeledThrough': [124, 136], 'modeledWholeStreet': [75, 88]} 79.0
+T Colby Street SB {'modeledFreewayTrips': [103, 110], 'modeledThrough': [126, 118], 'modeledWholeStreet': [51, 29]} 39.0

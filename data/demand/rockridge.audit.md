@@ -8,18 +8,18 @@ Relevance of a trip: (i) touches = its route uses a link of the study area or of
 
 | Period | Type | Touches | Near | Peripheral | Total | Peripheral share |
 | --- | --- | --- | --- | --- | --- | --- |
-| am_peak | through | 1113 | 228 | 2284 | 3625 | 63% |
-| am_peak | local | 2565 | 725 | 4653 | 7943 | 59% |
-| am_peak | ramp | 2390 | 1717 | 6191 | 10299 | 60% |
-| am_peak | **all** | 6068 | 2670 | 13129 | 21867 | 60% |
+| am_peak | through | 1381 | 311 | 1897 | 3589 | 53% |
+| am_peak | local | 2312 | 449 | 3805 | 6566 | 58% |
+| am_peak | ramp | 2026 | 1635 | 6413 | 10074 | 64% |
+| am_peak | **all** | 5718 | 2395 | 12115 | 20229 | 60% |
 | midday | through | 543 | 160 | 2601 | 3304 | 79% |
 | midday | local | 2354 | 312 | 2817 | 5484 | 51% |
 | midday | ramp | 1747 | 1327 | 4209 | 7283 | 58% |
 | midday | **all** | 4644 | 1800 | 9626 | 16071 | 60% |
-| pm_peak | through | 996 | 290 | 4365 | 5652 | 77% |
-| pm_peak | local | 3524 | 837 | 4257 | 8618 | 49% |
-| pm_peak | ramp | 2629 | 2159 | 6628 | 11416 | 58% |
-| pm_peak | **all** | 7150 | 3286 | 15250 | 25686 | 59% |
+| pm_peak | through | 1170 | 232 | 3583 | 4985 | 72% |
+| pm_peak | local | 2717 | 699 | 3795 | 7211 | 53% |
+| pm_peak | ramp | 2330 | 1891 | 7126 | 11348 | 63% |
+| pm_peak | **all** | 6217 | 2822 | 14504 | 23544 | 62% |
 
 ## Cordon: modeled gate flow against what the corridors can carry
 
@@ -29,10 +29,10 @@ A side total hides single corridors: many residential gates have spare capacity 
 
 | Side | Surface gates | Inflow | Inflow capacity | Ratio | Outflow | Outflow capacity | Ratio | Gate directions over capacity | Volume above capacity | Freeway gates in / capacity | Freeway gates out / capacity |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| north | 38 | 3637 | 43524 | 0.08 | 3134 | 42687 | 0.07 | 0 | 0 | - | - |
-| east | 15 | 613 | 13392 | 0.05 | 534 | 12555 | 0.04 | 0 | 0 | 1430 / 15288 | 2115 / 10920 |
-| south | 31 | 3675 | 37665 | 0.10 | 4153 | 36828 | 0.11 | 0 | 0 | 4059 / 15288 | 3813 / 10920 |
-| west | 33 | 2945 | 30132 | 0.10 | 4068 | 28458 | 0.14 | 0 | 0 | - | - |
+| north | 38 | 3323 | 43524 | 0.08 | 2864 | 42687 | 0.07 | 0 | 0 | - | - |
+| east | 15 | 533 | 13392 | 0.04 | 521 | 12555 | 0.04 | 0 | 0 | 1429 / 15288 | 2071 / 10920 |
+| south | 31 | 3358 | 37665 | 0.09 | 4069 | 36828 | 0.11 | 0 | 0 | 4055 / 15288 | 3793 / 10920 |
+| west | 33 | 2877 | 30132 | 0.10 | 3984 | 28458 | 0.14 | 0 | 0 | - | - |
 
 ## Gates (PM peak)
 
@@ -40,120 +40,120 @@ Daily volume is the ADT used (class default, Caltrans station) or, for count-bas
 
 | Gate | Side | Street | Class | Basis | Daily volume | In (target / modeled) | In capacity | Out (target / modeled) | Out capacity | Near share (%) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 265 | west | Ashby Avenue | primary | DATA | 28000 | 1134 / 1134 | 1674 | 1386 / 1386 | 1674 | 6 |
-| 943 | north | Ward Street | secondary | DATA | 21814 | 1064 / 1137 | 2511 | 900 / 863 | 2511 | 39 |
-| 1548 | north | Tunnel Road | tertiary | DATA | 27000 | 547 / 171 | 1674 | 668 / 228 | 1674 | 42 |
-| 1717 | east | Tunnel Road | tertiary | DATA | 27000 | 547 / 138 | 837 | 668 / 217 | 837 | 44 |
-| 184 | west | Alcatraz Avenue | tertiary | DATA | 12992 | 547 / 291 | 837 | 623 / 603 | 837 | 22 |
-| 275 | south | Market Street | tertiary | DATA | 11497 | 607 / 415 | 837 | 428 / 170 | 837 | 21 |
-| 179 | west | San Pablo Avenue | primary | DATA | 20500 | 0 / 0 | 0 | 1015 / 1134 | 1674 | 11 |
-| 74 | south | San Pablo Avenue | primary | DATA | 20500 | 415 / 157 | 837 | 507 / 327 | 3348 | 21 |
-| 104 | south | San Pablo Avenue | primary | DATA | 20500 | 923 / 362 | 1674 | 0 / 0 | 0 | 27 |
-| 183 | west | San Pablo Avenue | primary | DATA | 20500 | 830 / 836 | 1674 | 0 / 0 | 0 | 20 |
-| 1756 | north | Claremont Avenue | secondary | ASSUMPTION | 9000 | 365 / 487 | 837 | 446 / 554 | 837 | 42 |
-| 288 | south | Adeline Street | secondary | ASSUMPTION | 9000 | 365 / 85 | 837 | 446 / 243 | 837 | 30 |
-| 276 | south | Martin Luther King Junior Way | secondary | ASSUMPTION | 9000 | 365 / 290 | 1674 | 446 / 499 | 1674 | 17 |
-| 763 | south | Telegraph Avenue | secondary | DATA | 8125 | 731 / 744 | 1674 | 0 / 0 | 0 | 90 |
-| 973 | south | Broadway | primary | ASSUMPTION | 14000 | 0 / 0 | 0 | 693 / 1075 | 1674 | 51 |
-| 974 | south | Broadway | primary | ASSUMPTION | 14000 | 567 / 598 | 1674 | 0 / 0 | 0 | 59 |
-| 1735 | south | Telegraph Avenue | secondary | DATA | 6097 | 0 / 0 | 0 | 549 / 560 | 837 | 81 |
-| 295 | south | 43rd Street | tertiary | DATA | 5289 | 335 / 335 | 2511 | 142 / 143 | 2511 | 11 |
-| 1655 | east | Duncan Way | tertiary | ASSUMPTION | 5000 | 203 / 160 | 837 | 248 / 97 | 837 | 65 |
-| 1644 | east | Broadway Terrace | tertiary | ASSUMPTION | 5000 | 203 / 127 | 837 | 248 / 93 | 837 | 54 |
-| 1398 | north | Claremont Boulevard | tertiary | ASSUMPTION | 5000 | 203 / 368 | 837 | 248 / 98 | 837 | 38 |
-| 1219 | north | College Avenue | tertiary | ASSUMPTION | 5000 | 203 / 246 | 837 | 248 / 143 | 837 | 23 |
-| 577 | north | Martin Luther King Junior Way | tertiary | ASSUMPTION | 5000 | 203 / 302 | 1674 | 248 / 222 | 1674 | 2 |
-| 8 | west | Powell Street | secondary | ASSUMPTION | 9000 | 0 / 0 | 0 | 446 / 188 | 1674 | 34 |
-| 953 | north | Shattuck Avenue | secondary | ASSUMPTION | 9000 | 0 / 0 | 0 | 446 / 308 | 1674 | 24 |
-| 1675 | south | Moraga Avenue | secondary | ASSUMPTION | 9000 | 182 / 102 | 837 | 223 / 103 | 837 | 41 |
-| 971 | south | Pleasant Valley Avenue | secondary | ASSUMPTION | 9000 | 182 / 330 | 2511 | 223 / 238 | 837 | 55 |
-| 970 | south | Pleasant Valley Avenue | secondary | ASSUMPTION | 9000 | 0 / 0 | 0 | 405 / 452 | 1674 | 26 |
-| 89 | west | Powell Street | secondary | ASSUMPTION | 9000 | 365 / 104 | 1674 | 0 / 0 | 0 | 37 |
-| 952 | north | Shattuck Avenue | secondary | ASSUMPTION | 9000 | 365 / 198 | 2511 | 0 / 0 | 0 | 28 |
-| 14 | west | 55th Street | residential | DATA | 3767 | 200 / 130 | 837 | 139 / 135 | 837 | 34 |
-| 1519 | south | Harbord Drive | secondary | ASSUMPTION | 9000 | 122 / 85 | 1674 | 149 / 57 | 1674 | 34 |
-| 1518 | south | Harbord Drive | tertiary | ASSUMPTION | 5000 | 101 / 58 | 1674 | 124 / 27 | 1674 | 52 |
-| 214 | north | Parker Street | tertiary | ASSUMPTION | 5000 | 68 / 37 | 3348 | 83 / 67 | 1674 | 9 |
-| 253 | north | Sacramento Street | tertiary | ASSUMPTION | 5000 | 68 / 37 | 837 | 83 / 71 | 2511 | 2 |
-| 26 | west | Doyle Street | residential | ASSUMPTION | 800 | 32 / 39 | 837 | 40 / 22 | 837 | 48 |
-| 38 | west | Stanford Avenue | residential | ASSUMPTION | 800 | 72 / 25 | 837 | 0 / 0 | 0 | 29 |
-| 40 | west | Marshall Street | residential | ASSUMPTION | 800 | 0 / 0 | 837 | 72 / 28 | 837 | 13 |
-| 44 | west | 54th Street | residential | ASSUMPTION | 800 | 32 / 12 | 837 | 40 / 22 | 837 | 28 |
-| 86 | west | 45th Street | residential | ASSUMPTION | 800 | 32 / 14 | 1674 | 40 / 24 | 1674 | 17 |
-| 106 | west | Haskell Street | residential | ASSUMPTION | 800 | 32 / 14 | 837 | 40 / 47 | 837 | 12 |
-| 111 | west | 65th Street | residential | ASSUMPTION | 800 | 32 / 17 | 837 | 40 / 37 | 837 | 9 |
-| 133 | west | 62nd Street | residential | ASSUMPTION | 800 | 32 / 19 | 837 | 40 / 46 | 837 | 13 |
-| 139 | west | 63rd Street | residential | ASSUMPTION | 800 | 32 / 10 | 837 | 40 / 37 | 837 | 17 |
+| 265 | west | Ashby Avenue | primary | DATA | 28000 | 1134 / 1147 | 1674 | 1386 / 1379 | 1674 | 5 |
+| 943 | north | Ward Street | secondary | DATA | 21814 | 1064 / 1079 | 2511 | 900 / 859 | 2511 | 47 |
+| 1548 | north | Tunnel Road | tertiary | DATA | 27000 | 547 / 161 | 1674 | 668 / 227 | 1674 | 36 |
+| 1717 | east | Tunnel Road | tertiary | DATA | 27000 | 547 / 97 | 837 | 668 / 215 | 837 | 43 |
+| 184 | west | Alcatraz Avenue | tertiary | DATA | 12992 | 547 / 289 | 837 | 623 / 590 | 837 | 20 |
+| 275 | south | Market Street | tertiary | DATA | 11497 | 607 / 414 | 837 | 428 / 169 | 837 | 18 |
+| 179 | west | San Pablo Avenue | primary | DATA | 20500 | 0 / 0 | 0 | 1015 / 1129 | 1674 | 11 |
+| 74 | south | San Pablo Avenue | primary | DATA | 20500 | 415 / 98 | 837 | 507 / 286 | 3348 | 25 |
+| 104 | south | San Pablo Avenue | primary | DATA | 20500 | 923 / 192 | 1674 | 0 / 0 | 0 | 32 |
+| 183 | west | San Pablo Avenue | primary | DATA | 20500 | 830 / 832 | 1674 | 0 / 0 | 0 | 26 |
+| 1756 | north | Claremont Avenue | secondary | ASSUMPTION | 9000 | 365 / 487 | 837 | 446 / 554 | 837 | 43 |
+| 288 | south | Adeline Street | secondary | ASSUMPTION | 9000 | 365 / 38 | 837 | 446 / 228 | 837 | 31 |
+| 276 | south | Martin Luther King Junior Way | secondary | ASSUMPTION | 9000 | 365 / 289 | 1674 | 446 / 498 | 1674 | 31 |
+| 763 | south | Telegraph Avenue | secondary | DATA | 8125 | 731 / 798 | 1674 | 0 / 0 | 0 | 89 |
+| 973 | south | Broadway | primary | ASSUMPTION | 14000 | 0 / 0 | 0 | 693 / 1031 | 1674 | 15 |
+| 974 | south | Broadway | primary | ASSUMPTION | 14000 | 567 / 598 | 1674 | 0 / 0 | 0 | 47 |
+| 1735 | south | Telegraph Avenue | secondary | DATA | 6097 | 0 / 0 | 0 | 549 / 617 | 837 | 85 |
+| 295 | south | 43rd Street | tertiary | DATA | 5289 | 335 / 323 | 2511 | 142 / 154 | 2511 | 27 |
+| 1655 | east | Duncan Way | tertiary | ASSUMPTION | 5000 | 203 / 159 | 837 | 248 / 97 | 837 | 52 |
+| 1644 | east | Broadway Terrace | tertiary | ASSUMPTION | 5000 | 203 / 126 | 837 | 248 / 93 | 837 | 52 |
+| 1398 | north | Claremont Boulevard | tertiary | ASSUMPTION | 5000 | 203 / 367 | 837 | 248 / 98 | 837 | 40 |
+| 1219 | north | College Avenue | tertiary | ASSUMPTION | 5000 | 203 / 245 | 837 | 248 / 142 | 837 | 15 |
+| 577 | north | Martin Luther King Junior Way | tertiary | ASSUMPTION | 5000 | 203 / 190 | 1674 | 248 / 117 | 1674 | 9 |
+| 8 | west | Powell Street | secondary | ASSUMPTION | 9000 | 0 / 0 | 0 | 446 / 177 | 1674 | 28 |
+| 953 | north | Shattuck Avenue | secondary | ASSUMPTION | 9000 | 0 / 0 | 0 | 446 / 234 | 1674 | 49 |
+| 1675 | south | Moraga Avenue | secondary | ASSUMPTION | 9000 | 182 / 99 | 837 | 223 / 103 | 837 | 34 |
+| 971 | south | Pleasant Valley Avenue | secondary | ASSUMPTION | 9000 | 182 / 329 | 2511 | 223 / 231 | 837 | 40 |
+| 970 | south | Pleasant Valley Avenue | secondary | ASSUMPTION | 9000 | 0 / 0 | 0 | 405 / 447 | 1674 | 11 |
+| 89 | west | Powell Street | secondary | ASSUMPTION | 9000 | 365 / 102 | 1674 | 0 / 0 | 0 | 38 |
+| 952 | north | Shattuck Avenue | secondary | ASSUMPTION | 9000 | 365 / 159 | 2511 | 0 / 0 | 0 | 8 |
+| 14 | west | 55th Street | residential | DATA | 3767 | 200 / 108 | 837 | 139 / 129 | 837 | 22 |
+| 1519 | south | Harbord Drive | secondary | ASSUMPTION | 9000 | 122 / 41 | 1674 | 149 / 57 | 1674 | 49 |
+| 1518 | south | Harbord Drive | tertiary | ASSUMPTION | 5000 | 101 / 58 | 1674 | 124 / 27 | 1674 | 68 |
+| 214 | north | Parker Street | tertiary | ASSUMPTION | 5000 | 68 / 36 | 3348 | 83 / 65 | 1674 | 17 |
+| 253 | north | Sacramento Street | tertiary | ASSUMPTION | 5000 | 68 / 36 | 837 | 83 / 62 | 2511 | 2 |
+| 26 | west | Doyle Street | residential | ASSUMPTION | 800 | 32 / 7 | 837 | 40 / 22 | 837 | 11 |
+| 38 | west | Stanford Avenue | residential | ASSUMPTION | 800 | 72 / 24 | 837 | 0 / 0 | 0 | 21 |
+| 40 | west | Marshall Street | residential | ASSUMPTION | 800 | 0 / 0 | 837 | 72 / 27 | 837 | 12 |
+| 44 | west | 54th Street | residential | ASSUMPTION | 800 | 32 / 10 | 837 | 40 / 22 | 837 | 17 |
+| 86 | west | 45th Street | residential | ASSUMPTION | 800 | 32 / 11 | 1674 | 40 / 11 | 1674 | 24 |
+| 106 | west | Haskell Street | residential | ASSUMPTION | 800 | 32 / 14 | 837 | 40 / 44 | 837 | 9 |
+| 111 | west | 65th Street | residential | ASSUMPTION | 800 | 32 / 17 | 837 | 40 / 36 | 837 | 15 |
+| 133 | west | 62nd Street | residential | ASSUMPTION | 800 | 32 / 19 | 837 | 40 / 46 | 837 | 14 |
+| 139 | west | 63rd Street | residential | ASSUMPTION | 800 | 32 / 10 | 837 | 40 / 36 | 837 | 19 |
 | 144 | west | 67th Street | residential | ASSUMPTION | 800 | 72 / 29 | 837 | 0 / 0 | 0 | 8 |
-| 150 | west | Salem Street | residential | ASSUMPTION | 800 | 32 / 21 | 837 | 40 / 27 | 837 | 5 |
-| 157 | west | 59th Street | residential | ASSUMPTION | 800 | 32 / 46 | 837 | 40 / 21 | 837 | 19 |
-| 181 | west | 66th Street | residential | ASSUMPTION | 800 | 32 / 13 | 837 | 40 / 39 | 837 | 13 |
-| 182 | west | 61st Street | residential | ASSUMPTION | 800 | 32 / 17 | 837 | 40 / 45 | 837 | 44 |
-| 219 | west | Carrison Street | residential | ASSUMPTION | 800 | 32 / 20 | 837 | 40 / 25 | 837 | 4 |
-| 223 | west | Ward Street | residential | ASSUMPTION | 800 | 32 / 16 | 837 | 40 / 29 | 837 | 2 |
+| 150 | west | Salem Street | residential | ASSUMPTION | 800 | 32 / 21 | 837 | 40 / 26 | 837 | 5 |
+| 157 | west | 59th Street | residential | ASSUMPTION | 800 | 32 / 46 | 837 | 40 / 20 | 837 | 21 |
+| 181 | west | 66th Street | residential | ASSUMPTION | 800 | 32 / 12 | 837 | 40 / 36 | 837 | 21 |
+| 182 | west | 61st Street | residential | ASSUMPTION | 800 | 32 / 17 | 837 | 40 / 45 | 837 | 62 |
+| 219 | west | Carrison Street | residential | ASSUMPTION | 800 | 32 / 19 | 837 | 40 / 23 | 837 | 4 |
+| 223 | west | Ward Street | residential | ASSUMPTION | 800 | 32 / 16 | 837 | 40 / 24 | 837 | 3 |
 | 234 | west | Derby Street | residential | ASSUMPTION | 800 | 32 / 19 | 837 | 40 / 31 | 837 | 4 |
-| 261 | west | Burnett Street | residential | ASSUMPTION | 800 | 32 / 14 | 837 | 40 / 25 | 837 | 4 |
-| 545 | north | California Street | residential | ASSUMPTION | 800 | 32 / 17 | 837 | 40 / 25 | 837 | 4 |
-| 553 | north | Milvia Street | residential | ASSUMPTION | 800 | 32 / 27 | 837 | 40 / 21 | 837 | 16 |
-| 901 | north | Fulton Street | residential | ASSUMPTION | 800 | 32 / 12 | 837 | 40 / 24 | 837 | 14 |
-| 918 | north | Dana Street | residential | ASSUMPTION | 800 | 32 / 23 | 837 | 40 / 34 | 837 | 24 |
-| 921 | north | Derby Street | residential | ASSUMPTION | 800 | 32 / 17 | 837 | 40 / 26 | 837 | 22 |
-| 928 | north | Ellsworth Street | residential | ASSUMPTION | 800 | 32 / 14 | 837 | 40 / 40 | 837 | 28 |
-| 998 | south | Whitmore Street | residential | ASSUMPTION | 800 | 32 / 22 | 1674 | 40 / 50 | 837 | 27 |
-| 1011 | south | Whitmore Place | residential | ASSUMPTION | 800 | 32 / 5 | 837 | 40 / 59 | 837 | 48 |
-| 1168 | north | Regent Street | residential | ASSUMPTION | 800 | 32 / 56 | 837 | 40 / 33 | 837 | 42 |
-| 1178 | north | Benvenue Avenue | residential | ASSUMPTION | 800 | 32 / 29 | 837 | 40 / 22 | 837 | 55 |
-| 1180 | north | Hillegass Avenue | residential | ASSUMPTION | 800 | 32 / 35 | 837 | 40 / 16 | 837 | 9 |
-| 1200 | north | Piedmont Avenue | residential | ASSUMPTION | 800 | 32 / 41 | 837 | 40 / 12 | 837 | 30 |
-| 1223 | north | Oak Knoll Terrace | residential | ASSUMPTION | 800 | 32 / 54 | 837 | 40 / 4 | 837 | 19 |
-| 1225 | north | Palm Court | residential | ASSUMPTION | 800 | 32 / 40 | 837 | 40 / 9 | 837 | 37 |
-| 1394 | north | Evergreen Lane | residential | ASSUMPTION | 800 | 32 / 41 | 837 | 40 / 39 | 837 | 51 |
-| 1447 | north | Alvarado Road | residential | ASSUMPTION | 800 | 32 / 64 | 837 | 40 / 45 | 837 | 59 |
-| 1478 | south | Hilltop Crescent | residential | ASSUMPTION | 800 | 32 / 23 | 837 | 40 / 9 | 837 | 36 |
-| 1497 | south | Maxwelton Road | residential | ASSUMPTION | 800 | 32 / 16 | 837 | 40 / 18 | 837 | 33 |
-| 1622 | north | Amito Avenue | residential | ASSUMPTION | 800 | 32 / 29 | 837 | 40 / 29 | 837 | 49 |
-| 1650 | east | Masonic Avenue | residential | ASSUMPTION | 800 | 32 / 17 | 837 | 40 / 12 | 837 | 31 |
-| 1657 | east | Aquarius Way | residential | ASSUMPTION | 800 | 32 / 13 | 837 | 40 / 10 | 837 | 77 |
-| 1660 | east | Masonic Place | residential | ASSUMPTION | 800 | 32 / 16 | 837 | 40 / 8 | 837 | 61 |
-| 1661 | east | Estates Drive | residential | ASSUMPTION | 800 | 32 / 16 | 837 | 40 / 10 | 837 | 54 |
-| 1668 | east | Glenwood Glade | residential | ASSUMPTION | 800 | 32 / 14 | 837 | 40 / 10 | 837 | 63 |
-| 1676 | east | Mountain Boulevard | residential | ASSUMPTION | 800 | 32 / 25 | 837 | 40 / 14 | 837 | 48 |
-| 1678 | east | Ruthland Road | residential | ASSUMPTION | 800 | 32 / 28 | 837 | 40 / 10 | 837 | 33 |
-| 1682 | east | Fairlane Drive | residential | ASSUMPTION | 800 | 32 / 14 | 837 | 40 / 9 | 837 | 52 |
-| 1684 | east | Pinewood Road | residential | ASSUMPTION | 800 | 32 / 8 | 837 | 40 / 18 | 837 | 50 |
-| 1685 | east | Swainland Road | residential | ASSUMPTION | 800 | 32 / 29 | 837 | 40 / 13 | 837 | 28 |
+| 261 | west | Burnett Street | residential | ASSUMPTION | 800 | 32 / 14 | 837 | 40 / 23 | 837 | 5 |
+| 545 | north | California Street | residential | ASSUMPTION | 800 | 32 / 15 | 837 | 40 / 25 | 837 | 4 |
+| 553 | north | Milvia Street | residential | ASSUMPTION | 800 | 32 / 26 | 837 | 40 / 14 | 837 | 12 |
+| 901 | north | Fulton Street | residential | ASSUMPTION | 800 | 32 / 12 | 837 | 40 / 23 | 837 | 19 |
+| 918 | north | Dana Street | residential | ASSUMPTION | 800 | 32 / 12 | 837 | 40 / 34 | 837 | 20 |
+| 921 | north | Derby Street | residential | ASSUMPTION | 800 | 32 / 6 | 837 | 40 / 11 | 837 | 42 |
+| 928 | north | Ellsworth Street | residential | ASSUMPTION | 800 | 32 / 13 | 837 | 40 / 40 | 837 | 34 |
+| 998 | south | Whitmore Street | residential | ASSUMPTION | 800 | 32 / 22 | 1674 | 40 / 49 | 837 | 7 |
+| 1011 | south | Whitmore Place | residential | ASSUMPTION | 800 | 32 / 5 | 837 | 40 / 53 | 837 | 8 |
+| 1168 | north | Regent Street | residential | ASSUMPTION | 800 | 32 / 34 | 837 | 40 / 32 | 837 | 22 |
+| 1178 | north | Benvenue Avenue | residential | ASSUMPTION | 800 | 32 / 25 | 837 | 40 / 22 | 837 | 63 |
+| 1180 | north | Hillegass Avenue | residential | ASSUMPTION | 800 | 32 / 35 | 837 | 40 / 16 | 837 | 15 |
+| 1200 | north | Piedmont Avenue | residential | ASSUMPTION | 800 | 32 / 41 | 837 | 40 / 11 | 837 | 6 |
+| 1223 | north | Oak Knoll Terrace | residential | ASSUMPTION | 800 | 32 / 54 | 837 | 40 / 4 | 837 | 40 |
+| 1225 | north | Palm Court | residential | ASSUMPTION | 800 | 32 / 40 | 837 | 40 / 9 | 837 | 10 |
+| 1394 | north | Evergreen Lane | residential | ASSUMPTION | 800 | 32 / 31 | 837 | 40 / 39 | 837 | 30 |
+| 1447 | north | Alvarado Road | residential | ASSUMPTION | 800 | 32 / 57 | 837 | 40 / 44 | 837 | 56 |
+| 1478 | south | Hilltop Crescent | residential | ASSUMPTION | 800 | 32 / 19 | 837 | 40 / 9 | 837 | 46 |
+| 1497 | south | Maxwelton Road | residential | ASSUMPTION | 800 | 32 / 9 | 837 | 40 / 18 | 837 | 37 |
+| 1622 | north | Amito Avenue | residential | ASSUMPTION | 800 | 32 / 29 | 837 | 40 / 24 | 837 | 33 |
+| 1650 | east | Masonic Avenue | residential | ASSUMPTION | 800 | 32 / 9 | 837 | 40 / 12 | 837 | 36 |
+| 1657 | east | Aquarius Way | residential | ASSUMPTION | 800 | 32 / 13 | 837 | 40 / 10 | 837 | 73 |
+| 1660 | east | Masonic Place | residential | ASSUMPTION | 800 | 32 / 16 | 837 | 40 / 8 | 837 | 56 |
+| 1661 | east | Estates Drive | residential | ASSUMPTION | 800 | 32 / 6 | 837 | 40 / 10 | 837 | 53 |
+| 1668 | east | Glenwood Glade | residential | ASSUMPTION | 800 | 32 / 6 | 837 | 40 / 8 | 837 | 56 |
+| 1676 | east | Mountain Boulevard | residential | ASSUMPTION | 800 | 32 / 25 | 837 | 40 / 13 | 837 | 43 |
+| 1678 | east | Ruthland Road | residential | ASSUMPTION | 800 | 32 / 27 | 837 | 40 / 10 | 837 | 42 |
+| 1682 | east | Fairlane Drive | residential | ASSUMPTION | 800 | 32 / 6 | 837 | 40 / 4 | 837 | 62 |
+| 1684 | east | Pinewood Road | residential | ASSUMPTION | 800 | 32 / 8 | 837 | 40 / 18 | 837 | 34 |
+| 1685 | east | Swainland Road | residential | ASSUMPTION | 800 | 32 / 27 | 837 | 40 / 10 | 837 | 26 |
 | 1697 | east | Broadway | residential | ASSUMPTION | 800 | 32 / 3 | 1674 | 40 / 7 | 837 | 66 |
-| 1702 | north | Norfolk Road | residential | ASSUMPTION | 800 | 32 / 4 | 837 | 40 / 10 | 837 | 82 |
-| 1708 | north | Westmoorland Drive | residential | ASSUMPTION | 800 | 32 / 9 | 837 | 40 / 16 | 837 | 50 |
-| 1724 | north | (unnamed) | residential | ASSUMPTION | 800 | 32 / 3 | 837 | 40 / 42 | 837 | 80 |
-| 1730 | west | Herzog Street | residential | ASSUMPTION | 800 | 32 / 42 | 837 | 40 / 33 | 837 | 4 |
-| 1760 | north | Buckingham Boulevard | residential | ASSUMPTION | 800 | 32 / 24 | 837 | 40 / 19 | 837 | 36 |
-| 1761 | east | Caldecott Lane | residential | ASSUMPTION | 800 | 32 / 3 | 837 | 40 / 7 | 837 | 91 |
-| 103 | west | Steve Dain Drive | residential | ASSUMPTION | 800 | 0 / 0 | 0 | 40 / 22 | 837 | 8 |
-| 24 | west | Boyer Street | residential | ASSUMPTION | 800 | 16 / 7 | 1674 | 20 / 9 | 1674 | 49 |
-| 25 | west | Boyer Street | residential | ASSUMPTION | 800 | 16 / 6 | 837 | 20 / 10 | 837 | 14 |
-| 243 | north | Acton Street | residential | ASSUMPTION | 800 | 16 / 8 | 2511 | 20 / 9 | 2511 | 2 |
-| 259 | north | Acton Street | residential | ASSUMPTION | 800 | 16 / 14 | 837 | 20 / 12 | 837 | 2 |
-| 262 | west | Mabel Street | residential | ASSUMPTION | 800 | 16 / 10 | 837 | 20 / 16 | 837 | 2 |
-| 263 | west | Mabel Street | residential | ASSUMPTION | 800 | 16 / 10 | 1674 | 20 / 25 | 1674 | 1 |
-| 299 | south | 42nd Street | residential | ASSUMPTION | 800 | 16 / 20 | 837 | 20 / 8 | 837 | 68 |
-| 300 | south | 42nd Street | residential | ASSUMPTION | 800 | 16 / 3 | 1674 | 20 / 9 | 1674 | 11 |
-| 1369 | north | Gravatt Drive | residential | ASSUMPTION | 800 | 16 / 34 | 837 | 20 / 21 | 837 | 34 |
-| 1370 | north | Gravatt Drive | residential | ASSUMPTION | 800 | 16 / 27 | 837 | 20 / 14 | 837 | 10 |
-| 102 | west | Steve Dain Drive | residential | ASSUMPTION | 800 | 32 / 31 | 837 | 0 / 0 | 0 | 21 |
-| 297 | south | 43rd Street | residential | ASSUMPTION | 800 | 11 / 3 | 1674 | 13 / 6 | 1674 | 13 |
-| 294 | south | 43rd Street | residential | ASSUMPTION | 800 | 11 / 4 | 837 | 13 / 12 | 837 | 31 |
-| 249 | north | Carleton Street | residential | ASSUMPTION | 800 | 11 / 10 | 837 | 13 / 8 | 837 | 1 |
-| 248 | north | Carleton Street | residential | ASSUMPTION | 800 | 11 / 3 | 2511 | 13 / 13 | 2511 | 3 |
-| 247 | north | Carleton Street | residential | ASSUMPTION | 800 | 11 / 5 | 2511 | 13 / 15 | 2511 | 0 |
-| 212 | north | Parker Street | residential | ASSUMPTION | 800 | 11 / 11 | 837 | 13 / 9 | 837 | 2 |
-| 604 | south | Shafter Avenue | residential | ASSUMPTION | 800 | 8 / 1 | 2511 | 10 / 4 | 2511 | 47 |
-| 607 | south | Webster Street | residential | ASSUMPTION | 800 | 8 / 1 | 2511 | 10 / 16 | 2511 | 83 |
-| 609 | south | 44th Street | residential | ASSUMPTION | 800 | 8 / 1 | 837 | 10 / 38 | 837 | 94 |
-| 610 | south | 44th Street | residential | ASSUMPTION | 800 | 8 / 1 | 837 | 10 / 9 | 837 | 59 |
-| 1422 | north | (unnamed) | service | ASSUMPTION | 150 | 6 / 2 | 837 | 7 / 10 | 837 | 66 |
+| 1702 | north | Norfolk Road | residential | ASSUMPTION | 800 | 32 / 4 | 837 | 40 / 4 | 837 | 65 |
+| 1708 | north | Westmoorland Drive | residential | ASSUMPTION | 800 | 32 / 3 | 837 | 40 / 15 | 837 | 29 |
+| 1724 | north | (unnamed) | residential | ASSUMPTION | 800 | 32 / 3 | 837 | 40 / 42 | 837 | 75 |
+| 1730 | west | Herzog Street | residential | ASSUMPTION | 800 | 32 / 42 | 837 | 40 / 32 | 837 | 3 |
+| 1760 | north | Buckingham Boulevard | residential | ASSUMPTION | 800 | 32 / 22 | 837 | 40 / 9 | 837 | 17 |
+| 1761 | east | Caldecott Lane | residential | ASSUMPTION | 800 | 32 / 3 | 837 | 40 / 6 | 837 | 86 |
+| 103 | west | Steve Dain Drive | residential | ASSUMPTION | 800 | 0 / 0 | 0 | 40 / 21 | 837 | 25 |
+| 24 | west | Boyer Street | residential | ASSUMPTION | 800 | 16 / 3 | 1674 | 20 / 6 | 1674 | 51 |
+| 25 | west | Boyer Street | residential | ASSUMPTION | 800 | 16 / 4 | 837 | 20 / 8 | 837 | 23 |
+| 243 | north | Acton Street | residential | ASSUMPTION | 800 | 16 / 8 | 2511 | 20 / 8 | 2511 | 2 |
+| 259 | north | Acton Street | residential | ASSUMPTION | 800 | 16 / 12 | 837 | 20 / 12 | 837 | 2 |
+| 262 | west | Mabel Street | residential | ASSUMPTION | 800 | 16 / 10 | 837 | 20 / 15 | 837 | 2 |
+| 263 | west | Mabel Street | residential | ASSUMPTION | 800 | 16 / 9 | 1674 | 20 / 23 | 1674 | 1 |
+| 299 | south | 42nd Street | residential | ASSUMPTION | 800 | 16 / 1 | 837 | 20 / 2 | 837 | 68 |
+| 300 | south | 42nd Street | residential | ASSUMPTION | 800 | 16 / 3 | 1674 | 20 / 7 | 1674 | 13 |
+| 1369 | north | Gravatt Drive | residential | ASSUMPTION | 800 | 16 / 30 | 837 | 20 / 17 | 837 | 21 |
+| 1370 | north | Gravatt Drive | residential | ASSUMPTION | 800 | 16 / 27 | 837 | 20 / 14 | 837 | 5 |
+| 102 | west | Steve Dain Drive | residential | ASSUMPTION | 800 | 32 / 27 | 837 | 0 / 0 | 0 | 6 |
+| 297 | south | 43rd Street | residential | ASSUMPTION | 800 | 11 / 3 | 1674 | 13 / 6 | 1674 | 40 |
+| 294 | south | 43rd Street | residential | ASSUMPTION | 800 | 11 / 4 | 837 | 13 / 11 | 837 | 16 |
+| 249 | north | Carleton Street | residential | ASSUMPTION | 800 | 11 / 7 | 837 | 13 / 3 | 837 | 1 |
+| 248 | north | Carleton Street | residential | ASSUMPTION | 800 | 11 / 1 | 2511 | 13 / 4 | 2511 | 10 |
+| 247 | north | Carleton Street | residential | ASSUMPTION | 800 | 11 / 4 | 2511 | 13 / 8 | 2511 | 0 |
+| 212 | north | Parker Street | residential | ASSUMPTION | 800 | 11 / 8 | 837 | 13 / 7 | 837 | 2 |
+| 604 | south | Shafter Avenue | residential | ASSUMPTION | 800 | 8 / 1 | 2511 | 10 / 4 | 2511 | 45 |
+| 607 | south | Webster Street | residential | ASSUMPTION | 800 | 8 / 1 | 2511 | 10 / 15 | 2511 | 80 |
+| 609 | south | 44th Street | residential | ASSUMPTION | 800 | 8 / 1 | 837 | 10 / 20 | 837 | 67 |
+| 610 | south | 44th Street | residential | ASSUMPTION | 800 | 8 / 1 | 837 | 10 / 9 | 837 | 6 |
+| 1422 | north | (unnamed) | service | ASSUMPTION | 150 | 6 / 2 | 837 | 7 / 10 | 837 | 55 |
 | 380 | south | (unnamed) | service | ASSUMPTION | 150 | 6 / 7 | 837 | 7 / 1 | 837 | 19 |
-| 373 | south | (unnamed) | service | ASSUMPTION | 150 | 6 / 1 | 837 | 7 / 3 | 837 | 14 |
-| 100 | south | (unnamed) | service | ASSUMPTION | 150 | 6 / 6 | 837 | 7 / 2 | 837 | 2 |
-| 88 | south | (unnamed) | service | ASSUMPTION | 150 | 6 / 2 | 837 | 7 / 16 | 837 | 2 |
+| 373 | south | (unnamed) | service | ASSUMPTION | 150 | 6 / 0 | 837 | 7 / 2 | 837 | 24 |
+| 100 | south | (unnamed) | service | ASSUMPTION | 150 | 6 / 4 | 837 | 7 / 0 | 837 | 4 |
+| 88 | south | (unnamed) | service | ASSUMPTION | 150 | 6 / 1 | 837 | 7 / 15 | 837 | 2 |
 | 87 | west | (unnamed) | service | ASSUMPTION | 150 | 6 / 0 | 837 | 7 / 4 | 837 | 15 |
