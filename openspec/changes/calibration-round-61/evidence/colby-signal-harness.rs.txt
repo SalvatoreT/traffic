@@ -1,0 +1,100 @@
+use serde_json::Value;
+use std::collections::BTreeMap;
+use traffic_sim::model::*;
+use traffic_sim::sim::Simulation;
+
+const C: u32 = 1069;
+const N: u32 = 828;
+const SW: u32 = 776;
+const NE: u32 = 1102;
+const SE: u32 = 1108;
+const W: u32 = 862;
+const DT: f64 = 0.25;
+
+fn main() {
+    let raw: Value = serde_json::from_str(&std::fs::read_to_string("public/data/rockridge.network.json").unwrap()).unwrap();
+    let keep = [C, N, SW, NE, SE, W];
+    let id: BTreeMap<u32, u32> = keep.iter().enumerate().map(|(i, &n)| (n, i as u32)).collect();
+    println!("period green mix demand | exits/cycle mean med min max | queue at end of red mean med max | delay s | unserved");
+    for (period, right, thru, left, block, sw_thru, ne_thru, sw_n, se_n, se_w, se_sw, w_se, w_ne, w_sw) in [
+        ("am_peak", 100.0, 67.0, 5.0, 163.0, 520.0, 560.0, 72.0, 43.0, 52.0, 27.0, 36.0, 11.0, 4.0),
+        ("pm_peak", 84.0, 59.0, 0.0, 162.0, 595.0, 490.0, 121.0, 57.0, 66.0, 70.0, 48.0, 14.0, 5.0),
+    ] {
+        for green in [4.0, 5.0, 6.0, 7.0, 8.0, 10.0] {
+            for (label, total, peds) in [("counted", block, 88.0), ("counted, no walkers", block, 0.0), ("saturated", 600.0, 88.0), ("saturated, rights only", 600.0, 88.0)] {
+                let (mut ex, mut qu, mut delay, mut n, mut unserved) = (Vec::new(), Vec::new(), 0.0, 0.0, 0);
+                for seed in 1..=10u64 {
+                    let mut net = raw.clone();
+                    let mut nodes: Vec<Value> = keep.iter().map(|&k| raw["nodes"][k as usize].clone()).collect();
+                    for (i, nd) in nodes.iter_mut().enumerate() {
+                        nd["id"] = (i as u32).into();
+                        if i > 0 {
+                            nd["control"] = "uncontrolled".into();
+                            nd["gate"] = true.into();
+                            nd.as_object_mut().unwrap().remove("signalTiming");
+                        } else {
+                            for t in nd["signalTiming"].as_array_mut().unwrap() {
+                                if t["periods"][0] != "midday" {
+                                    t["greens"][0]["greenS"] = green.into();
+                                }
+                            }
+                        }
+                    }
+                    let mut links: Vec<Value> = raw["links"].as_array().unwrap().iter().filter(|l| l["from"] == C || l["to"] == C).cloned().collect();
+                    let lid: BTreeMap<u64, u64> = links.iter().enumerate().map(|(i, l)| (l["id"].as_u64().unwrap(), i as u64)).collect();
+                    for l in links.iter_mut() {
+                        l["id"] = lid[&l["id"].as_u64().unwrap()].into();
+                        l["from"] = id[&(l["from"].as_u64().unwrap() as u32)].into();
+                        l["to"] = id[&(l["to"].as_u64().unwrap() as u32)].into();
+                        if let Some(r) = l["reverse"].as_u64() { l["reverse"] = lid[&r].into(); }
+                    }
+                    let col = lid[&2592] as usize;
+                    for nd in nodes.iter_mut().take(1) {
+                        for t in nd["signalTiming"].as_array_mut().unwrap() { t["greens"][0]["links"] = vec![col as u64].into(); }
+                    }
+                    net["nodes"] = nodes.into();
+                    net["links"] = links.into();
+                    net["turnBans"] = Value::Array(vec![]);
+                    let net: Network = serde_json::from_value(net).unwrap();
+                    let sum = right + thru + left;
+                    let (r, t, l) = if label.ends_with("rights only") { (total, 0.0, 0.0) } else { (total * right / sum, total * thru / sum, total * left / sum) };
+                    let g = |n: u32| id[&n];
+                    let mut fl = vec![(N, SW, r), (N, SE, t), (N, NE, l), (NE, SW, sw_thru), (NE, SE, 5.0), (SW, NE, ne_thru), (SW, N, sw_n), (SW, W, 3.0), (SE, N, se_n), (SE, W, se_w), (SE, SW, se_sw), (W, SE, w_se), (W, NE, w_ne), (W, SW, w_sw)];
+                    fl.retain(|f| f.2 > 0.0);
+                    let mut flows: Vec<Flow> = fl.iter().map(|&(o, d, v)| Flow { origin: g(o), destination: g(d), veh_per_hour: v, mode: FlowMode::Car, via: None, intent: None }).collect();
+                    if peds > 0.0 {
+                        for (o, d, v) in [(N, SE, 0.5), (SE, N, 0.5), (N, SW, 0.5), (N, NE, 0.5)] {
+                            flows.push(Flow { origin: g(o), destination: g(d), veh_per_hour: v * peds, mode: FlowMode::Pedestrian, via: None, intent: None });
+                        }
+                    }
+                    let dem = Demand { version: 1, area: "v".into(), intents: Vec::new(), ramps: Vec::new(), periods: vec![Period { id: period.into(), label: period.into(), flows }] };
+                    let cfg = Config { seed, period: period.into(), initial_load: false, ..Default::default() };
+                    let mut sim = Simulation::from_parts(net, dem, cfg).unwrap();
+                    let (mut prev, mut last_stop, mut start_ex, mut stopped) = (0u8, 0.0f32, None::<u32>, 0.0f64);
+                    let (mut d0, mut e0) = (0.0f32, 0u32);
+                    for k in 0..(4500.0 / DT) as usize {
+                        sim.step(DT);
+                        let s = sim.signals()[col];
+                        let dg = sim.diagnostics();
+                        let st = dg.link_stopped_s[col];
+                        let e = dg.stop_line_passages[col];
+                        let del = dg.link_delay_s[col];
+                        if k as f64 * DT == 900.0 { d0 = del; e0 = e; }
+                        if s == 1 && prev != 1 && k as f64 * DT >= 900.0 {
+                            if let Some(p) = start_ex { ex.push((e - p) as f64); }
+                            start_ex = Some(e);
+                            qu.push(stopped.round());
+                        }
+                        stopped = ((st - last_stop) as f64) / DT;
+                        last_stop = st;
+                        prev = s;
+                        if k == (4500.0 / DT) as usize - 1 { delay += (del - d0) as f64; n += (e - e0) as f64; unserved += dg.node_backlog[id[&N] as usize]; }
+                    }
+                }
+                let st = |v: &mut Vec<f64>| { v.sort_by(|a, b| a.partial_cmp(b).unwrap()); (v.iter().sum::<f64>() / v.len() as f64, v[v.len() / 2], v[0], v[v.len() - 1]) };
+                let (e, q) = (st(&mut ex), st(&mut qu));
+                println!("{period} {green:>4} {label:24} | {:.2} {} {} {} | {:.1} {} {} | {:.0} | {:.0}", e.0, e.1, e.2, e.3, q.0, q.1, q.3, delay / n, unserved as f64 / 10.0);
+            }
+        }
+    }
+}

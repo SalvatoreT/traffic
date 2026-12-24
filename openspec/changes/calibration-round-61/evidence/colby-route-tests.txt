@@ -1,0 +1,42 @@
+## am_peak {'56': 60, '61': 20, '61-ban': 10, '61-forest5': 10, '61-gs0': 10}
+Colby SB Alcatraz-63rd      109 | 56    83 61    88 61-ban    92 61-forest5    91 61-gs0    95
+Colby SB 62nd-63rd          171 | 56   114 61   126 61-ban   123 61-forest5   122 61-gs0   129
+Colby SB 61st-62nd          167 | 56   118 61   110 61-ban   103 61-forest5   104 61-gs0   111
+Colby SB 60th-61st          182 | 56   147 61   125 61-ban   120 61-forest5   122 61-gs0   128
+Colby SB McAuley-60th       179 | 56   155 61   134 61-ban   127 61-forest5   128 61-gs0   140
+Colby SB Claremont          163 | 56   123 61   105 61-ban   121 61-forest5   109 61-gs0   112
+McAuley WB Colby-Ayala       16 | 56    31 61    56 61-ban    34 61-forest5    47 61-gs0    54
+Ayala SB to Forest            0 | 56    45 61    68 61-ban    39 61-forest5    55 61-gs0    67
+Forest EB to Claremont       50 | 56    55 61    68 61-ban    17 61-forest5    53 61-gs0    72
+Ayala SB Martin-Howell       36 | 56    50 61    61 61-ban    84 61-forest5    57 61-gs0    57
+60th EB at Telegraph          8 | 56    28 61    33 61-ban    34 61-forest5    32 61-gs0    36
+60th EB Howell-Canning        6 | 56    28 61    32 61-ban    34 61-forest5    32 61-gs0    35
+Howell SB                     0 | 56    29 61    34 61-ban    32 61-forest5    31 61-gs0    34
+McAuley EB Ayala-Howell       0 | 56    25 61    26 61-ban    20 61-forest5    24 61-gs0    27
+delay Colby s                   | 56    24 61    59 61-ban    61 61-forest5    60 61-gs0    67
+delay Forest EB s               | 56    18 61    15 61-ban    27 61-forest5    26 61-gs0    14
+count move 2592>2777        100 | 56   109 61    42 61-ban    56 61-forest5    45 61-gs0    49
+count move 2592>2731         67 | 56     0 61    62 61-ban    64 61-forest5    64 61-gs0    63
+count route 2606>2592        46 | 56    39 61    13 61-ban    18 61-forest5    14 61-gs0    17
+stations OK (rough) of 116 {'56': 94, '61': 88, '61-ban': 86, '61-forest5': 86, '61-gs0': 89}
+## pm_peak {'56': 60, '61': 20, '61-ban': 10, '61-forest5': 10, '61-gs0': 10}
+Colby SB Alcatraz-63rd      139 | 56   105 61   109 61-ban   106 61-forest5   108 61-gs0   113
+Colby SB 62nd-63rd          162 | 56   126 61   144 61-ban   139 61-forest5   137 61-gs0   143
+Colby SB 61st-62nd          160 | 56   104 61   120 61-ban   110 61-forest5   109 61-gs0   117
+Colby SB 60th-61st          159 | 56   159 61   143 61-ban   134 61-forest5   130 61-gs0   140
+Colby SB McAuley-60th       170 | 56   158 61   146 61-ban   135 61-forest5   127 61-gs0   142
+Colby SB Claremont          162 | 56   143 61   120 61-ban   122 61-forest5   110 61-gs0   113
+McAuley WB Colby-Ayala       24 | 56    24 61    44 61-ban    32 61-forest5    34 61-gs0    45
+Ayala SB to Forest           20 | 56    54 61    79 61-ban    46 61-forest5    60 61-gs0    82
+Forest EB to Claremont       66 | 56    92 61   111 61-ban    37 61-forest5    71 61-gs0   103
+Ayala SB Martin-Howell       44 | 56    59 61    65 61-ban   100 61-forest5    80 61-gs0    76
+60th EB at Telegraph         27 | 56    58 61    63 61-ban    51 61-forest5    52 61-gs0    60
+60th EB Howell-Canning       23 | 56    51 61    58 61-ban    52 61-forest5    50 61-gs0    56
+Howell SB                    16 | 56    40 61    49 61-ban    43 61-forest5    42 61-gs0    50
+McAuley EB Ayala-Howell      15 | 56    41 61    49 61-ban    30 61-forest5    40 61-gs0    48
+delay Colby s                   | 56    25 61    49 61-ban    50 61-forest5    57 61-gs0    48
+delay Forest EB s               | 56    18 61    20 61-ban    24 61-forest5    36 61-gs0    19
+count move 2592>2777         84 | 56   129 61    68 61-ban    69 61-forest5    59 61-gs0    62
+count move 2592>2731         59 | 56     0 61    52 61-ban    52 61-forest5    51 61-gs0    51
+count route 2606>2592        39 | 56    51 61    29 61-ban    25 61-forest5    23 61-gs0    25
+stations OK (rough) of 116 {'56': 107, '61': 104, '61-ban': 107, '61-forest5': 106, '61-gs0': 104}
