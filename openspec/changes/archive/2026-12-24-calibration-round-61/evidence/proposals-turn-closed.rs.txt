@@ -1,0 +1,34 @@
+use serde_json::{json, Value};
+use std::path::Path;
+use traffic_sim::explore::{cands::{adopt, Cand}, decode::decode_scenario, report::recheck, search::{run_baseline_full, Ctx}, Params, Study};
+
+fn main() {
+    let a: Vec<String> = std::env::args().skip(1).collect();
+    let study = Study::load(Path::new(&a[0]), "rockridge").unwrap();
+    let file: Value = serde_json::from_str(&std::fs::read_to_string(&a[1]).unwrap()).unwrap();
+    let props = file["groups"][0]["proposals"].as_array().unwrap();
+    let mut p = Params::new("rockridge");
+    p.periods = ["pm_peak", "am_peak", "midday"].map(String::from).to_vec();
+    p.seeds = a[2].split(',').map(|s| s.parse().unwrap()).collect();
+    p.confirm_seeds = Vec::new();
+    p.jobs = a[3].parse().unwrap();
+    let periods: Vec<&str> = p.periods.iter().map(String::as_str).collect();
+    let mut cands: Vec<Cand> = Vec::new();
+    let mut sets = Vec::new();
+    let mut access = Vec::new();
+    for q in props {
+        let ivs = decode_scenario(&study.net, &study.topo, study.origin, q["link"].as_str().unwrap()).unwrap();
+        access.push(traffic_sim::explore::check_access_for(&study, &ivs, periods.iter().copied()).err());
+        sets.push(ivs.iter().map(|iv| adopt(&study, &mut cands, iv)).collect::<Vec<u16>>());
+    }
+    let base = run_baseline_full(&study, &p);
+    let finals = recheck(&Ctx { study: &study, p: &p, cands: &cands, base: &base }, &sets);
+    let label = |b: usize| study.idx.blocks[study.harm_blocks[b]].label.clone();
+    let out: Vec<Value> = props.iter().zip(&finals).zip(&access).map(|((q, f), acc)| json!({
+        "id": q["id"], "title": q["title"], "access": acc, "reject": f.reject, "base": f.base_vph, "scen": f.scen_vph, "pct": f.reduction_pct, "score": f.score,
+        "harm": f.harm, "harmBlock": label(f.worst), "seeds": f.pairs.seeds, "basePairs": f.pairs.base, "scenPairs": f.pairs.scen, "detourS": f.detour_s,
+        "through": { "block": label(f.through.worst), "inc": f.through.increase },
+        "periods": f.by_period.iter().map(|r| json!({ "block": label(r.worst), "base": r.block_base, "scen": r.block_scen, "sd": r.block_effect.sd, "half": r.block_effect.half, "penalty": r.penalty })).collect::<Vec<_>>(),
+    })).collect();
+    println!("{}", serde_json::to_string_pretty(&out).unwrap());
+}

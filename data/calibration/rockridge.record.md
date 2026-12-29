@@ -129,6 +129,29 @@ Not publishing rounds 59 and 60 stands. Later rounds are compared with all 60 se
 
 Evidence: `openspec/changes/archive/2026-12-24-noise-aware-keep-rule/evidence/`.
 
+## The published proposals with the Forest St shortcut closed (diagnostic, nothing adopted) (2026-12-29)
+
+Round 61 found that the model sends cars through McAuley St, Ayala Ave and Forest St to Claremont Ave southwest, a turn the volunteers counted 4 times in the AM hour. Three of the eight published packages change Forest St (p1, p2, p5), so the project lead asked whether the published figures depend on that shortcut.
+
+Test: the published network with the right turn from Forest St onto Claremont Ave closed in every period, the published demand without a new fit, and the published confirmation seeds 1101 to 1110. The closure is an ASSUMPTION for this test. A rerun of seed 1101 on the unchanged network gave all 24 published values. On today's streets the closure takes Forest St eastbound at Claremont Ave from 55 to 25 cars an hour (AM) and from 92 to 43 (PM), and moves cars to Martin St and Colby St.
+
+| Package | Through cars removed an hour, published | Turn closed | Difference (95% interval) | Largest all-car rise on one block, published | Turn closed |
+| --- | --- | --- | --- | --- | --- |
+| p1 | 392 (75.9%) | 391 (76.0%) | -2 (-15 to 12) | 214 | 210 |
+| p2 | 334 (64.7%) | 320 (62.3%) | -14 (-30 to 3) | 51 | 62 |
+| p3 | 282 (54.6%) | 289 (56.3%) | 7 (-9 to 23) | 37 | 35 |
+| p4 | 268 (51.9%) | 259 (50.3%) | -9 (-25 to 7) | 44 | 61 |
+| p5 | 167 (32.4%) | 176 (34.2%) | 8 (-9 to 26) | 23 | 22 |
+| p6 | 144 (27.9%) | 146 (28.4%) | 2 (-13 to 17) | 30 | 36 |
+| Slow Streets on Colby St and Hillegass Ave | 102 (19.7%) | 93 (18.1%) | -9 (-28 to 11) | 31 | 44 |
+| Diverters on 62nd St | 82 (15.8%) | 81 (15.7%) | -1 (-18 to 16) | 82 | 84 |
+
+The order by through cars removed stays the same, and each package still removes more than the next one beyond the seed noise. No difference is resolved. The through cars of today's streets do not change either (517 to 514 an hour). The largest rise of p4 moves from McAuley St to Martin St.
+
+Limits: the search was not repeated, so a different package could do better with the turn closed, and the demand was not fitted again.
+
+Evidence: `openspec/changes/archive/2026-12-24-calibration-round-61/evidence/proposals-turn-closed.*`.
+
 ## Sixty-first round: the Colby St to Forest St movement in the fit, without the Colby St ramp shares (fails the keep rule, not adopted) (2026-12-24)
 
 Round 56 carries 65 to 78% of the cars counted on Colby St southbound between 61st St and 63rd St. The project lead asked for the cause and then for one round with both fixes found (change calibration-round-61). The simulator stayed at fingerprint 3142ff3a8f8d129d7e2735334196b44f and the network at cd22055649274c65.

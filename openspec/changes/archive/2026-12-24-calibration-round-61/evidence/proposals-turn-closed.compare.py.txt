@@ -1,0 +1,33 @@
+import json, sys, statistics as st
+T={9:2.262}
+P=('pm_peak','am_peak','midday')
+pub=json.load(open('target/forest/live/rockridge.proposals.json'))['groups'][0]['proposals']
+new=json.load(open(sys.argv[1]))
+def ci(d): m=st.mean(d); h=T[len(d)-1]*st.stdev(d)/len(d)**.5; return m,m-h,m+h
+def seedmeans(per): return [st.mean(x) for x in zip(*per)]
+rows=[]
+for p,n in zip(pub,new):
+    assert p['id']==n['id'] and p['evidence']['seeds']==n['seeds']
+    e=p['evidence']; b0=seedmeans([e['baselineVehPerHour'][k] for k in P]); s0=seedmeans([e['scenarioVehPerHour'][k] for k in P])
+    b1=seedmeans(n['basePairs']); s1=seedmeans(n['scenPairs'])
+    d0=[s-b for s,b in zip(s0,b0)]; d1=[s-b for s,b in zip(s1,b1)]
+    rows.append((p,n,d0,d1,b0,b1,s0,s1))
+p,n,d0,d1,b0,b1,s0,s1=rows[0]
+print('today, through cars/h: published %.1f, turn closed %.1f, change %+.1f (%.1f to %.1f)'%(st.mean(b0),st.mean(b1),*ci([y-x for x,y in zip(b0,b1)])))
+for k,(x,y) in zip(P,((rows[0][0]['evidence']['baselineVehPerHour'][k],rows[0][1]['basePairs'][i]) for i,k in enumerate(P))): print('   ',k,'%.0f -> %.0f'%(st.mean(x),st.mean(y)))
+print()
+print('| Package | Removed, published | Removed, turn closed | Difference (95%) | Pct published | Pct closed | Largest all-car rise published | closed | rejected/access |')
+for p,n,d0,d1,b0,b1,s0,s1 in rows:
+    w0=max(((k,p['byPeriod'][k]['allTraffic']['largestIncrease']) for k in P),key=lambda x:x[1]['increaseVehPerHour'])
+    w1=max(zip(P,n['periods']),key=lambda x:x[1]['scen']-x[1]['base'])
+    m,lo,hi=ci([-(y-x) for x,y in zip(d0,d1)])
+    sh=lambda b:b.replace(' Avenue','').replace(' Street','')
+    print(f"| {p['id']} | {-st.mean(d0):.1f} | {-st.mean(d1):.1f} | {m:+.1f} ({lo:+.1f} to {hi:+.1f}) | {-100*st.mean(d0)/st.mean(b0):.1f} | {-100*st.mean(d1)/st.mean(b1):.1f} | {w0[1]['increaseVehPerHour']:+.0f} {w0[0][:2]} {sh(w0[1]['block'])} | {w1[1]['scen']-w1[1]['base']:+.0f} (half {w1[1]['half'] or 0:.0f}) {w1[0][:2]} {sh(w1[1]['block'])} | {n['reject']} {n['access']} |")
+print()
+o=lambda i:[r[0]['id'] for r in sorted(rows,key=lambda r:st.mean(r[i]))]
+print('order published  ',o(2)); print('order turn closed',o(3))
+print('neighbor gaps, turn closed (removed more by, 95%):')
+r=sorted(rows,key=lambda r:st.mean(r[3]))
+for a,b in zip(r,r[1:]):
+    for lab,i in (('published',2),('closed',3)):
+        m,lo,hi=ci([y-x for x,y in zip(a[i],b[i])]); print(f"  {a[0]['id']} over {b[0]['id']} {lab}: {m:.1f} ({lo:.1f} to {hi:.1f})")

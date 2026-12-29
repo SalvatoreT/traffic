@@ -1,0 +1,32 @@
+today, through cars/h: published 516.6, turn closed 513.9, change -2.7 (-15.9 to 10.5)
+    pm_peak 727 -> 723
+    am_peak 425 -> 421
+    midday 397 -> 398
+
+| Package | Removed, published | Removed, turn closed | Difference (95%) | Pct published | Pct closed | Largest all-car rise published | closed | rejected/access |
+| p1 | 392.2 | 390.5 | -1.6 (-15.1 to +11.9) | 75.9 | 76.0 | +214 pm 60th between Claremont / Hillegass and Colby | +210 (half 17) pm 60th between Claremont / Hillegass and Colby | None None |
+| p2 | 334.0 | 320.2 | -13.8 (-30.3 to +2.7) | 64.7 | 62.3 | +51 pm 62nd between Claremont / College / +1 and Hillegass | +62 (half 19) pm 62nd between Claremont / College / +1 and Hillegass | None None |
+| p3 | 282.3 | 289.3 | +7.0 (-8.6 to +22.6) | 54.6 | 56.3 | +37 pm 60th between Howell and Canning | +35 (half 6) pm 61st between Colby and Canning | None None |
+| p4 | 268.0 | 258.7 | -9.3 (-25.4 to +6.7) | 51.9 | 50.3 | +44 pm McAuley between Ayala and Howell | +61 (half 23) pm Martin between Claremont and Ayala | None None |
+| p5 | 167.4 | 175.6 | +8.1 (-9.3 to +25.6) | 32.4 | 34.2 | +23 pm 63rd between College and Hillegass | +22 (half 9) pm 63rd between College and Hillegass | None None |
+| p6 | 144.2 | 146.1 | +1.9 (-13.4 to +17.2) | 27.9 | 28.4 | +30 pm Martin between Claremont and Ayala | +36 (half 19) pm Martin between Claremont and Ayala | None None |
+| earlier-62nd-diverters | 81.7 | 80.5 | -1.2 (-18.3 to +15.8) | 15.8 | 15.7 | +82 pm 62nd between Claremont / College / +1 and Hillegass | +84 (half 16) pm 62nd between Claremont / College / +1 and Hillegass | None None |
+| colby-hillegass-slow-streets | 101.8 | 93.1 | -8.7 (-28.1 to +10.7) | 19.7 | 18.1 | +31 pm Martin between Claremont and Ayala | +44 (half 18) pm Martin between Claremont and Ayala | None None |
+
+order published   ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'colby-hillegass-slow-streets', 'earlier-62nd-diverters']
+order turn closed ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'colby-hillegass-slow-streets', 'earlier-62nd-diverters']
+neighbor gaps, turn closed (removed more by, 95%):
+  p1 over p2 published: 58.2 (48.5 to 67.8)
+  p1 over p2 closed: 70.4 (53.4 to 87.3)
+  p2 over p3 published: 51.7 (36.6 to 66.9)
+  p2 over p3 closed: 30.9 (13.2 to 48.6)
+  p3 over p4 published: 14.3 (2.6 to 25.9)
+  p3 over p4 closed: 30.6 (20.2 to 41.0)
+  p4 over p5 published: 100.6 (89.6 to 111.5)
+  p4 over p5 closed: 83.1 (75.0 to 91.2)
+  p5 over p6 published: 23.2 (12.0 to 34.5)
+  p5 over p6 closed: 29.5 (17.5 to 41.5)
+  p6 over colby-hillegass-slow-streets published: 42.4 (31.0 to 53.7)
+  p6 over colby-hillegass-slow-streets closed: 52.9 (39.3 to 66.5)
+  colby-hillegass-slow-streets over earlier-62nd-diverters published: 20.1 (4.1 to 36.1)
+  colby-hillegass-slow-streets over earlier-62nd-diverters closed: 12.7 (1.0 to 24.4)

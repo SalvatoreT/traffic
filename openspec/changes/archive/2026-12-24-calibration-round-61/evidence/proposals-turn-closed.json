@@ -1,0 +1,1050 @@
+[
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": 16.586771912718515,
+    "harm": 191.9587895710234,
+    "harmBlock": "60th Street between Claremont Avenue / Hillegass Avenue and Colby Street",
+    "id": "p1",
+    "pct": 75.99896211728075,
+    "periods": [
+      {
+        "base": 37.1,
+        "block": "60th Street between Claremont Avenue / Hillegass Avenue and Colby Street",
+        "half": 17.02788434186702,
+        "penalty": 191.9587895710234,
+        "scen": 247.4,
+        "sd": 23.804994807346162
+      },
+      {
+        "base": 23.8,
+        "block": "60th Street between Claremont Avenue / Hillegass Avenue and Colby Street",
+        "half": 16.25232964100839,
+        "penalty": 158.29999999999998,
+        "scen": 192.1,
+        "sd": 22.720768766336523
+      },
+      {
+        "base": 32.5,
+        "block": "60th Street between Claremont Avenue / Hillegass Avenue and Colby Street",
+        "half": 8.356823884706438,
+        "penalty": 62.400000000000006,
+        "scen": 104.9,
+        "sd": 11.682845924212511
+      }
+    ],
+    "reject": null,
+    "scen": 123.33333333333333,
+    "scenPairs": [
+      [
+        177.0,
+        243.0,
+        199.0,
+        241.0,
+        190.0,
+        174.0,
+        166.0,
+        213.0,
+        220.0,
+        140.0
+      ],
+      [
+        102.0,
+        79.0,
+        72.0,
+        76.0,
+        74.0,
+        105.0,
+        88.0,
+        66.0,
+        116.0,
+        88.0
+      ],
+      [
+        101.0,
+        93.0,
+        86.0,
+        93.0,
+        88.0,
+        88.0,
+        79.0,
+        87.0,
+        83.0,
+        73.0
+      ]
+    ],
+    "score": -19.980432668230947,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "Dana Street between 63rd Street and North Street",
+      "inc": 37.86666666666667
+    },
+    "title": "Six filters on 63rd, Colby, Hillegass and 4 other streets"
+  },
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": 11.387326505845405,
+    "harm": 38.300000000000004,
+    "harmBlock": "61st Street between Hillegass Avenue and Colby Street",
+    "id": "p2",
+    "pct": 62.30539699014011,
+    "periods": [
+      {
+        "base": 102.6,
+        "block": "62nd Street between Claremont Avenue / College Avenue / +1 and Hillegass Avenue",
+        "half": 19.144028818407058,
+        "penalty": 38.20940454419183,
+        "scen": 165.1,
+        "sd": 26.76336633866857
+      },
+      {
+        "base": 21.9,
+        "block": "61st Street between Hillegass Avenue and Colby Street",
+        "half": 6.96828182265901,
+        "penalty": 38.300000000000004,
+        "scen": 70.2,
+        "sd": 9.741663102366042
+      },
+      {
+        "base": 71.0,
+        "block": "62nd Street between Claremont Avenue / College Avenue / +1 and Hillegass Avenue",
+        "half": 5.037713195488603,
+        "penalty": 27.101592940315193,
+        "scen": 112.4,
+        "sd": 7.042726744663603
+      }
+    ],
+    "reject": null,
+    "scen": 193.70000000000002,
+    "scenPairs": [
+      [
+        311.0,
+        371.0,
+        349.0,
+        355.0,
+        229.0,
+        307.0,
+        301.0,
+        289.0,
+        520.0,
+        248.0
+      ],
+      [
+        134.0,
+        121.0,
+        109.0,
+        135.0,
+        128.0,
+        144.0,
+        120.0,
+        107.0,
+        161.0,
+        105.0
+      ],
+      [
+        142.0,
+        116.0,
+        113.0,
+        117.0,
+        143.0,
+        127.0,
+        122.0,
+        140.0,
+        140.0,
+        107.0
+      ]
+    ],
+    "score": 43.155396990140105,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "McAuley Street between Colby Street and Ayala Avenue",
+      "inc": 26.366666666666667
+    },
+    "title": "No turns from Alcatraz Avenue and Claremont Avenue onto side streets (5 turns), plus five other changes"
+  },
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": 2.570967295540651,
+    "harm": 13.612133855948361,
+    "harmBlock": "61st Street between Colby Street and Canning Street",
+    "id": "p3",
+    "pct": 56.292163985469635,
+    "periods": [
+      {
+        "base": 77.7,
+        "block": "61st Street between Colby Street and Canning Street",
+        "half": 6.310218747396957,
+        "penalty": 13.612133855948361,
+        "scen": 113.1,
+        "sd": 8.821690440172011
+      },
+      {
+        "base": 67.7,
+        "block": "61st Street between Colby Street and Canning Street",
+        "half": 2.776522458039913,
+        "penalty": 13.315859793489008,
+        "scen": 101.5,
+        "sd": 3.8815804341359037
+      },
+      {
+        "base": 32.6,
+        "block": "61st Street between Colby Street and Canning Street",
+        "half": 3.2351784433010797,
+        "penalty": 12.600000000000009,
+        "scen": 55.3,
+        "sd": 4.522781838156198
+      }
+    ],
+    "reject": null,
+    "scen": 224.6,
+    "scenPairs": [
+      [
+        398.0,
+        344.0,
+        361.0,
+        390.0,
+        322.0,
+        339.0,
+        354.0,
+        338.0,
+        374.0,
+        283.0
+      ],
+      [
+        197.0,
+        167.0,
+        160.0,
+        177.0,
+        185.0,
+        176.0,
+        183.0,
+        175.0,
+        215.0,
+        170.0
+      ],
+      [
+        142.0,
+        138.0,
+        144.0,
+        152.0,
+        170.0,
+        147.0,
+        134.0,
+        128.0,
+        142.0,
+        133.0
+      ]
+    ],
+    "score": 49.486097057495456,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "60th Street between Howell Street and Canning Street",
+      "inc": 18.066666666666666
+    },
+    "title": "Four filters on 62nd, Colby, 63rd and 2 other streets, plus two other changes"
+  },
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": 2.0676924716493064,
+    "harm": 27.08300698834072,
+    "harmBlock": "Martin Street between Ayala Avenue and 58th Street / Hermann Street",
+    "id": "p4",
+    "pct": 50.33731188375715,
+    "periods": [
+      {
+        "base": 305.8,
+        "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+        "half": 23.357454789424295,
+        "penalty": 27.08300698834072,
+        "scen": 367.2,
+        "sd": 32.65373893854525
+      },
+      {
+        "base": 67.7,
+        "block": "61st Street between Colby Street and Canning Street",
+        "half": 3.5852680178753715,
+        "penalty": 9.215859793489013,
+        "scen": 97.4,
+        "sd": 5.012207320355197
+      },
+      {
+        "base": 129.5,
+        "block": "58th Street between Hermann Street / Martin Street and Canning Street",
+        "half": 3.341504786768979,
+        "penalty": 10.400000000000006,
+        "scen": 158.1,
+        "sd": 4.671426144361294
+      }
+    ],
+    "reject": null,
+    "scen": 255.19999999999996,
+    "scenPairs": [
+      [
+        391.0,
+        413.0,
+        447.0,
+        396.0,
+        388.0,
+        378.0,
+        381.0,
+        420.0,
+        495.0,
+        313.0
+      ],
+      [
+        204.0,
+        188.0,
+        181.0,
+        185.0,
+        208.0,
+        206.0,
+        207.0,
+        184.0,
+        217.0,
+        176.0
+      ],
+      [
+        156.0,
+        174.0,
+        165.0,
+        172.0,
+        198.0,
+        179.0,
+        161.0,
+        150.0,
+        165.0,
+        158.0
+      ]
+    ],
+    "score": 36.795808389586796,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "58th Street between Hermann Street / Martin Street and Canning Street",
+      "inc": 36.46666666666666
+    },
+    "title": "Four filters on 62nd, Colby, 63rd and 2 other streets, plus one other change"
+  },
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": 0.40172387789106445,
+    "harm": 10.499999999999996,
+    "harmBlock": "60th Street between Claremont Avenue / Hillegass Avenue and Colby Street",
+    "id": "p5",
+    "pct": 34.165801764400626,
+    "periods": [
+      {
+        "base": 58.7,
+        "block": "63rd Street between College Avenue and Hillegass Avenue",
+        "half": 8.697186545084566,
+        "penalty": 5.4431565299333435,
+        "scen": 80.2,
+        "sd": 12.158673173226319
+      },
+      {
+        "base": 23.8,
+        "block": "60th Street between Claremont Avenue / Hillegass Avenue and Colby Street",
+        "half": 3.6822692188377535,
+        "penalty": 10.499999999999996,
+        "scen": 44.3,
+        "sd": 5.1478150704935
+      },
+      {
+        "base": 39.8,
+        "block": "63rd Street between College Avenue and Hillegass Avenue",
+        "half": 2.9434985714282247,
+        "penalty": 4.613139160291913,
+        "scen": 55.4,
+        "sd": 4.115013163202924
+      }
+    ],
+    "reject": null,
+    "scen": 338.3,
+    "scenPairs": [
+      [
+        451.0,
+        558.0,
+        536.0,
+        541.0,
+        482.0,
+        444.0,
+        501.0,
+        499.0,
+        520.0,
+        439.0
+      ],
+      [
+        281.0,
+        265.0,
+        261.0,
+        254.0,
+        277.0,
+        287.0,
+        255.0,
+        270.0,
+        294.0,
+        262.0
+      ],
+      [
+        246.0,
+        238.0,
+        230.0,
+        236.0,
+        280.0,
+        267.0,
+        251.0,
+        238.0,
+        243.0,
+        243.0
+      ]
+    ],
+    "score": 28.915801764400626,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "63rd Street between College Avenue and Hillegass Avenue",
+      "inc": 17.700000000000003
+    },
+    "title": "Five Slow Streets on Colby, Hillegass, Martin and 2 other streets, plus one other change"
+  },
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": -0.6753860701847445,
+    "harm": 12.0,
+    "harmBlock": "61st Street between Hillegass Avenue and Colby Street",
+    "id": "p6",
+    "pct": 28.42501297353399,
+    "periods": [
+      {
+        "base": 305.8,
+        "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+        "half": 18.732158454379995,
+        "penalty": 6.600000000000001,
+        "scen": 342.1,
+        "sd": 26.18757126747131
+      },
+      {
+        "base": 21.9,
+        "block": "61st Street between Hillegass Avenue and Colby Street",
+        "half": 3.3038624668711614,
+        "penalty": 12.0,
+        "scen": 43.9,
+        "sd": 4.618802153517006
+      },
+      {
+        "base": 192.2,
+        "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+        "half": 9.242268606786972,
+        "penalty": 0.0,
+        "scen": 205.7,
+        "sd": 12.920698295542872
+      }
+    ],
+    "reject": null,
+    "scen": 367.8,
+    "scenPairs": [
+      [
+        508.0,
+        584.0,
+        559.0,
+        526.0,
+        460.0,
+        476.0,
+        498.0,
+        527.0,
+        617.0,
+        448.0
+      ],
+      [
+        325.0,
+        310.0,
+        297.0,
+        283.0,
+        291.0,
+        326.0,
+        301.0,
+        314.0,
+        326.0,
+        282.0
+      ],
+      [
+        301.0,
+        269.0,
+        247.0,
+        257.0,
+        304.0,
+        292.0,
+        269.0,
+        271.0,
+        292.0,
+        274.0
+      ]
+    ],
+    "score": 22.42501297353399,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+      "inc": 18.43333333333334
+    },
+    "title": "Filter on Hillegass, plus one other change"
+  },
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": 0.816049521116585,
+    "harm": 57.900000000000006,
+    "harmBlock": "62nd Street between Hillegass Avenue and Colby Street",
+    "id": "earlier-62nd-diverters",
+    "pct": 15.659055526725474,
+    "periods": [
+      {
+        "base": 102.6,
+        "block": "62nd Street between Claremont Avenue / College Avenue / +1 and Hillegass Avenue",
+        "half": 15.805250089764474,
+        "penalty": 44.14247596472879,
+        "scen": 186.6,
+        "sd": 22.095751225568733
+      },
+      {
+        "base": 17.3,
+        "block": "62nd Street between Hillegass Avenue and Colby Street",
+        "half": 6.401899596213611,
+        "penalty": 57.900000000000006,
+        "scen": 85.2,
+        "sd": 8.949860334105779
+      },
+      {
+        "base": 73.0,
+        "block": "63rd Street between Dana Street and Canning Street",
+        "half": 6.31247070805085,
+        "penalty": 15.773023228446501,
+        "scen": 105.9,
+        "sd": 8.824838682818955
+      }
+    ],
+    "reject": null,
+    "scen": 433.40000000000003,
+    "scenPairs": [
+      [
+        582.0,
+        729.0,
+        596.0,
+        698.0,
+        602.0,
+        580.0,
+        643.0,
+        656.0,
+        689.0,
+        536.0
+      ],
+      [
+        353.0,
+        344.0,
+        324.0,
+        340.0,
+        338.0,
+        355.0,
+        342.0,
+        310.0,
+        353.0,
+        332.0
+      ],
+      [
+        340.0,
+        309.0,
+        307.0,
+        312.0,
+        414.0,
+        322.0,
+        328.0,
+        319.0,
+        327.0,
+        322.0
+      ]
+    ],
+    "score": -13.290944473274529,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "62nd Street between Claremont Avenue / College Avenue / +1 and Hillegass Avenue",
+      "inc": 36.53333333333333
+    },
+    "title": "Diagonal diverters on 62nd Street at Hillegass and Colby"
+  },
+  {
+    "access": null,
+    "base": 513.8666666666667,
+    "basePairs": [
+      [
+        723.0,
+        846.0,
+        707.0,
+        739.0,
+        678.0,
+        616.0,
+        754.0,
+        752.0,
+        782.0,
+        633.0
+      ],
+      [
+        417.0,
+        416.0,
+        392.0,
+        423.0,
+        430.0,
+        423.0,
+        426.0,
+        406.0,
+        471.0,
+        403.0
+      ],
+      [
+        408.0,
+        392.0,
+        372.0,
+        375.0,
+        445.0,
+        415.0,
+        409.0,
+        394.0,
+        382.0,
+        387.0
+      ]
+    ],
+    "detourS": 0.5329942526550124,
+    "harm": 3.3000000000000007,
+    "harmBlock": "60th Street between Claremont Avenue / Hillegass Avenue and Colby Street",
+    "id": "colby-hillegass-slow-streets",
+    "pct": 18.1240269849507,
+    "periods": [
+      {
+        "base": 305.8,
+        "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+        "half": 18.119390299896956,
+        "penalty": 0.0,
+        "scen": 349.7,
+        "sd": 25.33092093777002
+      },
+      {
+        "base": 241.7,
+        "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+        "half": 6.415649491672686,
+        "penalty": 3.3000000000000007,
+        "scen": 256.7,
+        "sd": 8.96908269804914
+      },
+      {
+        "base": 192.2,
+        "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+        "half": 9.800839931352822,
+        "penalty": 0.0,
+        "scen": 203.4,
+        "sd": 13.701581417242803
+      }
+    ],
+    "reject": null,
+    "scen": 420.73333333333335,
+    "scenPairs": [
+      [
+        555.0,
+        698.0,
+        663.0,
+        703.0,
+        579.0,
+        537.0,
+        653.0,
+        683.0,
+        708.0,
+        522.0
+      ],
+      [
+        332.0,
+        330.0,
+        330.0,
+        321.0,
+        335.0,
+        330.0,
+        307.0,
+        300.0,
+        351.0,
+        309.0
+      ],
+      [
+        306.0,
+        289.0,
+        290.0,
+        293.0,
+        344.0,
+        315.0,
+        306.0,
+        313.0,
+        321.0,
+        299.0
+      ]
+    ],
+    "score": 16.474026984950697,
+    "seeds": [
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109,
+      1110
+    ],
+    "through": {
+      "block": "Martin Street between Claremont Avenue and Ayala Avenue",
+      "inc": 18.6
+    },
+    "title": "Slow Streets on Colby Street and Hillegass Avenue"
+  }
+]
