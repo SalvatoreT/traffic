@@ -1,0 +1,31 @@
+import json,glob,re,statistics as st
+A='target/assess-seeds/'
+def load(ds,p): return [json.load(open(f)) for d in ds for f in glob.glob(f'{A}{d}/rockridge-{p}-s1-seed*.json')]
+S={x['id']:x for x in json.load(open('data/demand/rockridge.stations.json'))['stations']}
+S0={x['id']:x for x in json.load(open('target/r61/base/rockridge.stations.json'))['stations']}
+print('stations only in 56:',[ (k,x['label'][:90],x['target']) for k,x in S0.items() if k not in S]); print('only in 62:',[k for k in S if k not in S0])
+g=lambda m,c:(2*(m-c)**2/(m+c))**.5 if m+c else 0
+for p in ('am_peak','pm_peak'):
+    B=load(['60r57-base','60r57-base-b','60r56-c'],p); C=load(['60r62-cand'],p); print('##',p,len(B),len(C))
+    def f(R,i,x):
+        if i.startswith('count block') and x['links']: return [sum(r['linkFlowVehPerHour'][l] for l in x['links']) for r in R]
+        return [next((q['vehPerHour'] for q in r['features'] if q['id']==i),0) for r in R]
+    rows=[]
+    for i,x in S.items():
+        c=x['target'].get(p)
+        if c is None or x['kind']=='gate': continue
+        b,q=f(B,i,x),f(C,i,x); mb,mq=st.mean(b),st.mean(q)
+        if mb==0 and mq==0: continue
+        se=(st.variance(b)/len(b)+st.variance(q)/len(q))**.5
+        rows.append((x['label'][:80],i,c,mb,mq,se,x.get('held',False)))
+    print('Colby/Forest rows'); 
+    for r in rows:
+        if re.search('Colby|Forest',r[0]): print(f"  {r[0]:80s} {r[1][:40]:40s} count {r[2]:4.0f} 56 {r[3]:5.0f} (GEH {g(r[3],r[2]):.1f}) 62 {r[4]:5.0f} (GEH {g(r[4],r[2]):.1f}) d {r[4]-r[3]:+.0f} +-{1.96*r[5]:.0f} {'held' if r[6] else ''}")
+    print('largest z');
+    for r in sorted(rows,key=lambda r:-abs((r[4]-r[3])/(r[5] or 1)))[:14]: print(f"  {r[0]:80s} count {r[2]:4.0f} 56 {r[3]:6.0f} 62 {r[4]:6.0f} z {(r[4]-r[3])/r[5]:+.1f}  GEH {g(r[3],r[2]):.1f}->{g(r[4],r[2]):.1f}")
+    for key in ('shares','rampShares'):
+        for i,x in enumerate(B[0][key]):
+            nm=x.get('block') or x['via']
+            if 'Colby' in nm or 'freeway' in str(x.get('via')): print('  ',key,nm,x.get('side',x.get('direction')),x.get('via') if key=='shares' else '',x['observed'],[round(st.mean(r[key][i]['modelled'] or 0 for r in R),3) for R in (B,C)])
+    for i,x in enumerate(C[0]['throughCheck']):
+        print('  T',x['block'],{k:[round(st.mean(r['throughCheck'][i][k] or 0 for r in R)) for R in (B,C)] for k in ('modeledThrough','modeledWholeStreet')},x['observedWholeStreet'])
