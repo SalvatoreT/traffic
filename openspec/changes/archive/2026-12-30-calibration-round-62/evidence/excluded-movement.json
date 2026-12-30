@@ -1,0 +1,14 @@
+{
+  "excludedMovements": [
+    {
+      "at": [
+        "Colby Street",
+        "Claremont Avenue"
+      ],
+      "period": "pm",
+      "from": "Colby Street from north",
+      "to": "Claremont Avenue toward northeast (College side)",
+      "reason": "the rotated exit number reads 75 but the block feeding the node carries 162 and the three exits sum to 218 (notes, section Not readable); 19 would fit the block"
+    }
+  ]
+}

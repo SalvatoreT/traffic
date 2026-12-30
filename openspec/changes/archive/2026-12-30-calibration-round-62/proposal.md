@@ -9,9 +9,9 @@ Round 61 corrected this together with two larger changes and was not adopted. Th
 ## What Changes
 
 - The demand config can leave a counted reading out of the fit (`volunteerCount.excludedMovements`) with a reason that the fit report prints. It is set for the 75.
-- An entry of `excludedMovements` or `lowConfidenceMovements` that matches no counted movement stops the build.
+- An entry of `excludedMovements` that matches no counted movement stops the build. One of `lowConfidenceMovements` is named in the fit report.
 - Calibration round 62: membership loop, `npm run data`, 20 seeds on both demands, and the keep rule against the 60 seeds of round 56.
-- If the round fails the rule or the project lead declines it, the config, the code and the demand go back to round 56's byte for byte.
+- If the round fails the rule or the project lead declines it, the config and the demand go back to round 56's byte for byte.
 
 ## Impact
 

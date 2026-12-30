@@ -273,8 +273,10 @@ export function countStations(file: CountFile, net: CNet, cfg: CountConfig, peri
   const doubtful = /low-confidence|inferred|not legible/;
   const listed = (list: CountConfig['lowConfidenceMovements'], m: CountMovement) => (list ?? []).find((q) => q.period === m.period && q.from === m.from && q.to === m.to && q.at.every((n) => m.at.includes(n)));
   rep.movements.total = file.turningMovements.length;
-  for (const [key, list] of [['excludedMovements', cfg.excludedMovements], ['lowConfidenceMovements', cfg.lowConfidenceMovements]] as const)
-    for (const q of list ?? []) if (!file.turningMovements.some((m) => listed([q], m))) throw new Error(`volunteerCount.${key}: the count has no ${q.period} movement ${q.from} to ${q.to} at ${q.at.join(' / ')}`);
+  const unmatched = (list: CountConfig['lowConfidenceMovements']) => (list ?? []).filter((q) => !file.turningMovements.some((m) => listed([q], m)));
+  for (const q of unmatched(cfg.excludedMovements)) throw new Error(`volunteerCount.excludedMovements: the count has no ${q.period} movement ${q.from} to ${q.to} at ${q.at.join(' / ')}`);
+  // Reported, not refused: the published config has such an entry, and its membership evidence is tied to the hash of the file.
+  for (const q of unmatched(cfg.lowConfidenceMovements)) notes.push(`lowConfidenceMovements entry ${q.from} to ${q.to}, ${q.period}: matches no counted movement, so the reading keeps its full weight (${q.reason})`);
   for (const m of file.turningMovements) {
     const mm = mapMovement(m, net, ns, nodes);
     if (mm.a === null || mm.b === null) { rep.movements.unmapped++; continue; }

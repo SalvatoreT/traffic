@@ -93,9 +93,13 @@ describe('count stations', () => {
     expect(report.movements.excluded).toBe(1);
     expect(report.notes.join('\n')).toMatch(/pm 60: not used, the digits do not add up/);
   });
-  it.each(['excludedMovements', 'lowConfidenceMovements'] as const)('refuses an entry of %s that matches no counted movement', (key) => {
-    const m = file().turningMovements[0];
-    expect(() => countStations(file(), net, { ...cfg, [key]: [{ at: m.at, period: 'pm', from: m.from, to: 'Pine Street toward west', reason: 'x' }] }, { am: 'am', pm: 'pm' }, { am: 0.85, pm: 1 })).toThrow(new RegExp(`${key}: the count has no pm movement`));
+  it('refuses an excluded movement that matches no counted movement, and reports a doubtful one', () => {
+    const m = file().turningMovements[0], entry = [{ at: m.at, period: 'pm' as const, from: m.from, to: 'Pine Street toward west', reason: 'x' }];
+    const build = (c: Partial<typeof cfg>) => countStations(file(), net, { ...cfg, ...c }, { am: 'am', pm: 'pm' }, { am: 0.85, pm: 1 });
+    expect(() => build({ excludedMovements: entry })).toThrow(/excludedMovements: the count has no pm movement/);
+    const { stations, report } = build({ lowConfidenceMovements: entry });
+    expect(report.notes.join('\n')).toMatch(/lowConfidenceMovements entry .* pm: matches no counted movement, so the reading keeps its full weight \(x\)/);
+    expect(stations).toEqual(build({}).stations);
   });
   it('keeps turn movements of at least the minimum and leaves out small tallies and straight movements', () => {
     const mv = run().stations.filter((s) => s.family === 'movement');

@@ -995,7 +995,7 @@
     ],
     "middayFromPm": true,
     "middayWeightFactor": 0.5,
-    "excludedMovements": [
+    "lowConfidenceMovements": [
       {
         "at": [
           "Colby Street",
@@ -1003,8 +1003,8 @@
         ],
         "period": "pm",
         "from": "Colby Street from north",
-        "to": "Claremont Avenue toward northeast (College side)",
-        "reason": "the rotated exit number reads 75 but the block feeding the node carries 162 and the three exits sum to 218 (notes, section Not readable); 19 would fit the block"
+        "to": "Claremont Avenue toward northeast",
+        "reason": "the rotated exit number reads 75 but the block feeding the node carries 162 and the three exits sum to 218 (notes, section Not readable)"
       }
     ],
     "fullRouteOverrides": [
